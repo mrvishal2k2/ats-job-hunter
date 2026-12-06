@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+
+# Personal job hunt state (personas, targets, seen jobs, reports)
+.job_hunt/
+
+# Scratch backups & logs
+data/backups/
+data/*.log
+*.tmp
+*.bak
