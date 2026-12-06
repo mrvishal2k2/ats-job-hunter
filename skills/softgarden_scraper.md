@@ -59,7 +59,7 @@ Yes, `item.description` (HTML converted to text).
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/softgarden_scraper.py 2m-gruppe
 python3 scripts/softgarden_scraper.py 2m-gruppe --details --out /tmp/softgarden.jsonl
 python3 scripts/softgarden_scraper.py --input-csv ats/softgarden.csv --max-boards 5 --out /tmp/softgarden.jsonl

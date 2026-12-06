@@ -59,7 +59,7 @@ Yes, `description` in the widget response.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/workable_scraper.py 1000heads
 python3 scripts/workable_scraper.py 1000heads --details --out /tmp/workable.jsonl
 python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 --out /tmp/workable.jsonl

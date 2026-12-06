@@ -62,7 +62,7 @@ Yes, `description` / `jobDescription` / `excerpt` (HTML converted to text).
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/keka_scraper.py 21kschool
 python3 scripts/keka_scraper.py 21kschool --details --out /tmp/keka.jsonl
 python3 scripts/keka_scraper.py --input-csv ats/keka.csv --max-boards 5 --out /tmp/keka.jsonl

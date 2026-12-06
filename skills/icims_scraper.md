@@ -60,7 +60,7 @@ The card's `title="M/D/YYYY h:mm AM|PM"` timestamp is converted to an ISO date (
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/icims_scraper.py thekeycan
 python3 scripts/icims_scraper.py thekeycan --details --out /tmp/icims.jsonl
 python3 scripts/icims_scraper.py --input-csv ats/icims.csv --max-boards 5 --out /tmp/icims.jsonl

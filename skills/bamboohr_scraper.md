@@ -60,7 +60,7 @@ Yes, HTML from each job's detail endpoint (`result.jobOpening.description`), fet
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/bamboohr_scraper.py 1to1
 python3 scripts/bamboohr_scraper.py 1to1 --details --out /tmp/bamboohr.jsonl
 python3 scripts/bamboohr_scraper.py --input-csv ats/bamboohr.csv --max-boards 5 --out /tmp/bamboohr.jsonl

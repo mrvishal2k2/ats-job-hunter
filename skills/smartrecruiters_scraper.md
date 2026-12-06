@@ -62,7 +62,7 @@ Not in the list feed. Pass `--details` to hydrate each posting via `smartrecruit
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/smartrecruiters_scraper.py 01Systems
 python3 scripts/smartrecruiters_scraper.py 01Systems --details --out /tmp/smartrecruiters.jsonl
 python3 scripts/smartrecruiters_scraper.py --input-csv ats/smartrecruiters.csv --max-boards 5 --out /tmp/smartrecruiters.jsonl

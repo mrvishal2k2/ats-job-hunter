@@ -58,7 +58,7 @@ Yes, `description` in the offer payload.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/recruitee_scraper.py 11bitstudios
 python3 scripts/recruitee_scraper.py 11bitstudios --details --out /tmp/recruitee.jsonl
 python3 scripts/recruitee_scraper.py --input-csv ats/recruitee.csv --max-boards 5 --out /tmp/recruitee.jsonl

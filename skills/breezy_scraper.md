@@ -60,7 +60,7 @@ No. The JSON feed is a list of postings without the JD body.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/breezy_scraper.py sidelineswap
 python3 scripts/breezy_scraper.py sidelineswap --details --out /tmp/breezy.jsonl
 python3 scripts/breezy_scraper.py --input-csv ats/breezy.csv --max-boards 5 --out /tmp/breezy.jsonl

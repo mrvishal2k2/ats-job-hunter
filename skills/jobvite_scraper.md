@@ -56,7 +56,7 @@ No posted date; `posted_at` stays `null`.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/jobvite_scraper.py aarete
 python3 scripts/jobvite_scraper.py aarete --details --out /tmp/jobvite.jsonl
 python3 scripts/jobvite_scraper.py --input-csv ats/jobvite.csv --max-boards 5 --out /tmp/jobvite.jsonl

@@ -18,7 +18,7 @@ No logins, no captchas, and no third-party job aggregators — every scraper que
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/<your-username>/ats-job-hunter.git
+git clone https://github.com/Mrvishal2k2/ats-job-hunter.git
 cd ats-job-hunter
 pip install -r requirements.txt
 ```
@@ -140,6 +140,12 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 - Optional user-in-the-loop application assistance (tailoring answers and auto-apply helpers) after strong matches are confirmed.
 
 ---
+
+## Contributing & Security
+
+- Package dependencies and metadata live in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt).
+- See [`CONTRIBUTING.md`](CONTRIBUTING.md) before modifying fetchers, board CSVs, or docs (everything regenerates from `tools/build_pack.py`).
+- See [`SECURITY.md`](SECURITY.md) for responsible scraping rules and prompt-injection handling.
 
 ## License
 

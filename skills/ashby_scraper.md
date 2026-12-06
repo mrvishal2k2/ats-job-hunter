@@ -59,7 +59,7 @@ Yes, `descriptionHtml` in the list feed.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/ashby_scraper.py openai
 python3 scripts/ashby_scraper.py openai --details --out /tmp/ashby.jsonl
 python3 scripts/ashby_scraper.py --input-csv ats/ashby.csv --max-boards 5 --out /tmp/ashby.jsonl

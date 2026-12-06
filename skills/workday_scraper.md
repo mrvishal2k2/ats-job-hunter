@@ -61,7 +61,7 @@ Not in the list feed. Without `--details`, no detail calls are made (`descriptio
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/workday_scraper.py wasatchproperty.wd1.summit
 python3 scripts/workday_scraper.py wasatchproperty.wd1.summit --details --out /tmp/workday.jsonl
 python3 scripts/workday_scraper.py --input-csv ats/workday.csv --max-boards 5 --out /tmp/workday.jsonl

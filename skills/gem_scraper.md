@@ -57,7 +57,7 @@ No posted date in the query; `posted_at` stays `null`.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/gem_scraper.py 43north
 python3 scripts/gem_scraper.py 43north --details --out /tmp/gem.jsonl
 python3 scripts/gem_scraper.py --input-csv ats/gem.csv --max-boards 5 --out /tmp/gem.jsonl

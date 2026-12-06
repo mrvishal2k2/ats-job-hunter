@@ -60,7 +60,7 @@ Yes, `description` (HTML converted to text).
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/pinpoint_scraper.py 10kai
 python3 scripts/pinpoint_scraper.py 10kai --details --out /tmp/pinpoint.jsonl
 python3 scripts/pinpoint_scraper.py --input-csv ats/pinpoint.csv --max-boards 5 --out /tmp/pinpoint.jsonl

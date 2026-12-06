@@ -56,7 +56,7 @@ No posted date; `posted_at` stays `null`.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/jazzhr_scraper.py malinandgoetz
 python3 scripts/jazzhr_scraper.py malinandgoetz --details --out /tmp/jazzhr.jsonl
 python3 scripts/jazzhr_scraper.py --input-csv ats/jazzhr.csv --max-boards 5 --out /tmp/jazzhr.jsonl

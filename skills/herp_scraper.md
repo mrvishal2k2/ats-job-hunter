@@ -57,7 +57,7 @@ No posted date; `posted_at` stays `null`.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/herp_scraper.py awj2020
 python3 scripts/herp_scraper.py awj2020 --details --out /tmp/herp.jsonl
 python3 scripts/herp_scraper.py --input-csv ats/herp.csv --max-boards 5 --out /tmp/herp.jsonl

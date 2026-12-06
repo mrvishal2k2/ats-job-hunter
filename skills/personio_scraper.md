@@ -60,7 +60,7 @@ Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), 
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/personio_scraper.py effzeh
 python3 scripts/personio_scraper.py effzeh --details --out /tmp/personio.jsonl
 python3 scripts/personio_scraper.py --input-csv ats/personio.csv --max-boards 5 --out /tmp/personio.jsonl

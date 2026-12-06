@@ -60,7 +60,7 @@ Yes, `Description` (HTML converted to text).
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/dayforce_scraper.py 4refuel/CANDIDATEPORTAL
 python3 scripts/dayforce_scraper.py 4refuel/CANDIDATEPORTAL --details --out /tmp/dayforce.jsonl
 python3 scripts/dayforce_scraper.py --input-csv ats/dayforce.csv --max-boards 5 --out /tmp/dayforce.jsonl

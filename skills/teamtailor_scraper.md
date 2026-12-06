@@ -61,7 +61,7 @@ Yes, the RSS `description` field (HTML converted to text, capped at 100k chars).
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/teamtailor_scraper.py nordddb
 python3 scripts/teamtailor_scraper.py nordddb --details --out /tmp/teamtailor.jsonl
 python3 scripts/teamtailor_scraper.py --input-csv ats/teamtailor.csv --max-boards 5 --out /tmp/teamtailor.jsonl

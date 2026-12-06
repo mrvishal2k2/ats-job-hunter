@@ -61,7 +61,7 @@ Yes, `externalDescription` / `description` (HTML converted to text).
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/cornerstone_scraper.py a-talent
 python3 scripts/cornerstone_scraper.py a-talent --details --out /tmp/cornerstone.jsonl
 python3 scripts/cornerstone_scraper.py --input-csv ats/cornerstone.csv --max-boards 5 --out /tmp/cornerstone.jsonl

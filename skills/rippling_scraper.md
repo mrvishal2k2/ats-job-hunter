@@ -58,7 +58,7 @@ No. The list feed carries title and location only.
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/rippling_scraper.py 15-lightyears-careers
 python3 scripts/rippling_scraper.py 15-lightyears-careers --details --out /tmp/rippling.jsonl
 python3 scripts/rippling_scraper.py --input-csv ats/rippling.csv --max-boards 5 --out /tmp/rippling.jsonl

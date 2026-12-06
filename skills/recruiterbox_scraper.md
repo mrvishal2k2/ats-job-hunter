@@ -59,7 +59,7 @@ Yes, `description` (HTML converted to text).
 ## Run it
 
 ```bash
-# from the ats_skill_pack/ folder
+# from the repository root
 python3 scripts/recruiterbox_scraper.py twonice
 python3 scripts/recruiterbox_scraper.py twonice --details --out /tmp/recruiterbox.jsonl
 python3 scripts/recruiterbox_scraper.py --input-csv ats/recruiterbox.csv --max-boards 5 --out /tmp/recruiterbox.jsonl
