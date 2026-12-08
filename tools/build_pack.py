@@ -282,9 +282,9 @@ PLATFORMS: dict[str, dict] = {
         "endpoint": ["`GET https://{slug}.recruitee.com/api/offers/`"],
         "request": "One unauthenticated GET.",
         "pagination": "None for the public offers endpoint.",
-        "description": "Yes, `description` in the offer payload.",
+        "description": "Yes, `description` plus `requirements` from the offer payload, joined into one HTML block.",
         "date": "`published_at` timestamp string as returned by the API (e.g. `YYYY-MM-DD HH:MM:SS UTC`).",
-        "desc_matrix": "In list feed (HTML)",
+        "desc_matrix": "In list feed (`description` + `requirements`; HTML)",
         "date_matrix": "`published_at` (UTC timestamp string)",
         "company_name_note": "`company_name` comes from `offers[].company_name` (`null` if absent).",
         "mapping": [
@@ -297,10 +297,11 @@ PLATFORMS: dict[str, dict] = {
             ("`offers[].employment_type_code`", "`employment_type`", "`fulltime`/`parttime`/`contract` normalized; other codes passed through"),
             ("`offers[].careers_url`", "`apply_url`", ""),
             ("`offers[].published_at`", "`posted_at`", ""),
-            ("`offers[].description`", "`description`", "HTML"),
+            ("`offers[].description` + `offers[].requirements`", "`description`", "HTML sections joined with a newline"),
         ],
         "quirks": [
             "HTTP `404` returns `None` (`[miss]`).",
+            "`requirements` is often 2,000+ characters; it is appended so skill/YOE screening sees the full JD.",
         ],
         "details": "No effect; descriptions are already present.",
         "requirements": "`requests`",
@@ -324,9 +325,9 @@ PLATFORMS: dict[str, dict] = {
         "endpoint": ["`GET https://{slug}.jobs.personio.de/xml`"],
         "request": "One unauthenticated GET with redirects disabled so marketing redirects count as `board not found`.",
         "pagination": "None. The XML feed contains all positions.",
-        "description": "Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), falling back to `jobDescriptionCombined` (plain text, capped at 100k chars).",
+        "description": "Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), falling back to `jobDescriptionCombined` (plain text, capped at 100k chars). Some tenants publish no description, so the field can be `null`.",
         "date": "`createdAt` (ISO-8601).",
-        "desc_matrix": "In list feed (plain text)",
+        "desc_matrix": "In list feed (plain text; nullable on some tenants)",
         "date_matrix": "`createdAt` (ISO-8601)",
         "company_name_note": "`company_name` comes from `position/subcompany` and is `null` if absent.",
         "mapping": [
@@ -368,14 +369,14 @@ PLATFORMS: dict[str, dict] = {
         "board": "https://{slug}.bamboohr.com",
         "endpoint": [
             "`GET https://{slug}.bamboohr.com/careers/list`",
-            "`GET https://{slug}.bamboohr.com/careers/{id}/detail` (per job, always fetched by the extractor)",
+            "`GET https://{slug}.bamboohr.com/careers/{id}/detail` (per job, only with `--details` or `run_batch.py --hydrate-details`)",
         ],
-        "request": "List request plus one unconditional `/careers/{id}/detail` request per job (`result.jobOpening`) to capture description, `datePosted`, and full location.",
+        "request": "One list request per board. Detail requests (`result.jobOpening`) are made only when `--details` is passed (or when `run_batch.py --hydrate-details` reaches a surviving posting).",
         "pagination": "None.",
-        "description": "Yes, HTML from each job's detail endpoint (`result.jobOpening.description`), fetched unconditionally.",
-        "date": "`datePosted` from the detail endpoint (`result.jobOpening.datePosted`, truncated to `YYYY-MM-DD`; `null` if absent).",
-        "desc_matrix": "Always fetched (1 detail req/job, no sleep; HTML)",
-        "date_matrix": "`datePosted` (`YYYY-MM-DD`, via detail)",
+        "description": "Yes, HTML from each job's detail endpoint (`result.jobOpening.description`); `null` without `--details` (run_batch hydrates survivors in Pass 2).",
+        "date": "`datePosted` from the detail endpoint (`result.jobOpening.datePosted`, truncated to `YYYY-MM-DD`; `null` when details are not requested).",
+        "desc_matrix": "`--details` / `run_batch.py --hydrate-details` (1 detail req/job; HTML)",
+        "date_matrix": "`datePosted` (`YYYY-MM-DD`, via detail; nullable)",
         "company_name_note": "`company_name` is always `null` for BambooHR.",
         "mapping": [
             ("`result[].id`", "`job_id`", "stringified"),
@@ -384,28 +385,28 @@ PLATFORMS: dict[str, dict] = {
             ("`opening.location` / `result[].location` (`city`, `state`, `addressCountry` / `country`)", "`locations`", "non-empty parts as separate list elements"),
             ("`opening.isRemote` / `result[].isRemote`", "`is_remote`", ""),
             ("`opening.employmentStatusLabel` / `result[].employmentStatusLabel` / `opening.employmentType`", "`employment_type`", ""),
-            ("`https://{slug}.bamboohr.com/jobs/{id}`", "`apply_url`", "constructed"),
+            ("`https://{slug}.bamboohr.com/careers/{id}`", "`apply_url`", "constructed (public posting page, HTTP 200)"),
             ("`opening.datePosted`", "`posted_at`", "first 10 chars (`YYYY-MM-DD`), or `null`"),
             ("`opening.description`", "`description`", "HTML"),
         ],
         "quirks": [
-            "The extractor always performs one `/careers/{id}/detail` call per job even without `--details` (with no sleep between detail calls); per-job errors fall back to list fields.",
+            "Without `--details`, the list endpoint supplies title/location/department and no description or posted date; Pass 2 can hydrate survivors.",
             "`301`/`302`/`303`/`307`/`308` (`allow_redirects=False`; unknown subdomains 302 to `https://www.bamboohr.com/`) and `404` return `None` (`[miss]`).",
             "`company_name` stays `null`.",
         ],
-        "details": "No additional effect; the detail call is unconditional.",
+        "details": "Adds one `/careers/{id}/detail` request per job to populate description, `datePosted`, and the full location.",
         "requirements": "`requests`",
         "sample_shape": {
             "company_name": None,
             "department": "<department or null>",
             "is_remote": False,
             "employment_type": "<employment type or null>",
-            "apply_url": "https://1to1.bamboohr.com/jobs/<job_id>",
+            "apply_url": "https://1to1.bamboohr.com/careers/<job_id>",
             "posted_at": "<YYYY-MM-DD or null>",
             "description": "<HTML or null>",
         },
         "ai_notes": [
-            "Expect N+1 requests for N jobs even without `--details`.",
+            "`run_batch.py` keeps Pass 1 fast by skipping detail calls and hydrates only surviving postings in Pass 2.",
             "If you only need titles, query `/careers/list` directly and skip detail calls.",
         ],
     },
@@ -420,26 +421,28 @@ PLATFORMS: dict[str, dict] = {
         "request": "JSON search body `{\"limit\":20,\"offset\":N,\"searchText\":\"\"}`. Detail calls are made only when `--details` is passed (one GET per posting with a 50 ms sleep).",
         "pagination": "20 postings per page; stops when `total` is reached or a page is empty.",
         "description": "Not in the list feed. Without `--details`, no detail calls are made (`description` stays `null` and multi-location postings stay as `N Locations`). Pass `--details` to fetch each posting's detail endpoint for HTML description and multi-location resolution.",
-        "date": "`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, or `Posted N Day(s) Ago` are converted to an approximate UTC `YYYY-MM-DD` date; values like `Posted 30+ Days Ago` do not match and stay `null`. The standalone `workday_job_detail_with_date()` helper can read `startDate` from the detail payload.",
+        "date": "`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, `Posted N Day(s) Ago`, and `Posted N+ Days Ago` are converted to an approximate UTC `YYYY-MM-DD` date (`30+` becomes 31 days ago, so a 30-day filter drops it). The detail payload's `startDate` is exact when `--details` is used.",
         "desc_matrix": "`--details` (1 req/job, 50 ms sleep; HTML)",
-        "date_matrix": "`postedOn` (relative -> approx. `YYYY-MM-DD`, `null` for `30+ Days Ago`)",
+        "date_matrix": "`postedOn` (relative -> approx. `YYYY-MM-DD`; exact `startDate` via detail)",
         "company_name_note": "`company_name` and `company_slug` are both set to `tenant` (the first segment of `tenant.shard.site`), so `company_name` is never `null`.",
         "mapping": [
             ("`tenant` (first slug segment)", "`company_slug` / `company_name`", "not the full `tenant.shard.site` slug"),
             ("`jobPostings[].externalPath`", "`job_id`", "falls back to `title`"),
             ("`jobPostings[].title`", "`title`", ""),
-            ("`jobPostings[].locationsText`", "`locations`", "replaced by detail `jobPostingInfo.locations` for `N Locations` postings only with `--details`"),
+            ("`jobPostings[].locationsText`", "`locations`", "replaced by detail `location` + `additionalLocations` for `N Locations` postings"),
+            ("detail `jobPostingInfo.location` + `additionalLocations`", "`locations`", "expanded to one string per city (previously read a non-existent `locations` key)"),
             ("`jobPostings[].locationsText`", "`is_remote`", "`true` when `locationsText` contains `remote`"),
             ("`jobPostings[].externalPath`", "`apply_url`", "joined to `https://{tenant}.{shard}.myworkdayjobs.com/{site}`"),
-            ("`jobPostings[].postedOn`", "`posted_at`", "relative -> approx. `YYYY-MM-DD`; `null` for `30+ Days Ago`"),
+            ("`jobPostings[].postedOn`", "`posted_at`", "relative -> approx. `YYYY-MM-DD`, including `N+ Days Ago`"),
             ("detail `jobPostingInfo.description` / `descriptionHtml` / `jobDescription`", "`description`", "HTML, only with `--details`"),
         ],
         "quirks": [
             "The slug must contain at least three dot-separated parts (`tenant.shard.site`); fewer parts raise `ValueError` (`[error]`).",
             "Both HTTP `404` and `422` return `None` (`[miss]`).",
-            "Without `--details`, multi-location postings stay as `[\"N Locations\"]` and `description` is `null`; `--details` resolves cities and descriptions with one request per posting (50 ms sleep).",
+            "Without `--details`, multi-location postings stay as `[\"N Locations\"]` and `description` is `null`; `--details` resolves cities from `location` + `additionalLocations` and hydrates descriptions with one request per posting (50 ms sleep).",
+            "`run_batch.py` admits unresolved `N Locations` postings to Pass 2, hydrates them first, then re-applies the strict location filter.",
             "`company_slug` and `company_name` are set to `tenant` (first slug segment); `department` and `employment_type` stay `null`.",
-            "Posted dates are approximate relative dates (`Posted 30+ Days Ago` -> `null`).",
+            "Posted dates are approximate relative dates; `Posted 30+ Days Ago` is mapped to 31 days ago so it cannot leak through a 30-day filter.",
         ],
         "details": "`--details` makes one detail request per posting (sleeping 50 ms between calls) to hydrate HTML descriptions and resolve `N Locations` postings.",
         "requirements": "`requests`",
@@ -614,7 +617,8 @@ PLATFORMS: dict[str, dict] = {
             ("`item.description`", "`description`", "HTML -> text"),
         ],
         "quirks": [
-            "HTTP `404` returns `None` (`[miss]`). Unknown subdomains that return HTTP `400` hit `raise_for_status()` and surface as `[error]` (`HTTPError`), not `[miss]`.",
+            "HTTP `400` and `404` both return `None` (`[miss]`); unknown subdomains no longer abort a batch as `[error]`.",
+            "Invalid credentials or a changed feed can still surface as a non-400 HTTP error (`[error]`).",
             "Non-JSON or non-dict JSON returns `[]` (`[ok]`).",
             "The feed uses schema.org `dataFeedElement` wrappers; `department` stays `null`.",
         ],
@@ -1095,10 +1099,10 @@ PLATFORMS: dict[str, dict] = {
             ("anchor href", "`apply_url`", "HTML-unescaped"),
         ],
         "quirks": [
-            "Host rules in `fetch_icims`: a full URL (`http...`) is used as-is with trailing `/` stripped; a slug starting with `careers-` or `uscareers-` becomes `https://{slug}.icims.com` with no extra prefix; any other slug becomes `https://careers-{slug}.icims.com`.",
+            "Slugs are the resolved iCIMS host label: a full URL is used as-is with trailing `/` stripped, a label already containing `careers-` (including `uscareers-` and regional forms such as `pilot-careers-acme`) becomes `https://{slug}.icims.com`, and any other slug becomes `https://careers-{slug}.icims.com`.",
             "HTTP `404` on page `0` returns `None` (`[miss]`); DNS or connection errors raise an exception (`[error]`).",
             "The parser is regex-based and tied to iCIMS' `iCIMS_JobCardItem` markup; `employment_type` stays `null`.",
-            "Some CSV slugs are malformed (for example a leading `-careers-`) and will not resolve.",
+            "`company_name` is the host label with any leading `careers-`/`uscareers-` stripped, never the FQDN.",
         ],
         "details": "No effect; descriptions are whatever the search card exposes.",
         "requirements": "`requests`",
@@ -1178,6 +1182,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 """
@@ -1281,7 +1286,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python {platform}_scraper.py <slug>
     python {platform}_scraper.py <slug> --details --out {platform}_jobs.jsonl
-    python {platform}_scraper.py --input-csv ../ats/{platform}.csv --max-boards 5
+    python {platform}_scraper.py --input-csv "$SKILL_DIR/ats/{platform}.csv" --max-boards 5
 """
 ''',
         COMMON_IMPORTS,
@@ -1355,7 +1360,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -1369,10 +1374,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\\n")
         writer.writeheader()
 
     boards_ok = 0
@@ -1480,7 +1490,9 @@ def render_doc(platform: str, meta: dict, count: int, sample_slug: str, sample_c
     doc.append("")
     doc.append("## Description availability\n")
     doc.append(meta["description"] + "\n")
-    doc.append("`--details` behavior: " + meta["details"] + "\n")
+    details_supported = not str(meta["details"]).startswith("No effect")
+    if details_supported:
+        doc.append("`--details` behavior: " + meta["details"] + "\n")
     doc.append("## Posted date\n")
     doc.append(meta["date"] + "\n")
     doc.append("## Quirks / failure modes\n")
@@ -1491,9 +1503,10 @@ def render_doc(platform: str, meta: dict, count: int, sample_slug: str, sample_c
     doc.append("```bash")
     doc.append("# from the repository root")
     doc.append(f"python3 scripts/{platform}_scraper.py {sample_slug}")
-    doc.append(f"python3 scripts/{platform}_scraper.py {sample_slug} --details --out /tmp/{platform}.jsonl")
+    if details_supported:
+        doc.append(f"python3 scripts/{platform}_scraper.py {sample_slug} --details --out /tmp/{platform}.jsonl")
     doc.append(
-        f"python3 scripts/{platform}_scraper.py --input-csv ats/{platform}.csv "
+        f'python3 scripts/{platform}_scraper.py --input-csv "$SKILL_DIR/ats/{platform}.csv" '
         f"--max-boards 5 --out /tmp/{platform}.jsonl"
     )
     doc.append("```")
@@ -1641,9 +1654,10 @@ def render_skill_md(counts: dict[str, int], total: int) -> str:
         "",
         "- **Strict location & remote matching:** `--location` is **strict by default** — remote jobs from other countries do *not* bypass `--location`. For regional remote hunts (e.g., *Remote-India* or *Remote-EU*), pair `--location` with `--exclude-location` (using regex word boundaries like `\\bus\\b` so cities like `Austin` are not matched accidentally). Only pass `--include-remote` if you genuinely accept remote roles anywhere globally.",
         "- **Post-hydration stack/YOE filters:** Use `--include-desc` / `--exclude-desc` to match required stack keywords or exclude seniority phrases in hydrated plain-text descriptions.",
+        "- **Fuzzy location matching friction:** Match locations with *word-bounded* regexes (for example `\\bindia\\b` so it does not match `Indiana`, `\\bintern\\b` so it does not match `Internal Systems`, `\\bai\\b` so it does not match `Campaigns`) and express split-city names as `(?:india.*remote|remote.*india)` for postings like `India Remote`.",
         "- **Missing/dead boards:** `[miss]` and `[error]` boards are logged and skipped without aborting the batch.",
         "- **Incremental repeat hunts & seen ledger schema:** `.job_hunt/seen_jobs.jsonl` is JSONL with `{\"platform\": \"...\", \"company_slug\": \"...\", \"job_id\": \"...\"}` (one object per line). Pass `--update-seen` (only after presenting the shortlist or when running a scheduled repeat check) so future runs return only newly posted openings.",
-        "- **Undated feeds:** Platforms without posted dates (`jazzhr`, `jobvite`, `gem`, `herp`, or undated Workday `30+ Days Ago` items) are kept by default during `--max-age-days` filtering unless `--drop-undated` is passed.",
+        "- **Undated feeds:** Platforms that expose no posted date (`jazzhr`, `jobvite`, `gem`, `herp`, `recruiterbox`, `rippling`, or Workday `30+ Days Ago` items) are kept by default during `--max-age-days` filtering unless `--drop-undated` is passed.",
         "",
         "### Stage 4 — Persona Scoring & Shortlist Report",
         "",

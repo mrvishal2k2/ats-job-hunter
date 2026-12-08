@@ -7,7 +7,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python workday_scraper.py <slug>
     python workday_scraper.py <slug> --details --out workday_jobs.jsonl
-    python workday_scraper.py --input-csv ../ats/workday.csv --max-boards 5
+    python workday_scraper.py --input-csv "$SKILL_DIR/ats/workday.csv" --max-boards 5
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 
@@ -33,7 +34,7 @@ class Job:
     title: str
     department: str | None = None
     locations: list[str] = field(default_factory=list)
-    is_remote: bool = False
+    is_remote: bool | None = False
     employment_type: str | None = None
     apply_url: str = ""
     posted_at: str | None = None
@@ -73,6 +74,12 @@ def _now() -> str:
 def _relative_to_iso(text: str | None) -> str | None:
     if not text:
         return None
+    # Workday renders older postings as "Posted 30+ Days Ago"; treat the
+    # lower-bound bucket as 31 days so age filters still see a real date.
+    m_plus = re.search(r"(\d+)\+\s+Days?\s+Ago", text, re.I)
+    if m_plus:
+        days = int(m_plus.group(1)) + 1
+        return (datetime.now(timezone.utc) - timedelta(days=days)).date().isoformat()
     m = WORKDAY_RELATIVE_RE.search(text)
     if not m:
         return None
@@ -87,6 +94,41 @@ def _relative_to_iso(text: str | None) -> str | None:
 def _detail_sleep():
     time.sleep(0.05)
 
+def _workday_location_strings(info: dict) -> list[str]:
+    """Expand Workday's `location` + `additionalLocations` payload into strings."""
+    raw: list[object] = []
+    primary = info.get("location")
+    if primary:
+        raw.append(primary)
+    extra = info.get("additionalLocations")
+    if isinstance(extra, list):
+        raw.extend(extra)
+    req_loc = info.get("jobRequisitionLocation")
+    if req_loc and req_loc not in raw:
+        raw.append(req_loc)
+    locations: list[str] = []
+    countries: list[str] = []
+    for loc in raw:
+        if isinstance(loc, dict):
+            country = loc.get("country")
+            if isinstance(country, dict):
+                country = country.get("descriptor") or country.get("name")
+            if not loc.get("city") and not loc.get("name"):
+                # `additionalLocations` mixes city objects with country-only
+                # objects; keep the country as a fallback instead of emitting
+                # the raw dict into the location string.
+                descriptor = str(loc.get("descriptor") or country or "").strip()
+                if descriptor and descriptor not in countries:
+                    countries.append(descriptor)
+                continue
+            parts = [loc.get("city"), loc.get("state"), country, loc.get("name")]
+            joined = ", ".join(str(p).strip() for p in parts if p)
+        else:
+            joined = str(loc).strip()
+        if joined and joined not in locations:
+            locations.append(joined)
+    return locations or countries
+
 def _workday_detail(session: requests.Session, base: str, external_path: str) -> dict | None:
     try:
         # externalPath already starts with /job/... on every tenant seen so far;
@@ -98,46 +140,37 @@ def _workday_detail(session: requests.Session, base: str, external_path: str) ->
         info = (r.json() or {}).get("jobPostingInfo", {})
     except (requests.RequestException, ValueError):
         return None
-    locations: list[str] = []
-    for loc in info.get("locations", []):
-        if isinstance(loc, dict):
-            parts = [loc.get("city"), loc.get("state"), loc.get("country"), loc.get("name")]
-            joined = ", ".join(p for p in parts if p)
-            if joined:
-                locations.append(joined)
-        elif isinstance(loc, str) and loc:
-            locations.append(loc)
+    locations = _workday_location_strings(info)
     description = None
     for key in ("description", "descriptionHtml", "jobDescription"):
         if info.get(key):
             description = info[key]
             break
-    return {"locations": locations, "description": description}
-
-def workday_job_detail_with_date(
-    slug: str, external_path: str, session: requests.Session
-) -> tuple[str | None, str | None]:
-    """Return (description, startDate) for one Workday posting."""
-    parts = slug.split(".", 2)
-    if len(parts) < 3:
-        return None, None
-    tenant, shard, site = parts
-    base = f"https://{tenant}.{shard}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
-    path = external_path if external_path.startswith("/job") else f"/job{external_path}"
-    try:
-        r = session.get(f"{base}{path}", headers=UA, timeout=30)
-        if r.status_code != 200:
-            return None, None
-        info = ((r.json() or {}).get("jobPostingInfo") or {})
-    except (requests.RequestException, ValueError):
-        return None, None
-    desc = info.get("description") or info.get("descriptionHtml") or info.get("jobDescription")
     start = info.get("startDate")
     if start and len(str(start)) >= 10:
         start = str(start)[:10]
     else:
         start = None
-    return desc, start
+    return {"locations": locations, "description": description, "posted_at": start}
+
+def workday_job_detail_full(
+    slug: str, external_path: str, session: requests.Session
+) -> tuple[str | None, str | None, list[str]]:
+    """Return (description, startDate, expanded locations) for one Workday posting."""
+    parts = slug.split(".", 2)
+    if len(parts) < 3:
+        return None, None, []
+    tenant, shard, site = parts
+    base = f"https://{tenant}.{shard}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
+    detail = _workday_detail(session, base, external_path) or {}
+    return detail.get("description"), detail.get("posted_at"), detail.get("locations") or []
+
+def workday_job_detail_with_date(
+    slug: str, external_path: str, session: requests.Session
+) -> tuple[str | None, str | None]:
+    """Return (description, startDate) for one Workday posting."""
+    description, start, _locations = workday_job_detail_full(slug, external_path, session)
+    return description, start
 
 def workday_job_detail(slug: str, external_path: str, session: requests.Session) -> str | None:
     """Fetch one Workday posting's description (used for candidate hydration)."""
@@ -256,7 +289,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -270,10 +303,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
         writer.writeheader()
 
     boards_ok = 0

@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on iCIMS and its board slug is in [`../ats/icims.csv`](../ats/icims.csv). The CSV has **10,297** boards for this ATS.
+Use this when a company is on iCIMS and its board slug is in [`../ats/icims.csv`](../ats/icims.csv). The CSV has **8,193** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on iCIMS and its board slug is in [`../ats/icims.csv`
 | Board URL | https://careers-{slug}.icims.com (or https://{slug}.icims.com for careers-/uscareers- slugs, or a full URL) |
 | Slug format | full URL (used as-is with trailing `/` stripped), a host label starting with `careers-` or `uscareers-` (`https://{slug}.icims.com`, no extra prefix), or a bare tenant slug (`https://careers-{slug}.icims.com`) |
 | Example slug | `thekeycan` (TheKey) |
-| Boards in pack | 10,297 |
+| Boards in pack | 8,193 |
 
 ## Endpoint / request
 
@@ -44,26 +44,23 @@ Paged HTML search results; regex parsing, no BeautifulSoup required.
 
 Sometimes. The card description block is converted to text when present.
 
-`--details` behavior: No effect; descriptions are whatever the search card exposes.
-
 ## Posted date
 
 The card's `title="M/D/YYYY h:mm AM|PM"` timestamp is converted to an ISO date (`YYYY-MM-DD`); `null` when absent.
 
 ## Quirks / failure modes
 
-- Host rules in `fetch_icims`: a full URL (`http...`) is used as-is with trailing `/` stripped; a slug starting with `careers-` or `uscareers-` becomes `https://{slug}.icims.com` with no extra prefix; any other slug becomes `https://careers-{slug}.icims.com`.
+- Slugs are the resolved iCIMS host label: a full URL is used as-is with trailing `/` stripped, a label already containing `careers-` (including `uscareers-` and regional forms such as `pilot-careers-acme`) becomes `https://{slug}.icims.com`, and any other slug becomes `https://careers-{slug}.icims.com`.
 - HTTP `404` on page `0` returns `None` (`[miss]`); DNS or connection errors raise an exception (`[error]`).
 - The parser is regex-based and tied to iCIMS' `iCIMS_JobCardItem` markup; `employment_type` stays `null`.
-- Some CSV slugs are malformed (for example a leading `-careers-`) and will not resolve.
+- `company_name` is the host label with any leading `careers-`/`uscareers-` stripped, never the FQDN.
 
 ## Run it
 
 ```bash
 # from the repository root
 python3 scripts/icims_scraper.py thekeycan
-python3 scripts/icims_scraper.py thekeycan --details --out /tmp/icims.jsonl
-python3 scripts/icims_scraper.py --input-csv ats/icims.csv --max-boards 5 --out /tmp/icims.jsonl
+python3 scripts/icims_scraper.py --input-csv "$SKILL_DIR/ats/icims.csv" --max-boards 5 --out /tmp/icims.jsonl
 ```
 
 Requirements: `requests`.

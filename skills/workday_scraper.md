@@ -34,10 +34,11 @@ JSON search body `{"limit":20,"offset":N,"searchText":""}`. Detail calls are mad
 | `tenant` (first slug segment) | `company_slug` / `company_name` | not the full `tenant.shard.site` slug |
 | `jobPostings[].externalPath` | `job_id` | falls back to `title` |
 | `jobPostings[].title` | `title` |  |
-| `jobPostings[].locationsText` | `locations` | replaced by detail `jobPostingInfo.locations` for `N Locations` postings only with `--details` |
+| `jobPostings[].locationsText` | `locations` | replaced by detail `location` + `additionalLocations` for `N Locations` postings |
+| detail `jobPostingInfo.location` + `additionalLocations` | `locations` | expanded to one string per city (previously read a non-existent `locations` key) |
 | `jobPostings[].locationsText` | `is_remote` | `true` when `locationsText` contains `remote` |
 | `jobPostings[].externalPath` | `apply_url` | joined to `https://{tenant}.{shard}.myworkdayjobs.com/{site}` |
-| `jobPostings[].postedOn` | `posted_at` | relative -> approx. `YYYY-MM-DD`; `null` for `30+ Days Ago` |
+| `jobPostings[].postedOn` | `posted_at` | relative -> approx. `YYYY-MM-DD`, including `N+ Days Ago` |
 | detail `jobPostingInfo.description` / `descriptionHtml` / `jobDescription` | `description` | HTML, only with `--details` |
 
 ## Description availability
@@ -48,15 +49,16 @@ Not in the list feed. Without `--details`, no detail calls are made (`descriptio
 
 ## Posted date
 
-`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, or `Posted N Day(s) Ago` are converted to an approximate UTC `YYYY-MM-DD` date; values like `Posted 30+ Days Ago` do not match and stay `null`. The standalone `workday_job_detail_with_date()` helper can read `startDate` from the detail payload.
+`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, `Posted N Day(s) Ago`, and `Posted N+ Days Ago` are converted to an approximate UTC `YYYY-MM-DD` date (`30+` becomes 31 days ago, so a 30-day filter drops it). The detail payload's `startDate` is exact when `--details` is used.
 
 ## Quirks / failure modes
 
 - The slug must contain at least three dot-separated parts (`tenant.shard.site`); fewer parts raise `ValueError` (`[error]`).
 - Both HTTP `404` and `422` return `None` (`[miss]`).
-- Without `--details`, multi-location postings stay as `["N Locations"]` and `description` is `null`; `--details` resolves cities and descriptions with one request per posting (50 ms sleep).
+- Without `--details`, multi-location postings stay as `["N Locations"]` and `description` is `null`; `--details` resolves cities from `location` + `additionalLocations` and hydrates descriptions with one request per posting (50 ms sleep).
+- `run_batch.py` admits unresolved `N Locations` postings to Pass 2, hydrates them first, then re-applies the strict location filter.
 - `company_slug` and `company_name` are set to `tenant` (first slug segment); `department` and `employment_type` stay `null`.
-- Posted dates are approximate relative dates (`Posted 30+ Days Ago` -> `null`).
+- Posted dates are approximate relative dates; `Posted 30+ Days Ago` is mapped to 31 days ago so it cannot leak through a 30-day filter.
 
 ## Run it
 
@@ -64,7 +66,7 @@ Not in the list feed. Without `--details`, no detail calls are made (`descriptio
 # from the repository root
 python3 scripts/workday_scraper.py wasatchproperty.wd1.summit
 python3 scripts/workday_scraper.py wasatchproperty.wd1.summit --details --out /tmp/workday.jsonl
-python3 scripts/workday_scraper.py --input-csv ats/workday.csv --max-boards 5 --out /tmp/workday.jsonl
+python3 scripts/workday_scraper.py --input-csv "$SKILL_DIR/ats/workday.csv" --max-boards 5 --out /tmp/workday.jsonl
 ```
 
 Requirements: `requests`.

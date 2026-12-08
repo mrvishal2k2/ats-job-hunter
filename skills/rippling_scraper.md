@@ -42,8 +42,6 @@ None observed; the board response contains the full list.
 
 No. The list feed carries title and location only.
 
-`--details` behavior: No effect; the feed has no descriptions.
-
 ## Posted date
 
 `postedAt`, `createdAt`, or `publishDate` (first present; `null` when omitted by the board).
@@ -60,8 +58,7 @@ No. The list feed carries title and location only.
 ```bash
 # from the repository root
 python3 scripts/rippling_scraper.py 15-lightyears-careers
-python3 scripts/rippling_scraper.py 15-lightyears-careers --details --out /tmp/rippling.jsonl
-python3 scripts/rippling_scraper.py --input-csv ats/rippling.csv --max-boards 5 --out /tmp/rippling.jsonl
+python3 scripts/rippling_scraper.py --input-csv "$SKILL_DIR/ats/rippling.csv" --max-boards 5 --out /tmp/rippling.jsonl
 ```
 
 Requirements: `requests`.

@@ -7,7 +7,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python smartrecruiters_scraper.py <slug>
     python smartrecruiters_scraper.py <slug> --details --out smartrecruiters_jobs.jsonl
-    python smartrecruiters_scraper.py --input-csv ../ats/smartrecruiters.csv --max-boards 5
+    python smartrecruiters_scraper.py --input-csv "$SKILL_DIR/ats/smartrecruiters.csv" --max-boards 5
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 
@@ -33,7 +34,7 @@ class Job:
     title: str
     department: str | None = None
     locations: list[str] = field(default_factory=list)
-    is_remote: bool = False
+    is_remote: bool | None = False
     employment_type: str | None = None
     apply_url: str = ""
     posted_at: str | None = None
@@ -108,7 +109,7 @@ def fetch_smartrecruiters(slug: str, session: requests.Session, fetch_details: b
         for j in page:
             company = (j.get("company") or {}).get("name") or company
             loc = j.get("location") or {}
-            parts = [loc.get("city"), loc.get("region"), loc.get("country")]
+            parts = [loc.get("city"), loc.get("region"), _country_name(loc.get("country"))]
             jobs.append(
                 Job(
                     platform="smartrecruiters",
@@ -138,6 +139,37 @@ def fetch_smartrecruiters(slug: str, session: requests.Session, fetch_details: b
                 pass
             _detail_sleep()
     return jobs
+
+ISO2_COUNTRY_NAMES = {
+    "ae": "United Arab Emirates", "ar": "Argentina", "at": "Austria",
+    "au": "Australia", "be": "Belgium", "bg": "Bulgaria", "bh": "Bahrain",
+    "br": "Brazil", "ca": "Canada", "ch": "Switzerland", "cl": "Chile",
+    "cn": "China", "co": "Colombia", "cy": "Cyprus", "cz": "Czechia",
+    "de": "Germany", "dk": "Denmark", "ee": "Estonia", "eg": "Egypt",
+    "es": "Spain", "fi": "Finland", "fr": "France", "gb": "United Kingdom",
+    "gr": "Greece", "hk": "Hong Kong", "hr": "Croatia", "hu": "Hungary",
+    "id": "Indonesia", "ie": "Ireland", "il": "Israel", "in": "India",
+    "it": "Italy", "jp": "Japan", "ke": "Kenya", "kr": "South Korea",
+    "kw": "Kuwait", "lt": "Lithuania", "lu": "Luxembourg", "lv": "Latvia",
+    "ma": "Morocco", "mx": "Mexico", "my": "Malaysia", "ng": "Nigeria",
+    "nl": "Netherlands", "no": "Norway", "nz": "New Zealand", "om": "Oman",
+    "pe": "Peru", "ph": "Philippines", "pk": "Pakistan", "pl": "Poland",
+    "pt": "Portugal", "qa": "Qatar", "ro": "Romania", "rs": "Serbia",
+    "sa": "Saudi Arabia", "se": "Sweden", "sg": "Singapore", "si": "Slovenia",
+    "sk": "Slovakia", "th": "Thailand", "tr": "Turkey", "tw": "Taiwan",
+    "ua": "Ukraine", "us": "United States", "uy": "Uruguay", "vn": "Vietnam",
+    "za": "South Africa",
+}
+
+def _country_name(value: object) -> str | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if len(text) == 2:
+        return ISO2_COUNTRY_NAMES.get(text.lower(), text.upper())
+    return text
 
 
 def _make_session() -> requests.Session:
@@ -183,7 +215,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -197,10 +229,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
         writer.writeheader()
 
     boards_ok = 0

@@ -138,8 +138,8 @@ class RunBatchTests(unittest.TestCase):
 
         def fake_wd_detail(slug, ext_path, session):
             if ext_path == "/job/Fresh-Java":
-                return "<p>Java Spring Boot backend role.</p>", recent
-            return "<p>Java Spring Boot legacy role.</p>", stale
+                return "<p>Java Spring Boot backend role.</p>", recent, ["Bangalore, India"]
+            return "<p>Java Spring Boot legacy role.</p>", stale, ["Bangalore, India"]
 
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
@@ -176,7 +176,7 @@ class RunBatchTests(unittest.TestCase):
             ]
             with (
                 mock.patch.dict(run_batch.FETCHERS, fake_fetchers),
-                mock.patch.object(run_batch.fetchers, "workday_job_detail_with_date", side_effect=fake_wd_detail),
+                mock.patch.object(run_batch.fetchers, "workday_job_detail_full", side_effect=fake_wd_detail),
                 mock.patch.object(run_batch.fetchers, "_detail_sleep", return_value=None),
                 mock.patch.object(sys, "argv", argv),
             ):

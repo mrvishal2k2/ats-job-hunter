@@ -41,8 +41,6 @@ None observed; the jobs table is rendered on one page.
 
 No. Only the table row data is extracted.
 
-`--details` behavior: No effect; the JD is not fetched.
-
 ## Posted date
 
 No posted date; `posted_at` stays `null`.
@@ -58,8 +56,7 @@ No posted date; `posted_at` stays `null`.
 ```bash
 # from the repository root
 python3 scripts/jazzhr_scraper.py malinandgoetz
-python3 scripts/jazzhr_scraper.py malinandgoetz --details --out /tmp/jazzhr.jsonl
-python3 scripts/jazzhr_scraper.py --input-csv ats/jazzhr.csv --max-boards 5 --out /tmp/jazzhr.jsonl
+python3 scripts/jazzhr_scraper.py --input-csv "$SKILL_DIR/ats/jazzhr.csv" --max-boards 5 --out /tmp/jazzhr.jsonl
 ```
 
 Requirements: `requests`, `beautifulsoup4`.

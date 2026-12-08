@@ -34,6 +34,12 @@ def _ms_to_iso(ms) -> str | None:
 def _relative_to_iso(text: str | None) -> str | None:
     if not text:
         return None
+    # Workday renders older postings as "Posted 30+ Days Ago"; treat the
+    # lower-bound bucket as 31 days so age filters still see a real date.
+    m_plus = re.search(r"(\d+)\+\s+Days?\s+Ago", text, re.I)
+    if m_plus:
+        days = int(m_plus.group(1)) + 1
+        return (datetime.now(timezone.utc) - timedelta(days=days)).date().isoformat()
     m = WORKDAY_RELATIVE_RE.search(text)
     if not m:
         return None
@@ -280,7 +286,7 @@ def fetch_smartrecruiters(slug: str, session: requests.Session, fetch_details: b
         for j in page:
             company = (j.get("company") or {}).get("name") or company
             loc = j.get("location") or {}
-            parts = [loc.get("city"), loc.get("region"), loc.get("country")]
+            parts = [loc.get("city"), loc.get("region"), _country_name(loc.get("country"))]
             jobs.append(
                 Job(
                     platform="smartrecruiters",
@@ -343,7 +349,10 @@ def fetch_recruitee(slug: str, session: requests.Session, fetch_details: bool = 
                 ),
                 apply_url=j.get("careers_url") or "",
                 posted_at=j.get("published_at"),
-                description=j.get("description"),
+                description=_join_sections(
+                    j.get("description"),
+                    j.get("requirements"),
+                ),
                 scraped_at=_now(),
             )
         )
@@ -404,6 +413,34 @@ def fetch_personio(slug: str, session: requests.Session, fetch_details: bool = F
     return jobs
 
 
+def _bamboohr_opening(slug: str, job_id: str, session: requests.Session) -> dict:
+    """Fetch one BambooHR posting's detail payload (best effort)."""
+    if not job_id:
+        return {}
+    try:
+        dr = session.get(
+            f"https://{slug}.bamboohr.com/careers/{job_id}/detail",
+            headers=UA,
+            timeout=30,
+            allow_redirects=False,
+        )
+        if dr.status_code == 200:
+            detail = dr.json()
+    except (requests.RequestException, ValueError):
+        return {}
+    opening = ((detail or {}).get("result") or {}).get("jobOpening") or {}
+    return opening if isinstance(opening, dict) else {}
+
+
+def bamboohr_job_detail(
+    slug: str, job_id: str, session: requests.Session
+) -> tuple[str | None, str | None]:
+    """Return (description HTML, posted date) for one BambooHR posting."""
+    opening = _bamboohr_opening(slug, job_id, session)
+    posted = str(opening.get("datePosted") or "")[:10] or None
+    return opening.get("description"), posted
+
+
 def fetch_bamboohr(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
     r = session.get(
         f"https://{slug}.bamboohr.com/careers/list",
@@ -416,28 +453,12 @@ def fetch_bamboohr(slug: str, session: requests.Session, fetch_details: bool = F
     r.raise_for_status()
     data = r.json()
     jobs = []
+    load_detail = bool(fetch_details or with_descriptions)
     for j in data.get("result", []):
         job_id = str(j.get("id", ""))
-        description = None
-        locations: list[str] = []
-        detail: dict | None = None
-        try:
-            dr = session.get(
-                f"https://{slug}.bamboohr.com/careers/{job_id}/detail",
-                headers=UA,
-                timeout=30,
-                allow_redirects=False,
-            )
-            if dr.status_code == 200:
-                detail = dr.json()
-        except requests.RequestException:
-            pass
-        # Detail payload is {"result": {"jobOpening": {...}}}.
-        opening = ((detail or {}).get("result") or {}).get("jobOpening") or {}
-        if not isinstance(opening, dict):
-            opening = {}
-        description = opening.get("description")
+        opening = _bamboohr_opening(slug, job_id, session) if load_detail else {}
         loc = opening.get("location") or j.get("location") or {}
+        locations: list[str] = []
         if isinstance(loc, dict):
             locations = [
                 p
@@ -458,13 +479,49 @@ def fetch_bamboohr(slug: str, session: requests.Session, fetch_details: bool = F
                 locations=locations,
                 is_remote=bool(opening.get("isRemote") or j.get("isRemote")),
                 employment_type=etype,
-                apply_url=f"https://{slug}.bamboohr.com/jobs/{job_id}",
+                apply_url=f"https://{slug}.bamboohr.com/careers/{job_id}",
                 posted_at=posted,
-                description=description,
+                description=opening.get("description"),
                 scraped_at=_now(),
             )
         )
     return jobs
+
+
+def _workday_location_strings(info: dict) -> list[str]:
+    """Expand Workday's `location` + `additionalLocations` payload into strings."""
+    raw: list[object] = []
+    primary = info.get("location")
+    if primary:
+        raw.append(primary)
+    extra = info.get("additionalLocations")
+    if isinstance(extra, list):
+        raw.extend(extra)
+    req_loc = info.get("jobRequisitionLocation")
+    if req_loc and req_loc not in raw:
+        raw.append(req_loc)
+    locations: list[str] = []
+    countries: list[str] = []
+    for loc in raw:
+        if isinstance(loc, dict):
+            country = loc.get("country")
+            if isinstance(country, dict):
+                country = country.get("descriptor") or country.get("name")
+            if not loc.get("city") and not loc.get("name"):
+                # `additionalLocations` mixes city objects with country-only
+                # objects; keep the country as a fallback instead of emitting
+                # the raw dict into the location string.
+                descriptor = str(loc.get("descriptor") or country or "").strip()
+                if descriptor and descriptor not in countries:
+                    countries.append(descriptor)
+                continue
+            parts = [loc.get("city"), loc.get("state"), country, loc.get("name")]
+            joined = ", ".join(str(p).strip() for p in parts if p)
+        else:
+            joined = str(loc).strip()
+        if joined and joined not in locations:
+            locations.append(joined)
+    return locations or countries
 
 
 def _workday_detail(session: requests.Session, base: str, external_path: str) -> dict | None:
@@ -478,47 +535,39 @@ def _workday_detail(session: requests.Session, base: str, external_path: str) ->
         info = (r.json() or {}).get("jobPostingInfo", {})
     except (requests.RequestException, ValueError):
         return None
-    locations: list[str] = []
-    for loc in info.get("locations", []):
-        if isinstance(loc, dict):
-            parts = [loc.get("city"), loc.get("state"), loc.get("country"), loc.get("name")]
-            joined = ", ".join(p for p in parts if p)
-            if joined:
-                locations.append(joined)
-        elif isinstance(loc, str) and loc:
-            locations.append(loc)
+    locations = _workday_location_strings(info)
     description = None
     for key in ("description", "descriptionHtml", "jobDescription"):
         if info.get(key):
             description = info[key]
             break
-    return {"locations": locations, "description": description}
+    start = info.get("startDate")
+    if start and len(str(start)) >= 10:
+        start = str(start)[:10]
+    else:
+        start = None
+    return {"locations": locations, "description": description, "posted_at": start}
+
+
+def workday_job_detail_full(
+    slug: str, external_path: str, session: requests.Session
+) -> tuple[str | None, str | None, list[str]]:
+    """Return (description, startDate, expanded locations) for one Workday posting."""
+    parts = slug.split(".", 2)
+    if len(parts) < 3:
+        return None, None, []
+    tenant, shard, site = parts
+    base = f"https://{tenant}.{shard}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
+    detail = _workday_detail(session, base, external_path) or {}
+    return detail.get("description"), detail.get("posted_at"), detail.get("locations") or []
 
 
 def workday_job_detail_with_date(
     slug: str, external_path: str, session: requests.Session
 ) -> tuple[str | None, str | None]:
     """Return (description, startDate) for one Workday posting."""
-    parts = slug.split(".", 2)
-    if len(parts) < 3:
-        return None, None
-    tenant, shard, site = parts
-    base = f"https://{tenant}.{shard}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
-    path = external_path if external_path.startswith("/job") else f"/job{external_path}"
-    try:
-        r = session.get(f"{base}{path}", headers=UA, timeout=30)
-        if r.status_code != 200:
-            return None, None
-        info = ((r.json() or {}).get("jobPostingInfo") or {})
-    except (requests.RequestException, ValueError):
-        return None, None
-    desc = info.get("description") or info.get("descriptionHtml") or info.get("jobDescription")
-    start = info.get("startDate")
-    if start and len(str(start)) >= 10:
-        start = str(start)[:10]
-    else:
-        start = None
-    return desc, start
+    description, start, _locations = workday_job_detail_full(slug, external_path, session)
+    return description, start
 
 
 def workday_job_detail(slug: str, external_path: str, session: requests.Session) -> str | None:
@@ -604,6 +653,42 @@ def fetch_workday(slug: str, session: requests.Session, fetch_details: bool = Fa
 
 _RFC822_DAYS = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
+# SmartRecruiters exposes `location.country` as an ISO-3166 alpha-2 code.
+# Map the codes that appear most often in the packaged board lists so location
+# filters like "india" or "germany" work without requiring the user to know
+# the two-letter form.
+ISO2_COUNTRY_NAMES = {
+    "ae": "United Arab Emirates", "ar": "Argentina", "at": "Austria",
+    "au": "Australia", "be": "Belgium", "bg": "Bulgaria", "bh": "Bahrain",
+    "br": "Brazil", "ca": "Canada", "ch": "Switzerland", "cl": "Chile",
+    "cn": "China", "co": "Colombia", "cy": "Cyprus", "cz": "Czechia",
+    "de": "Germany", "dk": "Denmark", "ee": "Estonia", "eg": "Egypt",
+    "es": "Spain", "fi": "Finland", "fr": "France", "gb": "United Kingdom",
+    "gr": "Greece", "hk": "Hong Kong", "hr": "Croatia", "hu": "Hungary",
+    "id": "Indonesia", "ie": "Ireland", "il": "Israel", "in": "India",
+    "it": "Italy", "jp": "Japan", "ke": "Kenya", "kr": "South Korea",
+    "kw": "Kuwait", "lt": "Lithuania", "lu": "Luxembourg", "lv": "Latvia",
+    "ma": "Morocco", "mx": "Mexico", "my": "Malaysia", "ng": "Nigeria",
+    "nl": "Netherlands", "no": "Norway", "nz": "New Zealand", "om": "Oman",
+    "pe": "Peru", "ph": "Philippines", "pk": "Pakistan", "pl": "Poland",
+    "pt": "Portugal", "qa": "Qatar", "ro": "Romania", "rs": "Serbia",
+    "sa": "Saudi Arabia", "se": "Sweden", "sg": "Singapore", "si": "Slovenia",
+    "sk": "Slovakia", "th": "Thailand", "tr": "Turkey", "tw": "Taiwan",
+    "ua": "Ukraine", "us": "United States", "uy": "Uruguay", "vn": "Vietnam",
+    "za": "South Africa",
+}
+
+
+def _country_name(value: object) -> str | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if len(text) == 2:
+        return ISO2_COUNTRY_NAMES.get(text.lower(), text.upper())
+    return text
+
 
 def _html_to_text(html_text: str | None) -> str | None:
     if not html_text:
@@ -612,10 +697,16 @@ def _html_to_text(html_text: str | None) -> str | None:
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     text = re.sub(r"</(p|div|li|h[1-6]|tr)>", "\n", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
-    text = html.unescape(text)
+    text = html.unescape(text).replace("\xa0", " ")
     lines = [ln.strip() for ln in text.splitlines()]
     text = "\n".join(ln for ln in lines if ln)
     return text[:100_000] if text else None
+
+
+def _join_sections(*sections: str | None) -> str | None:
+    """Concatenate optional feed sections (description + requirements)."""
+    parts = [str(part).strip() for part in sections if part and str(part).strip()]
+    return "\n".join(parts) if parts else None
 
 
 def _rfc822_to_iso(text: str | None) -> str | None:
@@ -738,7 +829,7 @@ def fetch_teamtailor(slug: str, session: requests.Session, fetch_details: bool =
         return None
     r.raise_for_status()
     try:
-        root = ET.fromstring(r.text)
+        root = ET.fromstring(r.content)
     except ET.ParseError:
         return []
     if root.tag.lower() != "rss" and root.find(".//channel") is None:
@@ -800,7 +891,7 @@ def fetch_softgarden(slug: str, session: requests.Session, fetch_details: bool =
         headers=UA,
         timeout=30,
     )
-    if r.status_code == 404:
+    if r.status_code in (400, 404):
         return None
     r.raise_for_status()
     try:
@@ -1180,6 +1271,63 @@ def fetch_join(slug: str, session: requests.Session, fetch_details: bool = False
     return jobs
 
 
+_US_STATE_CODES = {
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID",
+    "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS",
+    "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK",
+    "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV",
+    "WI", "WY", "DC",
+}
+_US_STATE_NAMES = {
+    "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
+    "connecticut", "delaware", "florida", "georgia", "hawaii", "idaho",
+    "illinois", "indiana", "iowa", "kansas", "kentucky", "louisiana", "maine",
+    "maryland", "massachusetts", "michigan", "minnesota", "mississippi",
+    "missouri", "montana", "nebraska", "nevada", "new hampshire", "new jersey",
+    "new mexico", "new york", "north carolina", "north dakota", "ohio",
+    "oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina",
+    "south dakota", "tennessee", "texas", "utah", "vermont", "virginia",
+    "washington", "west virginia", "wisconsin", "wyoming",
+}
+
+
+def _location_is_us(loc: str | None) -> bool:
+    if not loc:
+        return False
+    low = loc.lower()
+    if "united states" in low or "u.s." in low or re.search(r"\busa\b", low):
+        return True
+    if any(name in low for name in _US_STATE_NAMES):
+        return True
+    return any(re.search(rf"\b{code}\b", loc) for code in _US_STATE_CODES)
+
+
+def _slash_date_to_iso(text: object, day_first: bool = False) -> str | None:
+    """Normalize M/D/YYYY, D/M/YYYY and ISO dates to YYYY-MM-DD."""
+    if not text:
+        return None
+    value = str(text).strip()
+    m_iso = re.match(r"^(\d{4}-\d{2}-\d{2})", value)
+    if m_iso:
+        return m_iso.group(1)
+    m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})", value)
+    if not m:
+        return None
+    first, second, year = (int(part) for part in m.groups())
+    if first > 12:
+        month, day = second, first
+    elif second > 12:
+        month, day = first, second
+    elif day_first:
+        month, day = second, first
+    else:
+        month, day = first, second
+    try:
+        return datetime(year, month, day).date().isoformat()
+    except ValueError:
+        return None
+
+
 def fetch_cornerstone(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
     from urllib.parse import urlparse
 
@@ -1255,6 +1403,10 @@ def fetch_cornerstone(slug: str, session: requests.Session, fetch_details: bool 
                 continue
             seen.add(ats_id)
             apply_url = f"https://{slug}.csod.com/ux/ats/careersite/{site_id}/job/{ats_id}"
+            posted_at = _slash_date_to_iso(
+                q.get("postingEffectiveDate"),
+                day_first=bool(loc_str) and not _location_is_us(loc_str),
+            )
             jobs.append(
                 Job(
                     platform="cornerstone",
@@ -1266,7 +1418,7 @@ def fetch_cornerstone(slug: str, session: requests.Session, fetch_details: bool 
                     locations=[loc_str] if loc_str else [],
                     is_remote=False,
                     apply_url=apply_url,
-                    posted_at=q.get("postingEffectiveDate"),
+                    posted_at=posted_at,
                     description=_html_to_text(q.get("externalDescription") or q.get("description")),
                     scraped_at=_now(),
                 )
@@ -1371,6 +1523,12 @@ def fetch_herp(slug: str, session: requests.Session, fetch_details: bool = False
         tags = [n.get_text(" ", strip=True) for n in card.select(".career-page-group-name-tag__text") if n.get_text(strip=True)]
         summary = card.select_one(".requisition-list-card__text")
         desc = summary.get_text("\n", strip=True) if summary else None
+        if not tags and desc:
+            loc_m = re.search(r"(?:勤務地|勤務場所|所在地)\s*[:：]\s*([^\n■]{2,40})", desc)
+            if loc_m:
+                tags = [loc_m.group(1).strip()]
+        remote_text = " ".join([title, *(tags or []), (desc or "")[:2000]])
+        is_remote = any(marker in remote_text.lower() for marker in ("remote", "リモート", "在宅"))
         jobs.append(
             Job(
                 platform="herp",
@@ -1380,7 +1538,7 @@ def fetch_herp(slug: str, session: requests.Session, fetch_details: bool = False
                 title=title,
                 department=None,
                 locations=tags or [],
-                is_remote=any("remote" in t.lower() for t in tags),
+                is_remote=is_remote,
                 apply_url=f"https://herp.careers/v1/{slug}/{job_id}",
                 posted_at=None,
                 description=desc,
@@ -1464,7 +1622,19 @@ def fetch_keka(slug: str, session: requests.Session, fetch_details: bool = False
                     locations.append(l)
         locations = [x for x in locations if x]
         dept = j.get("departmentName") or j.get("departmentIdentifier")
-        apply_url = j.get("applyUrl") or j.get("url") or j.get("careerUrl") or f"https://{host}.keka.com/careers"
+        apply_url = (
+            j.get("applyUrl")
+            or j.get("url")
+            or j.get("careerUrl")
+            or f"https://{host}.keka.com/careers/jobdetails/{ats_id}"
+        )
+        raw_job_type = j.get("jobType")
+        if isinstance(raw_job_type, int):
+            employment_type = {1: "Part-time", 2: "Full-time"}.get(raw_job_type, str(raw_job_type))
+        elif raw_job_type:
+            employment_type = str(raw_job_type).strip() or None
+        else:
+            employment_type = None
         desc = j.get("description") or j.get("jobDescription") or j.get("excerpt")
         jobs.append(
             Job(
@@ -1476,7 +1646,7 @@ def fetch_keka(slug: str, session: requests.Session, fetch_details: bool = False
                 department=dept,
                 locations=locations,
                 is_remote=bool(j.get("isRemote")) if isinstance(j.get("isRemote"), bool) else any("remote" in str(x).lower() for x in locations),
-                employment_type=j.get("jobType"),
+                employment_type=employment_type,
                 apply_url=apply_url,
                 posted_at=j.get("publishedOn"),
                 description=_html_to_text(desc),
@@ -1596,10 +1766,34 @@ def fetch_jobvite(slug: str, session: requests.Session, fetch_details: bool = Fa
                 title = (a.get("title") or a.get("aria-label") or "").strip()
             if not title:
                 continue
-            card = a.find_parent(class_=re.compile("jv-job-card|job-card|jv-listing")) or a.parent
-            card_text = card.get_text(" ", strip=True) if card else ""
-            loc_m = re.search(r"\b([A-Z][a-z]+(?:[-\s][A-Z][a-z]+)*,\s*(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEHINOPST]|N[CDEHJMVY]|O[HKR]|P[ARW]|RI|S[CD]|T[NX]|UT|V[AIT]|W[AIVY])|India|Singapore|UK|UAE|Canada|Australia|Germany|Spain|France|Netherlands|Ireland|Sweden|Denmark|Poland|Japan|China|Brazil|Mexico)\b", card_text)
-            loc_str = loc_m.group(1) if loc_m else None
+            card = (
+                a.find_parent("tr")
+                or a.find_parent(class_=re.compile("jv-job-card|job-card|jv-listing"))
+                or a.parent
+            )
+            loc_str = None
+            if card is not None:
+                loc_cell = card.select_one(
+                    ".jv-job-list-location, [class*='jv-job-list-location'], [class*='job-location']"
+                )
+                if loc_cell is not None:
+                    loc_str = re.sub(r"\s+", " ", loc_cell.get_text(" ", strip=True)).strip() or None
+            if not loc_str:
+                card_text = card.get_text(" ", strip=True) if card else ""
+                loc_m = re.search(
+                    r"\b([A-Z][A-Za-z.'-]+(?:[-\s][A-Z][A-Za-z.'-]+)*,\s*"
+                    r"(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEHINOPST]|"
+                    r"N[CDEHJMVY]|O[HKR]|P[ARW]|RI|S[CD]|T[NX]|UT|V[AIT]|W[AIVY]|"
+                    r"Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|"
+                    r"Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|"
+                    r"Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|"
+                    r"Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|"
+                    r"New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|"
+                    r"Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|"
+                    r"Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming))\b",
+                    card_text,
+                )
+                loc_str = loc_m.group(1) if loc_m else None
             jobs.append(
                 Job(
                     platform="jobvite",
@@ -1674,19 +1868,27 @@ def _icims_header_value(card_body: str, label: str) -> str | None:
 
 
 def fetch_icims(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
-    # Host rules: full URL -> used as is; slug already starting with "careers-" /
-    # "uscareers-" is the host label itself; any other slug gets "careers-" prepended.
+    # Host rules: full URL -> used as is; a host label already containing
+    # "careers-" (including `careers-`, `uscareers-` and regional variants like
+    # `pilot-careers-acme`) is the host itself; any other slug gets "careers-"
+    # prepended.
+    from urllib.parse import urlparse
+
     if slug.startswith("http"):
         base = slug.rstrip("/")
-    elif slug.startswith(("careers-", "uscareers-")):
+        host = urlparse(base).hostname or ""
+    elif slug.startswith(("careers-", "uscareers-")) or "-careers-" in slug:
         base = f"https://{slug}.icims.com"
+        host = f"{slug}.icims.com"
     else:
         base = f"https://careers-{slug}.icims.com"
-    company = base.replace("https://", "").split("/", 1)[0]
+        host = f"careers-{slug}.icims.com"
+    company = host[:-len(".icims.com")] if host.endswith(".icims.com") else host
     for prefix in ("careers-", "uscareers-"):
         if company.startswith(prefix):
-            company = company[len(prefix):].split(".", 1)[0]
+            company = company[len(prefix):]
             break
+    company = company.split(".", 1)[0]
     jobs = []
     seen = set()
     for page in range(200):

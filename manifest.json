@@ -1,7 +1,7 @@
 {
   "name": "ats-job-hunter",
   "version": 1,
-  "total_boards": 117137,
+  "total_boards": 115033,
   "platform_count": 24,
   "dedupe_key": [
     "platform",
@@ -50,9 +50,9 @@
       "board_list": "ats/bamboohr.csv",
       "skill": "skills/bamboohr_scraper.md",
       "script": "scripts/bamboohr_scraper.py",
-      "description": "Yes, HTML from each job's detail endpoint (`result.jobOpening.description`), fetched unconditionally.",
-      "date": "`datePosted` from the detail endpoint (`result.jobOpening.datePosted`, truncated to `YYYY-MM-DD`; `null` if absent).",
-      "details": "No additional effect; the detail call is unconditional."
+      "description": "Yes, HTML from each job's detail endpoint (`result.jobOpening.description`); `null` without `--details` (run_batch hydrates survivors in Pass 2).",
+      "date": "`datePosted` from the detail endpoint (`result.jobOpening.datePosted`, truncated to `YYYY-MM-DD`; `null` when details are not requested).",
+      "details": "Adds one `/careers/{id}/detail` request per job to populate description, `datePosted`, and the full location."
     },
     {
       "platform": "smartrecruiters",
@@ -87,7 +87,7 @@
     {
       "platform": "icims",
       "display_name": "iCIMS",
-      "boards": 10297,
+      "boards": 8193,
       "board_url": "https://careers-{slug}.icims.com (or https://{slug}.icims.com for careers-/uscareers- slugs, or a full URL)",
       "slug_format": "full URL (used as-is with trailing `/` stripped), a host label starting with `careers-` or `uscareers-` (`https://{slug}.icims.com`, no extra prefix), or a bare tenant slug (`https://careers-{slug}.icims.com`)",
       "sample_slug": "thekeycan",
@@ -111,7 +111,7 @@
       "skill": "skills/workday_scraper.md",
       "script": "scripts/workday_scraper.py",
       "description": "Not in the list feed. Without `--details`, no detail calls are made (`description` stays `null` and multi-location postings stay as `N Locations`). Pass `--details` to fetch each posting's detail endpoint for HTML description and multi-location resolution.",
-      "date": "`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, or `Posted N Day(s) Ago` are converted to an approximate UTC `YYYY-MM-DD` date; values like `Posted 30+ Days Ago` do not match and stay `null`. The standalone `workday_job_detail_with_date()` helper can read `startDate` from the detail payload.",
+      "date": "`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, `Posted N Day(s) Ago`, and `Posted N+ Days Ago` are converted to an approximate UTC `YYYY-MM-DD` date (`30+` becomes 31 days ago, so a 30-day filter drops it). The detail payload's `startDate` is exact when `--details` is used.",
       "details": "`--details` makes one detail request per posting (sleeping 50 ms between calls) to hydrate HTML descriptions and resolve `N Locations` postings."
     },
     {
@@ -275,7 +275,7 @@
       "board_list": "ats/recruitee.csv",
       "skill": "skills/recruitee_scraper.md",
       "script": "scripts/recruitee_scraper.py",
-      "description": "Yes, `description` in the offer payload.",
+      "description": "Yes, `description` plus `requirements` from the offer payload, joined into one HTML block.",
       "date": "`published_at` timestamp string as returned by the API (e.g. `YYYY-MM-DD HH:MM:SS UTC`).",
       "details": "No effect; descriptions are already present."
     },
@@ -305,7 +305,7 @@
       "board_list": "ats/personio.csv",
       "skill": "skills/personio_scraper.md",
       "script": "scripts/personio_scraper.py",
-      "description": "Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), falling back to `jobDescriptionCombined` (plain text, capped at 100k chars).",
+      "description": "Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), falling back to `jobDescriptionCombined` (plain text, capped at 100k chars). Some tenants publish no description, so the field can be `null`.",
       "date": "`createdAt` (ISO-8601).",
       "details": "No effect; descriptions are already present."
     },

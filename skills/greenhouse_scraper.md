@@ -64,7 +64,7 @@ Available via `--details` in the same list request (sets `content=true` for doub
 # from the repository root
 python3 scripts/greenhouse_scraper.py stripe
 python3 scripts/greenhouse_scraper.py stripe --details --out /tmp/greenhouse.jsonl
-python3 scripts/greenhouse_scraper.py --input-csv ats/greenhouse.csv --max-boards 5 --out /tmp/greenhouse.jsonl
+python3 scripts/greenhouse_scraper.py --input-csv "$SKILL_DIR/ats/greenhouse.csv" --max-boards 5 --out /tmp/greenhouse.jsonl
 ```
 
 Requirements: `requests`.

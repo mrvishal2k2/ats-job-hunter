@@ -66,7 +66,7 @@ Not in the list feed. Pass `--details` to open each job page and read its schema
 # from the repository root
 python3 scripts/join_scraper.py alagoai
 python3 scripts/join_scraper.py alagoai --details --out /tmp/join.jsonl
-python3 scripts/join_scraper.py --input-csv ats/join.csv --max-boards 5 --out /tmp/join.jsonl
+python3 scripts/join_scraper.py --input-csv "$SKILL_DIR/ats/join.csv" --max-boards 5 --out /tmp/join.jsonl
 ```
 
 Requirements: `requests`.

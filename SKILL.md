@@ -1,11 +1,11 @@
 ---
 name: ats-job-hunter
-description: Conversational AI job hunter and 24-platform ATS scraper pack. Interviews the user (with optional resume review), builds a reusable candidate persona, shortlists matching companies across 117,137 direct employer career feeds, runs two-pass multi-ATS scraping and filtering, and ranks matching jobs with direct apply links. Also supports direct single-ATS power-user scraping.
+description: Conversational AI job hunter and 24-platform ATS scraper pack. Interviews the user (with optional resume review), builds a reusable candidate persona, shortlists matching companies across 115,033 direct employer career feeds, runs two-pass multi-ATS scraping and filtering, and ranks matching jobs with direct apply links. Also supports direct single-ATS power-user scraping.
 ---
 
 # ATS Job Hunter (`ats-job-hunter`)
 
-Self-contained skill pack for discovering and scraping **117,137 public employer career boards across 24 ATS platforms** — directly from employer ATS feeds with no logins, captchas, or third-party aggregators.
+Self-contained skill pack for discovering and scraping **115,033 public employer career boards across 24 ATS platforms** — directly from employer ATS feeds with no logins, captchas, or third-party aggregators.
 
 This skill supports **two modes**:
 1. **Mode 1 (Default): Guided Conversational Job Hunt** — interviews the user, builds/saves a reusable persona, shortlists target companies, scrapes & filters via a polite two-pass pipeline, and delivers a ranked shortlist with direct `apply_url` links.
@@ -21,7 +21,7 @@ This skill supports **two modes**:
 
 ## Mode 1 (Default): Guided Conversational Job Hunt (4-Stage Funnel)
 
-> **Critical rule:** Never try to scrape all 117,137 boards in one run. At polite sequential pacing, thousands of boards take hours and overwhelm context windows. Always follow this 4-stage funnel.
+> **Critical rule:** Never try to scrape all 115,033 boards in one run. At polite sequential pacing, thousands of boards take hours and overwhelm context windows. Always follow this 4-stage funnel.
 
 ### Stage 1 — Conversational Intake & Optional Resume Review
 
@@ -98,9 +98,10 @@ python3 "$SKILL_DIR/scripts/run_batch.py" \
 
 - **Strict location & remote matching:** `--location` is **strict by default** — remote jobs from other countries do *not* bypass `--location`. For regional remote hunts (e.g., *Remote-India* or *Remote-EU*), pair `--location` with `--exclude-location` (using regex word boundaries like `\bus\b` so cities like `Austin` are not matched accidentally). Only pass `--include-remote` if you genuinely accept remote roles anywhere globally.
 - **Post-hydration stack/YOE filters:** Use `--include-desc` / `--exclude-desc` to match required stack keywords or exclude seniority phrases in hydrated plain-text descriptions.
+- **Fuzzy location matching friction:** Match locations with *word-bounded* regexes (for example `\bindia\b` so it does not match `Indiana`, `\bintern\b` so it does not match `Internal Systems`, `\bai\b` so it does not match `Campaigns`) and express split-city names as `(?:india.*remote|remote.*india)` for postings like `India Remote`.
 - **Missing/dead boards:** `[miss]` and `[error]` boards are logged and skipped without aborting the batch.
 - **Incremental repeat hunts & seen ledger schema:** `.job_hunt/seen_jobs.jsonl` is JSONL with `{"platform": "...", "company_slug": "...", "job_id": "..."}` (one object per line). Pass `--update-seen` (only after presenting the shortlist or when running a scheduled repeat check) so future runs return only newly posted openings.
-- **Undated feeds:** Platforms without posted dates (`jazzhr`, `jobvite`, `gem`, `herp`, or undated Workday `30+ Days Ago` items) are kept by default during `--max-age-days` filtering unless `--drop-undated` is passed.
+- **Undated feeds:** Platforms that expose no posted date (`jazzhr`, `jobvite`, `gem`, `herp`, `recruiterbox`, `rippling`, or Workday `30+ Days Ago` items) are kept by default during `--max-age-days` filtering unless `--drop-undated` is passed.
 
 ### Stage 4 — Persona Scoring & Shortlist Report
 
@@ -159,7 +160,7 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
 | BambooHR (`bamboohr`) | 16,006 | [skill](skills/bamboohr_scraper.md) | [script](scripts/bamboohr_scraper.py) | [csv](ats/bamboohr.csv) |
 | SmartRecruiters (`smartrecruiters`) | 11,859 | [skill](skills/smartrecruiters_scraper.md) | [script](scripts/smartrecruiters_scraper.py) | [csv](ats/smartrecruiters.csv) |
 | Greenhouse (`greenhouse`) | 11,177 | [skill](skills/greenhouse_scraper.md) | [script](scripts/greenhouse_scraper.py) | [csv](ats/greenhouse.csv) |
-| iCIMS (`icims`) | 10,297 | [skill](skills/icims_scraper.md) | [script](scripts/icims_scraper.py) | [csv](ats/icims.csv) |
+| iCIMS (`icims`) | 8,193 | [skill](skills/icims_scraper.md) | [script](scripts/icims_scraper.py) | [csv](ats/icims.csv) |
 | Workday (`workday`) | 7,919 | [skill](skills/workday_scraper.md) | [script](scripts/workday_scraper.py) | [csv](ats/workday.csv) |
 | JazzHR (`jazzhr`) | 7,621 | [skill](skills/jazzhr_scraper.md) | [script](scripts/jazzhr_scraper.py) | [csv](ats/jazzhr.csv) |
 | Ashby (`ashby`) | 5,089 | [skill](skills/ashby_scraper.md) | [script](scripts/ashby_scraper.py) | [csv](ats/ashby.csv) |
@@ -185,11 +186,11 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
 | ATS | Description availability | Posted date (`posted_at`) |
 |---|---|---|
 | Join.com (`join`) | `--details` (1 req/job, 50 ms sleep; plain text) | `createdAt` / `publishedAt` (ISO-8601) |
-| BambooHR (`bamboohr`) | Always fetched (1 detail req/job, no sleep; HTML) | `datePosted` (`YYYY-MM-DD`, via detail) |
+| BambooHR (`bamboohr`) | `--details` / `run_batch.py --hydrate-details` (1 detail req/job; HTML) | `datePosted` (`YYYY-MM-DD`, via detail; nullable) |
 | SmartRecruiters (`smartrecruiters`) | `--details` (1 req/job, 50 ms sleep; HTML) | `releasedDate` (ISO-8601) |
 | Greenhouse (`greenhouse`) | `--details` (same list request, `content=true`; HTML) | `first_published` (ISO-8601) |
 | iCIMS (`icims`) | Sometimes in list feed (card description -> plain text) | card `span[title]` (`M/D/YYYY h:mm AM\|PM` -> `YYYY-MM-DD`, nullable) |
-| Workday (`workday`) | `--details` (1 req/job, 50 ms sleep; HTML) | `postedOn` (relative -> approx. `YYYY-MM-DD`, `null` for `30+ Days Ago`) |
+| Workday (`workday`) | `--details` (1 req/job, 50 ms sleep; HTML) | `postedOn` (relative -> approx. `YYYY-MM-DD`; exact `startDate` via detail) |
 | JazzHR (`jazzhr`) | Not available (`null`) | `null` |
 | Ashby (`ashby`) | In list feed (HTML) | `publishedAt` (ISO-8601) |
 | Lever (`lever`) | In list feed (HTML); `--details` backfills if absent | `createdAt` (epoch ms -> ISO-8601 UTC) |
@@ -200,9 +201,9 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
 | Dayforce (`dayforce`) | In list feed (plain text) | `DatePosted` (ISO-8601, nullable) |
 | softgarden (`softgarden`) | In list feed (plain text) | `datePosted` / `dateModified` (ISO-8601) |
 | HERP (`herp`) | Partial in list feed (card summary text) | `null` |
-| Recruitee (`recruitee`) | In list feed (HTML) | `published_at` (UTC timestamp string) |
+| Recruitee (`recruitee`) | In list feed (`description` + `requirements`; HTML) | `published_at` (UTC timestamp string) |
 | Recruiterbox / Trakstar Hire (`recruiterbox`) | In list feed (plain text) | `created_on` / `updated_on` (nullable) |
-| Personio (`personio`) | In list feed (plain text) | `createdAt` (ISO-8601) |
+| Personio (`personio`) | In list feed (plain text; nullable on some tenants) | `createdAt` (ISO-8601) |
 | Cornerstone OnDemand (`cornerstone`) | In list feed (plain text) | `postingEffectiveDate` (raw API string) |
 | Jobvite (`jobvite`) | Not available (`null`) | `null` |
 | Keka (`keka`) | In list feed (plain text) | `publishedOn` (ISO-8601) |

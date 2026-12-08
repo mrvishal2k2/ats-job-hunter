@@ -42,8 +42,6 @@ None observed; the GraphQL query returns all external postings.
 
 No. The GraphQL query asks for title, locations, department, and type only.
 
-`--details` behavior: No effect; the query has no description field.
-
 ## Posted date
 
 No posted date in the query; `posted_at` stays `null`.
@@ -59,8 +57,7 @@ No posted date in the query; `posted_at` stays `null`.
 ```bash
 # from the repository root
 python3 scripts/gem_scraper.py 43north
-python3 scripts/gem_scraper.py 43north --details --out /tmp/gem.jsonl
-python3 scripts/gem_scraper.py --input-csv ats/gem.csv --max-boards 5 --out /tmp/gem.jsonl
+python3 scripts/gem_scraper.py --input-csv "$SKILL_DIR/ats/gem.csv" --max-boards 5 --out /tmp/gem.jsonl
 ```
 
 Requirements: `requests`.

@@ -7,7 +7,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python icims_scraper.py <slug>
     python icims_scraper.py <slug> --details --out icims_jobs.jsonl
-    python icims_scraper.py --input-csv ../ats/icims.csv --max-boards 5
+    python icims_scraper.py --input-csv "$SKILL_DIR/ats/icims.csv" --max-boards 5
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 
@@ -33,7 +34,7 @@ class Job:
     title: str
     department: str | None = None
     locations: list[str] = field(default_factory=list)
-    is_remote: bool = False
+    is_remote: bool | None = False
     employment_type: str | None = None
     apply_url: str = ""
     posted_at: str | None = None
@@ -73,7 +74,7 @@ def _html_to_text(html_text: str | None) -> str | None:
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     text = re.sub(r"</(p|div|li|h[1-6]|tr)>", "\n", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
-    text = html.unescape(text)
+    text = html.unescape(text).replace("\xa0", " ")
     lines = [ln.strip() for ln in text.splitlines()]
     text = "\n".join(ln for ln in lines if ln)
     return text[:100_000] if text else None
@@ -125,19 +126,27 @@ def _icims_header_value(card_body: str, label: str) -> str | None:
     return None
 
 def fetch_icims(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
-    # Host rules: full URL -> used as is; slug already starting with "careers-" /
-    # "uscareers-" is the host label itself; any other slug gets "careers-" prepended.
+    # Host rules: full URL -> used as is; a host label already containing
+    # "careers-" (including `careers-`, `uscareers-` and regional variants like
+    # `pilot-careers-acme`) is the host itself; any other slug gets "careers-"
+    # prepended.
+    from urllib.parse import urlparse
+
     if slug.startswith("http"):
         base = slug.rstrip("/")
-    elif slug.startswith(("careers-", "uscareers-")):
+        host = urlparse(base).hostname or ""
+    elif slug.startswith(("careers-", "uscareers-")) or "-careers-" in slug:
         base = f"https://{slug}.icims.com"
+        host = f"{slug}.icims.com"
     else:
         base = f"https://careers-{slug}.icims.com"
-    company = base.replace("https://", "").split("/", 1)[0]
+        host = f"careers-{slug}.icims.com"
+    company = host[:-len(".icims.com")] if host.endswith(".icims.com") else host
     for prefix in ("careers-", "uscareers-"):
         if company.startswith(prefix):
-            company = company[len(prefix):].split(".", 1)[0]
+            company = company[len(prefix):]
             break
+    company = company.split(".", 1)[0]
     jobs = []
     seen = set()
     for page in range(200):
@@ -260,7 +269,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -274,10 +283,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
         writer.writeheader()
 
     boards_ok = 0

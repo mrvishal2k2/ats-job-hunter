@@ -39,13 +39,11 @@ None for the public offers endpoint.
 | `offers[].employment_type_code` | `employment_type` | `fulltime`/`parttime`/`contract` normalized; other codes passed through |
 | `offers[].careers_url` | `apply_url` |  |
 | `offers[].published_at` | `posted_at` |  |
-| `offers[].description` | `description` | HTML |
+| `offers[].description` + `offers[].requirements` | `description` | HTML sections joined with a newline |
 
 ## Description availability
 
-Yes, `description` in the offer payload.
-
-`--details` behavior: No effect; descriptions are already present.
+Yes, `description` plus `requirements` from the offer payload, joined into one HTML block.
 
 ## Posted date
 
@@ -54,14 +52,14 @@ Yes, `description` in the offer payload.
 ## Quirks / failure modes
 
 - HTTP `404` returns `None` (`[miss]`).
+- `requirements` is often 2,000+ characters; it is appended so skill/YOE screening sees the full JD.
 
 ## Run it
 
 ```bash
 # from the repository root
 python3 scripts/recruitee_scraper.py 11bitstudios
-python3 scripts/recruitee_scraper.py 11bitstudios --details --out /tmp/recruitee.jsonl
-python3 scripts/recruitee_scraper.py --input-csv ats/recruitee.csv --max-boards 5 --out /tmp/recruitee.jsonl
+python3 scripts/recruitee_scraper.py --input-csv "$SKILL_DIR/ats/recruitee.csv" --max-boards 5 --out /tmp/recruitee.jsonl
 ```
 
 Requirements: `requests`.

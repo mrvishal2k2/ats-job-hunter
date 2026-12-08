@@ -44,8 +44,6 @@ None.
 
 No. The JSON feed is a list of postings without the JD body.
 
-`--details` behavior: No effect; no description field is exposed.
-
 ## Posted date
 
 `published_date` (ISO-8601).
@@ -62,8 +60,7 @@ No. The JSON feed is a list of postings without the JD body.
 ```bash
 # from the repository root
 python3 scripts/breezy_scraper.py sidelineswap
-python3 scripts/breezy_scraper.py sidelineswap --details --out /tmp/breezy.jsonl
-python3 scripts/breezy_scraper.py --input-csv ats/breezy.csv --max-boards 5 --out /tmp/breezy.jsonl
+python3 scripts/breezy_scraper.py --input-csv "$SKILL_DIR/ats/breezy.csv" --max-boards 5 --out /tmp/breezy.jsonl
 ```
 
 Requirements: `requests`.

@@ -45,8 +45,6 @@ HTML bootstrap request, then a bearer-token JSON search. Body includes `careerSi
 
 Yes, `externalDescription` / `description` (HTML converted to text).
 
-`--details` behavior: No effect; descriptions are already present.
-
 ## Posted date
 
 `postingEffectiveDate` as returned by the API (often `M/D/YYYY`, not normalized to ISO).
@@ -63,8 +61,7 @@ Yes, `externalDescription` / `description` (HTML converted to text).
 ```bash
 # from the repository root
 python3 scripts/cornerstone_scraper.py a-talent
-python3 scripts/cornerstone_scraper.py a-talent --details --out /tmp/cornerstone.jsonl
-python3 scripts/cornerstone_scraper.py --input-csv ats/cornerstone.csv --max-boards 5 --out /tmp/cornerstone.jsonl
+python3 scripts/cornerstone_scraper.py --input-csv "$SKILL_DIR/ats/cornerstone.csv" --max-boards 5 --out /tmp/cornerstone.jsonl
 ```
 
 Requirements: `requests`.

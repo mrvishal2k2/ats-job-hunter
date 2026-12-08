@@ -43,9 +43,7 @@ None. The XML feed contains all positions.
 
 ## Description availability
 
-Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), falling back to `jobDescriptionCombined` (plain text, capped at 100k chars).
-
-`--details` behavior: No effect; descriptions are already present.
+Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), falling back to `jobDescriptionCombined` (plain text, capped at 100k chars). Some tenants publish no description, so the field can be `null`.
 
 ## Posted date
 
@@ -62,8 +60,7 @@ Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), 
 ```bash
 # from the repository root
 python3 scripts/personio_scraper.py effzeh
-python3 scripts/personio_scraper.py effzeh --details --out /tmp/personio.jsonl
-python3 scripts/personio_scraper.py --input-csv ats/personio.csv --max-boards 5 --out /tmp/personio.jsonl
+python3 scripts/personio_scraper.py --input-csv "$SKILL_DIR/ats/personio.csv" --max-boards 5 --out /tmp/personio.jsonl
 ```
 
 Requirements: `requests`.

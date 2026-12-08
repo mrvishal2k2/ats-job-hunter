@@ -7,7 +7,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python keka_scraper.py <slug>
     python keka_scraper.py <slug> --details --out keka_jobs.jsonl
-    python keka_scraper.py --input-csv ../ats/keka.csv --max-boards 5
+    python keka_scraper.py --input-csv "$SKILL_DIR/ats/keka.csv" --max-boards 5
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 
@@ -33,7 +34,7 @@ class Job:
     title: str
     department: str | None = None
     locations: list[str] = field(default_factory=list)
-    is_remote: bool = False
+    is_remote: bool | None = False
     employment_type: str | None = None
     apply_url: str = ""
     posted_at: str | None = None
@@ -73,7 +74,7 @@ def _html_to_text(html_text: str | None) -> str | None:
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     text = re.sub(r"</(p|div|li|h[1-6]|tr)>", "\n", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
-    text = html.unescape(text)
+    text = html.unescape(text).replace("\xa0", " ")
     lines = [ln.strip() for ln in text.splitlines()]
     text = "\n".join(ln for ln in lines if ln)
     return text[:100_000] if text else None
@@ -152,7 +153,19 @@ def fetch_keka(slug: str, session: requests.Session, fetch_details: bool = False
                     locations.append(l)
         locations = [x for x in locations if x]
         dept = j.get("departmentName") or j.get("departmentIdentifier")
-        apply_url = j.get("applyUrl") or j.get("url") or j.get("careerUrl") or f"https://{host}.keka.com/careers"
+        apply_url = (
+            j.get("applyUrl")
+            or j.get("url")
+            or j.get("careerUrl")
+            or f"https://{host}.keka.com/careers/jobdetails/{ats_id}"
+        )
+        raw_job_type = j.get("jobType")
+        if isinstance(raw_job_type, int):
+            employment_type = {1: "Part-time", 2: "Full-time"}.get(raw_job_type, str(raw_job_type))
+        elif raw_job_type:
+            employment_type = str(raw_job_type).strip() or None
+        else:
+            employment_type = None
         desc = j.get("description") or j.get("jobDescription") or j.get("excerpt")
         jobs.append(
             Job(
@@ -164,7 +177,7 @@ def fetch_keka(slug: str, session: requests.Session, fetch_details: bool = False
                 department=dept,
                 locations=locations,
                 is_remote=bool(j.get("isRemote")) if isinstance(j.get("isRemote"), bool) else any("remote" in str(x).lower() for x in locations),
-                employment_type=j.get("jobType"),
+                employment_type=employment_type,
                 apply_url=apply_url,
                 posted_at=j.get("publishedOn"),
                 description=_html_to_text(desc),
@@ -217,7 +230,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -231,10 +244,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
         writer.writeheader()
 
     boards_ok = 0

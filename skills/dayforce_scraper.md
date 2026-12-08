@@ -45,8 +45,6 @@ None observed; the feed returns active postings for the board.
 
 Yes, `Description` (HTML converted to text).
 
-`--details` behavior: No effect; descriptions are already present.
-
 ## Posted date
 
 `DatePosted` (ISO-8601 timestamp string; `null` if omitted by the feed).
@@ -62,8 +60,7 @@ Yes, `Description` (HTML converted to text).
 ```bash
 # from the repository root
 python3 scripts/dayforce_scraper.py 4refuel/CANDIDATEPORTAL
-python3 scripts/dayforce_scraper.py 4refuel/CANDIDATEPORTAL --details --out /tmp/dayforce.jsonl
-python3 scripts/dayforce_scraper.py --input-csv ats/dayforce.csv --max-boards 5 --out /tmp/dayforce.jsonl
+python3 scripts/dayforce_scraper.py --input-csv "$SKILL_DIR/ats/dayforce.csv" --max-boards 5 --out /tmp/dayforce.jsonl
 ```
 
 Requirements: `requests`.

@@ -7,7 +7,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python bamboohr_scraper.py <slug>
     python bamboohr_scraper.py <slug> --details --out bamboohr_jobs.jsonl
-    python bamboohr_scraper.py --input-csv ../ats/bamboohr.csv --max-boards 5
+    python bamboohr_scraper.py --input-csv "$SKILL_DIR/ats/bamboohr.csv" --max-boards 5
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 
@@ -33,7 +34,7 @@ class Job:
     title: str
     department: str | None = None
     locations: list[str] = field(default_factory=list)
-    is_remote: bool = False
+    is_remote: bool | None = False
     employment_type: str | None = None
     apply_url: str = ""
     posted_at: str | None = None
@@ -66,6 +67,24 @@ UA = {"User-Agent": "ats-jobs-scraper/1.0 (public ATS job feeds)"}
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
+def _bamboohr_opening(slug: str, job_id: str, session: requests.Session) -> dict:
+    """Fetch one BambooHR posting's detail payload (best effort)."""
+    if not job_id:
+        return {}
+    try:
+        dr = session.get(
+            f"https://{slug}.bamboohr.com/careers/{job_id}/detail",
+            headers=UA,
+            timeout=30,
+            allow_redirects=False,
+        )
+        if dr.status_code == 200:
+            detail = dr.json()
+    except (requests.RequestException, ValueError):
+        return {}
+    opening = ((detail or {}).get("result") or {}).get("jobOpening") or {}
+    return opening if isinstance(opening, dict) else {}
+
 def fetch_bamboohr(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
     r = session.get(
         f"https://{slug}.bamboohr.com/careers/list",
@@ -78,28 +97,12 @@ def fetch_bamboohr(slug: str, session: requests.Session, fetch_details: bool = F
     r.raise_for_status()
     data = r.json()
     jobs = []
+    load_detail = bool(fetch_details or with_descriptions)
     for j in data.get("result", []):
         job_id = str(j.get("id", ""))
-        description = None
-        locations: list[str] = []
-        detail: dict | None = None
-        try:
-            dr = session.get(
-                f"https://{slug}.bamboohr.com/careers/{job_id}/detail",
-                headers=UA,
-                timeout=30,
-                allow_redirects=False,
-            )
-            if dr.status_code == 200:
-                detail = dr.json()
-        except requests.RequestException:
-            pass
-        # Detail payload is {"result": {"jobOpening": {...}}}.
-        opening = ((detail or {}).get("result") or {}).get("jobOpening") or {}
-        if not isinstance(opening, dict):
-            opening = {}
-        description = opening.get("description")
+        opening = _bamboohr_opening(slug, job_id, session) if load_detail else {}
         loc = opening.get("location") or j.get("location") or {}
+        locations: list[str] = []
         if isinstance(loc, dict):
             locations = [
                 p
@@ -120,9 +123,9 @@ def fetch_bamboohr(slug: str, session: requests.Session, fetch_details: bool = F
                 locations=locations,
                 is_remote=bool(opening.get("isRemote") or j.get("isRemote")),
                 employment_type=etype,
-                apply_url=f"https://{slug}.bamboohr.com/jobs/{job_id}",
+                apply_url=f"https://{slug}.bamboohr.com/careers/{job_id}",
                 posted_at=posted,
-                description=description,
+                description=opening.get("description"),
                 scraped_at=_now(),
             )
         )
@@ -172,7 +175,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -186,10 +189,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
         writer.writeheader()
 
     boards_ok = 0

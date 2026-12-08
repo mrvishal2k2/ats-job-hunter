@@ -63,7 +63,7 @@ Yes, `description` (HTML) is read directly from the list feed when present; `--d
 # from the repository root
 python3 scripts/lever_scraper.py paytm
 python3 scripts/lever_scraper.py paytm --details --out /tmp/lever.jsonl
-python3 scripts/lever_scraper.py --input-csv ats/lever.csv --max-boards 5 --out /tmp/lever.jsonl
+python3 scripts/lever_scraper.py --input-csv "$SKILL_DIR/ats/lever.csv" --max-boards 5 --out /tmp/lever.jsonl
 ```
 
 Requirements: `requests`.

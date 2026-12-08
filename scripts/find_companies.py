@@ -18,6 +18,7 @@ import json
 import random
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 PACK_ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +84,11 @@ def _load_rows(platforms: list[str]) -> list[dict[str, str]]:
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", text.lower())
+    # Fold accents instead of dropping the whole character: "Köln" -> "koln"
+    # (not "kln", which would falsely match "klnswiss").
+    folded = unicodedata.normalize("NFKD", text.replace("ß", "ss").replace("ẞ", "SS"))
+    folded = folded.encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", "", folded.lower())
 
 
 def _match_rank(
@@ -277,7 +282,10 @@ def main() -> int:
 
     effective_limit = args.limit
     if effective_limit is None and args.sample is None:
-        if len(queries) > 1 and effective_per_query > 0:
+        if args.max_per_query == 0:
+            # Explicit 0 means "no per-query cap" and therefore no global cap.
+            effective_limit = 0
+        elif len(queries) > 1 and effective_per_query > 0:
             effective_limit = max(50, len(queries) * effective_per_query)
         else:
             effective_limit = 50

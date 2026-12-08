@@ -7,7 +7,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python jobvite_scraper.py <slug>
     python jobvite_scraper.py <slug> --details --out jobvite_jobs.jsonl
-    python jobvite_scraper.py --input-csv ../ats/jobvite.csv --max-boards 5
+    python jobvite_scraper.py --input-csv "$SKILL_DIR/ats/jobvite.csv" --max-boards 5
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 
@@ -33,7 +34,7 @@ class Job:
     title: str
     department: str | None = None
     locations: list[str] = field(default_factory=list)
-    is_remote: bool = False
+    is_remote: bool | None = False
     employment_type: str | None = None
     apply_url: str = ""
     posted_at: str | None = None
@@ -103,10 +104,34 @@ def fetch_jobvite(slug: str, session: requests.Session, fetch_details: bool = Fa
                 title = (a.get("title") or a.get("aria-label") or "").strip()
             if not title:
                 continue
-            card = a.find_parent(class_=re.compile("jv-job-card|job-card|jv-listing")) or a.parent
-            card_text = card.get_text(" ", strip=True) if card else ""
-            loc_m = re.search(r"\b([A-Z][a-z]+(?:[-\s][A-Z][a-z]+)*,\s*(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEHINOPST]|N[CDEHJMVY]|O[HKR]|P[ARW]|RI|S[CD]|T[NX]|UT|V[AIT]|W[AIVY])|India|Singapore|UK|UAE|Canada|Australia|Germany|Spain|France|Netherlands|Ireland|Sweden|Denmark|Poland|Japan|China|Brazil|Mexico)\b", card_text)
-            loc_str = loc_m.group(1) if loc_m else None
+            card = (
+                a.find_parent("tr")
+                or a.find_parent(class_=re.compile("jv-job-card|job-card|jv-listing"))
+                or a.parent
+            )
+            loc_str = None
+            if card is not None:
+                loc_cell = card.select_one(
+                    ".jv-job-list-location, [class*='jv-job-list-location'], [class*='job-location']"
+                )
+                if loc_cell is not None:
+                    loc_str = re.sub(r"\s+", " ", loc_cell.get_text(" ", strip=True)).strip() or None
+            if not loc_str:
+                card_text = card.get_text(" ", strip=True) if card else ""
+                loc_m = re.search(
+                    r"\b([A-Z][A-Za-z.'-]+(?:[-\s][A-Z][A-Za-z.'-]+)*,\s*"
+                    r"(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEHINOPST]|"
+                    r"N[CDEHJMVY]|O[HKR]|P[ARW]|RI|S[CD]|T[NX]|UT|V[AIT]|W[AIVY]|"
+                    r"Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|"
+                    r"Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|"
+                    r"Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|"
+                    r"Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|"
+                    r"New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|"
+                    r"Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|"
+                    r"Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming))\b",
+                    card_text,
+                )
+                loc_str = loc_m.group(1) if loc_m else None
             jobs.append(
                 Job(
                     platform="jobvite",
@@ -181,7 +206,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -195,10 +220,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
         writer.writeheader()
 
     boards_ok = 0

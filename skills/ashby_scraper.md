@@ -44,8 +44,6 @@ None. The posting API returns the full board.
 
 Yes, `descriptionHtml` in the list feed.
 
-`--details` behavior: No effect; descriptions are already in the list response.
-
 ## Posted date
 
 `publishedAt` (ISO-8601).
@@ -61,8 +59,7 @@ Yes, `descriptionHtml` in the list feed.
 ```bash
 # from the repository root
 python3 scripts/ashby_scraper.py openai
-python3 scripts/ashby_scraper.py openai --details --out /tmp/ashby.jsonl
-python3 scripts/ashby_scraper.py --input-csv ats/ashby.csv --max-boards 5 --out /tmp/ashby.jsonl
+python3 scripts/ashby_scraper.py --input-csv "$SKILL_DIR/ats/ashby.csv" --max-boards 5 --out /tmp/ashby.jsonl
 ```
 
 Requirements: `requests`.

@@ -45,8 +45,6 @@ None for the widget response; it returns the account's published jobs.
 
 Yes, `description` in the widget response.
 
-`--details` behavior: No effect; descriptions are already present.
-
 ## Posted date
 
 `published_on` (ISO-8601 date).
@@ -61,8 +59,7 @@ Yes, `description` in the widget response.
 ```bash
 # from the repository root
 python3 scripts/workable_scraper.py 1000heads
-python3 scripts/workable_scraper.py 1000heads --details --out /tmp/workable.jsonl
-python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 --out /tmp/workable.jsonl
+python3 scripts/workable_scraper.py --input-csv "$SKILL_DIR/ats/workable.csv" --max-boards 5 --out /tmp/workable.jsonl
 ```
 
 Requirements: `requests`.

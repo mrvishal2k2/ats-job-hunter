@@ -45,8 +45,6 @@ None observed.
 
 Yes, `description` (HTML converted to text).
 
-`--details` behavior: No effect; descriptions are already present.
-
 ## Posted date
 
 `first_published_at` (ISO-8601; `null` when omitted).
@@ -62,8 +60,7 @@ Yes, `description` (HTML converted to text).
 ```bash
 # from the repository root
 python3 scripts/pinpoint_scraper.py 10kai
-python3 scripts/pinpoint_scraper.py 10kai --details --out /tmp/pinpoint.jsonl
-python3 scripts/pinpoint_scraper.py --input-csv ats/pinpoint.csv --max-boards 5 --out /tmp/pinpoint.jsonl
+python3 scripts/pinpoint_scraper.py --input-csv "$SKILL_DIR/ats/pinpoint.csv" --max-boards 5 --out /tmp/pinpoint.jsonl
 ```
 
 Requirements: `requests`.

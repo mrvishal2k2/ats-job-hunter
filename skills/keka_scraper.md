@@ -47,8 +47,6 @@ None observed; the embed endpoint returns the active list.
 
 Yes, `description` / `jobDescription` / `excerpt` (HTML converted to text).
 
-`--details` behavior: No effect; descriptions are already present.
-
 ## Posted date
 
 `publishedOn` (ISO-8601).
@@ -64,8 +62,7 @@ Yes, `description` / `jobDescription` / `excerpt` (HTML converted to text).
 ```bash
 # from the repository root
 python3 scripts/keka_scraper.py 21kschool
-python3 scripts/keka_scraper.py 21kschool --details --out /tmp/keka.jsonl
-python3 scripts/keka_scraper.py --input-csv ats/keka.csv --max-boards 5 --out /tmp/keka.jsonl
+python3 scripts/keka_scraper.py --input-csv "$SKILL_DIR/ats/keka.csv" --max-boards 5 --out /tmp/keka.jsonl
 ```
 
 Requirements: `requests`.

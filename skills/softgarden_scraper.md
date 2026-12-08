@@ -44,15 +44,14 @@ None observed.
 
 Yes, `item.description` (HTML converted to text).
 
-`--details` behavior: No effect; descriptions are already present.
-
 ## Posted date
 
 `item.datePosted`, falling back to `dateModified`.
 
 ## Quirks / failure modes
 
-- HTTP `404` returns `None` (`[miss]`). Unknown subdomains that return HTTP `400` hit `raise_for_status()` and surface as `[error]` (`HTTPError`), not `[miss]`.
+- HTTP `400` and `404` both return `None` (`[miss]`); unknown subdomains no longer abort a batch as `[error]`.
+- Invalid credentials or a changed feed can still surface as a non-400 HTTP error (`[error]`).
 - Non-JSON or non-dict JSON returns `[]` (`[ok]`).
 - The feed uses schema.org `dataFeedElement` wrappers; `department` stays `null`.
 
@@ -61,8 +60,7 @@ Yes, `item.description` (HTML converted to text).
 ```bash
 # from the repository root
 python3 scripts/softgarden_scraper.py 2m-gruppe
-python3 scripts/softgarden_scraper.py 2m-gruppe --details --out /tmp/softgarden.jsonl
-python3 scripts/softgarden_scraper.py --input-csv ats/softgarden.csv --max-boards 5 --out /tmp/softgarden.jsonl
+python3 scripts/softgarden_scraper.py --input-csv "$SKILL_DIR/ats/softgarden.csv" --max-boards 5 --out /tmp/softgarden.jsonl
 ```
 
 Requirements: `requests`.

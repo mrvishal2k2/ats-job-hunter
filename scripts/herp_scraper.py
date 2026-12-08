@@ -7,7 +7,7 @@ without importing the repository package. The normalized output matches the
 Examples:
     python herp_scraper.py <slug>
     python herp_scraper.py <slug> --details --out herp_jobs.jsonl
-    python herp_scraper.py --input-csv ../ats/herp.csv --max-boards 5
+    python herp_scraper.py --input-csv "$SKILL_DIR/ats/herp.csv" --max-boards 5
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
 
@@ -33,7 +34,7 @@ class Job:
     title: str
     department: str | None = None
     locations: list[str] = field(default_factory=list)
-    is_remote: bool = False
+    is_remote: bool | None = False
     employment_type: str | None = None
     apply_url: str = ""
     posted_at: str | None = None
@@ -102,6 +103,12 @@ def fetch_herp(slug: str, session: requests.Session, fetch_details: bool = False
         tags = [n.get_text(" ", strip=True) for n in card.select(".career-page-group-name-tag__text") if n.get_text(strip=True)]
         summary = card.select_one(".requisition-list-card__text")
         desc = summary.get_text("\n", strip=True) if summary else None
+        if not tags and desc:
+            loc_m = re.search(r"(?:勤務地|勤務場所|所在地)\s*[:：]\s*([^\n■]{2,40})", desc)
+            if loc_m:
+                tags = [loc_m.group(1).strip()]
+        remote_text = " ".join([title, *(tags or []), (desc or "")[:2000]])
+        is_remote = any(marker in remote_text.lower() for marker in ("remote", "リモート", "在宅"))
         jobs.append(
             Job(
                 platform="herp",
@@ -111,7 +118,7 @@ def fetch_herp(slug: str, session: requests.Session, fetch_details: bool = False
                 title=title,
                 department=None,
                 locations=tags or [],
-                is_remote=any("remote" in t.lower() for t in tags),
+                is_remote=is_remote,
                 apply_url=f"https://herp.careers/v1/{slug}/{job_id}",
                 posted_at=None,
                 description=desc,
@@ -164,7 +171,7 @@ def main() -> int:
     parser.add_argument(
         "--max-jobs",
         type=int,
-        help="cap jobs written per board (the board fetch still completes; use a small board for a quick test)",
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
     )
     args = parser.parse_args()
 
@@ -178,10 +185,15 @@ def main() -> int:
         slugs = slugs[: args.max_boards]
 
     session = _make_session()
-    out = sys.stdout if args.out == "-" else open(args.out, "w", encoding="utf-8", newline="")
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
     writer = None
     if args.format == "csv":
-        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS)
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
         writer.writeheader()
 
     boards_ok = 0

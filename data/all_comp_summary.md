@@ -1,6 +1,6 @@
 # all_comp summary
 
-- Total unique boards: **117,137**
+- Total unique boards: **115,033**
 - Platforms: **24**
 - Paths below are relative to the repository root
 - Dedupe key: `(platform, slug)`
@@ -12,7 +12,7 @@
 | bamboohr | 16,006 | `ats/bamboohr.csv` |
 | smartrecruiters | 11,859 | `ats/smartrecruiters.csv` |
 | greenhouse | 11,177 | `ats/greenhouse.csv` |
-| icims | 10,297 | `ats/icims.csv` |
+| icims | 8,193 | `ats/icims.csv` |
 | workday | 7,919 | `ats/workday.csv` |
 | jazzhr | 7,621 | `ats/jazzhr.csv` |
 | ashby | 5,089 | `ats/ashby.csv` |

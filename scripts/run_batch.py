@@ -179,8 +179,15 @@ def _parse_posted_date(posted_at: str | None) -> date | None:
             return None
     m_us = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})", val)
     if m_us:
+        first, second, year = (int(part) for part in m_us.groups())
+        if first > 12:
+            month, day = second, first
+        elif second > 12:
+            month, day = first, second
+        else:
+            month, day = first, second
         try:
-            return date(int(m_us.group(3)), int(m_us.group(1)), int(m_us.group(2)))
+            return date(year, month, day)
         except ValueError:
             return None
     return None
@@ -199,6 +206,7 @@ def _clean_description(desc: str | None) -> str | None:
     text = fetchers._html_to_text(desc) if HTML_TAG_RE.search(desc) else desc
     if not text:
         return None
+    text = text.replace("\xa0", " ")
     lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
     cleaned = "\n".join(ln for ln in lines if ln)
     return cleaned or None
@@ -230,6 +238,52 @@ def _matches_any(patterns: list[re.Pattern[str]], texts: list[str]) -> bool:
     return any(p.search(txt) for txt in texts for p in patterns)
 
 
+def _has_unknown_locations(job: Job) -> bool:
+    """True when a feed only exposes a placeholder such as '3 Locations'."""
+    return any(fetchers.WORKDAY_MULTI_RE.match((loc or "").strip()) for loc in job.locations)
+
+
+def _passes_location_filters(
+    job: Job,
+    location_pats: list[re.Pattern[str]],
+    exclude_location: list[re.Pattern[str]],
+    include_remote: bool,
+) -> bool:
+    """Location matching that understands multi-location and split-location feeds.
+
+    - Patterns are matched against each location element *and* the joined
+      location string, so `austin.*tx` matches `['Austin', 'TX', 'United States']`
+      and `remote.*india` matches `['Remote', 'India']`.
+    - `--exclude-location` never inspects the job title.
+    - With an include filter, a multi-office posting stays when at least one
+      include-matching office is not excluded (e.g. Europe kept, US dropped).
+    """
+    locations = [loc for loc in job.locations if loc]
+    joined = ", ".join(locations)
+    remote = _is_remote_job(job)
+
+    if location_pats:
+        include_hit = _matches_any(location_pats, [*locations, joined])
+        if not include_hit and not (include_remote and remote):
+            return False
+
+    if not exclude_location or not locations:
+        return True
+
+    if location_pats:
+        include_elements = [
+            loc for loc in locations if _matches_any(location_pats, [loc])
+        ]
+        if include_elements:
+            if all(_matches_any(exclude_location, [loc]) for loc in include_elements):
+                return False
+            return True
+        # Include matched only the joined representation (or via --include-remote).
+        return not _matches_any(exclude_location, [joined])
+
+    return not _matches_any(exclude_location, [joined])
+
+
 def _passes_filters(
     job: Job,
     include_title: list[re.Pattern[str]],
@@ -241,6 +295,7 @@ def _passes_filters(
     max_age_days: int | None,
     drop_undated: bool,
     today_utc: date,
+    allow_unknown_location: bool = False,
 ) -> bool:
     title = job.title or ""
     if include_title and not any(p.search(title) for p in include_title):
@@ -248,18 +303,19 @@ def _passes_filters(
     if exclude_title and any(p.search(title) for p in exclude_title):
         return False
 
-    loc_texts = [*job.locations, title]
-    if exclude_location and _matches_any(exclude_location, loc_texts):
-        return False
-
     remote = _is_remote_job(job)
     if remote_only and not remote:
         return False
 
-    if location_pats:
-        loc_hit = _matches_any(location_pats, loc_texts)
-        if not loc_hit and not (include_remote and remote):
+    if location_pats and not _passes_location_filters(
+        job, location_pats, exclude_location, include_remote
+    ):
+        if not (allow_unknown_location and _has_unknown_locations(job)):
             return False
+    elif exclude_location and not _passes_location_filters(
+        job, [], exclude_location, include_remote
+    ):
+        return False
 
     return _passes_age_filter(job.posted_at, max_age_days, drop_undated, today_utc)
 
@@ -281,10 +337,20 @@ def _hydrate_job(
         job.description = fetchers.smartrecruiters_job_detail(target_slug, job.job_id, session)
         return True
     if plat == "workday":
-        desc, start_date = fetchers.workday_job_detail_with_date(target_slug, job.job_id, session)
+        desc, start_date, locations = fetchers.workday_job_detail_full(
+            target_slug, job.job_id, session
+        )
         job.description = desc
+        if locations:
+            job.locations = locations
         if not job.posted_at and start_date:
             job.posted_at = start_date
+        return True
+    if plat == "bamboohr":
+        desc, posted_at = fetchers.bamboohr_job_detail(target_slug, job.job_id, session)
+        job.description = desc
+        if not job.posted_at and posted_at:
+            job.posted_at = posted_at
         return True
     if plat == "join" and job.apply_url:
         id_param = job.apply_url.rstrip("/").rsplit("/", 1)[-1]
@@ -328,13 +394,13 @@ def main() -> int:
         "--location",
         action="append",
         default=[],
-        help="keep jobs matching any location/title pattern (repeatable or comma-separated)",
+        help="keep jobs matching any location pattern (repeatable or comma-separated)",
     )
     parser.add_argument(
         "--exclude-location",
         action="append",
         default=[],
-        help="drop jobs matching any location/title pattern, even when remote (repeatable or comma-separated)",
+        help="drop jobs whose locations match any pattern, even when remote (repeatable or comma-separated)",
     )
     parser.add_argument(
         "--include-remote",
@@ -430,8 +496,20 @@ def main() -> int:
     for index, (platform, target_slug) in enumerate(targets, 1):
         print(f"[{index}/{len(targets)}] {platform}:{target_slug}", file=sys.stderr, flush=True)
         fetcher = FETCHERS[platform]
+        # Greenhouse's ?content=false response drops departments and offices,
+        # which hides multi-office/remote locations. When location or description
+        # filtering needs that metadata, request content=true (one list request)
+        # instead of N+1 detail calls.
+        want_content = platform == "greenhouse" and bool(
+            location_pats or exclude_location or include_desc or exclude_desc
+        )
         try:
-            jobs = fetcher(target_slug, session, fetch_details=False, with_descriptions=False)
+            jobs = fetcher(
+                target_slug,
+                session,
+                fetch_details=False,
+                with_descriptions=want_content,
+            )
         except Exception as exc:
             boards_failed += 1
             print(f"[error] {platform}:{target_slug}: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
@@ -442,8 +520,6 @@ def main() -> int:
             continue
 
         boards_ok += 1
-        if args.max_jobs_per_board and args.max_jobs_per_board > 0:
-            jobs = jobs[: args.max_jobs_per_board]
         raw_fetched += len(jobs)
 
         board_kept = 0
@@ -451,7 +527,11 @@ def main() -> int:
             key = (job.platform, job.company_slug, job.job_id)
             if key in dedup_seen or key in seen_keys:
                 continue
-            dedup_seen.add(key)
+            allow_unknown = bool(
+                args.hydrate_details
+                and platform == "workday"
+                and _has_unknown_locations(job)
+            )
             if _passes_filters(
                 job,
                 include_title=include_title,
@@ -463,7 +543,18 @@ def main() -> int:
                 max_age_days=args.max_age_days,
                 drop_undated=args.drop_undated,
                 today_utc=today_utc,
+                allow_unknown_location=allow_unknown,
             ):
+                if (
+                    args.max_jobs_per_board
+                    and args.max_jobs_per_board > 0
+                    and board_kept >= args.max_jobs_per_board
+                ):
+                    break
+                # Mark dedupe only after a row survives filters. Workable emits
+                # one row per office with the same job_id, so an early NY row
+                # must not consume the key before a Chicago row is evaluated.
+                dedup_seen.add(key)
                 surviving.append((job, target_slug))
                 board_kept += 1
 
@@ -475,7 +566,13 @@ def main() -> int:
 
     hydrated = 0
     if args.hydrate_details and args.max_hydrate > 0:
-        for job, target_slug in surviving:
+        # Resolve Workday "N Locations" placeholders first so the strict
+        # post-hydration location check can make a real decision.
+        hydration_order = sorted(
+            surviving,
+            key=lambda pair: 0 if _has_unknown_locations(pair[0]) else 1,
+        )
+        for job, target_slug in hydration_order:
             if hydrated >= args.max_hydrate:
                 break
             if job.description is not None:
@@ -497,13 +594,26 @@ def main() -> int:
     emitted_jobs: list[Job] = []
     dropped_stale = 0
     dropped_desc = 0
+    dropped_location = 0
+    skipped_unhydrated = 0
     for job, _ in surviving:
+        if (location_pats or exclude_location) and not _passes_location_filters(
+            job, location_pats, exclude_location, args.include_remote
+        ):
+            dropped_location += 1
+            continue
         if not _passes_age_filter(job.posted_at, args.max_age_days, args.drop_undated, today_utc):
             dropped_stale += 1
             continue
         if args.plain_text and job.description:
             job.description = _clean_description(job.description)
         if include_desc or exclude_desc:
+            if include_desc and job.description is None:
+                # The --max-hydrate budget ran out before this posting could be
+                # screened. Report it instead of silently counting it as a
+                # description rejection.
+                skipped_unhydrated += 1
+                continue
             haystack = f"{job.title or ''}\n{job.description or ''}"
             if include_desc and not any(p.search(haystack) for p in include_desc):
                 dropped_desc += 1
@@ -537,10 +647,16 @@ def main() -> int:
         _append_seen(seen_path, emitted_jobs)
 
     extra = []
+    if dropped_location:
+        extra.append(f"dropped_location={dropped_location}")
     if dropped_stale:
         extra.append(f"dropped_stale={dropped_stale}")
     if dropped_desc:
         extra.append(f"dropped_desc={dropped_desc}")
+    if skipped_unhydrated:
+        extra.append(
+            f"skipped_unhydrated={skipped_unhydrated} (raise --max-hydrate to screen them)"
+        )
     suffix = f", {', '.join(extra)}" if extra else ""
     print(
         f"[done] boards={boards_ok} ok, {boards_failed} failed/missing, "

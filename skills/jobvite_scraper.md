@@ -40,8 +40,6 @@ Page parameter `p` increments from `0` through `200` (up to 201 pages); stops wh
 
 No. Only the listing card is parsed.
 
-`--details` behavior: No effect; the JD is not fetched.
-
 ## Posted date
 
 No posted date; `posted_at` stays `null`.
@@ -58,8 +56,7 @@ No posted date; `posted_at` stays `null`.
 ```bash
 # from the repository root
 python3 scripts/jobvite_scraper.py aarete
-python3 scripts/jobvite_scraper.py aarete --details --out /tmp/jobvite.jsonl
-python3 scripts/jobvite_scraper.py --input-csv ats/jobvite.csv --max-boards 5 --out /tmp/jobvite.jsonl
+python3 scripts/jobvite_scraper.py --input-csv "$SKILL_DIR/ats/jobvite.csv" --max-boards 5 --out /tmp/jobvite.jsonl
 ```
 
 Requirements: `requests`, `beautifulsoup4`.

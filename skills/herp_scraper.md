@@ -42,8 +42,6 @@ None observed.
 
 Partial: the card summary text is captured, not the full JD.
 
-`--details` behavior: No effect; the full JD is not fetched.
-
 ## Posted date
 
 No posted date; `posted_at` stays `null`.
@@ -59,8 +57,7 @@ No posted date; `posted_at` stays `null`.
 ```bash
 # from the repository root
 python3 scripts/herp_scraper.py awj2020
-python3 scripts/herp_scraper.py awj2020 --details --out /tmp/herp.jsonl
-python3 scripts/herp_scraper.py --input-csv ats/herp.csv --max-boards 5 --out /tmp/herp.jsonl
+python3 scripts/herp_scraper.py --input-csv "$SKILL_DIR/ats/herp.csv" --max-boards 5 --out /tmp/herp.jsonl
 ```
 
 Requirements: `requests`, `beautifulsoup4`.

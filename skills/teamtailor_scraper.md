@@ -44,8 +44,6 @@ None observed; the RSS feed contains the published jobs.
 
 Yes, the RSS `description` field (HTML converted to text, capped at 100k chars).
 
-`--details` behavior: No effect; descriptions are already in RSS.
-
 ## Posted date
 
 `pubDate` (RFC-822 converted to `YYYY-MM-DD`).
@@ -63,8 +61,7 @@ Yes, the RSS `description` field (HTML converted to text, capped at 100k chars).
 ```bash
 # from the repository root
 python3 scripts/teamtailor_scraper.py nordddb
-python3 scripts/teamtailor_scraper.py nordddb --details --out /tmp/teamtailor.jsonl
-python3 scripts/teamtailor_scraper.py --input-csv ats/teamtailor.csv --max-boards 5 --out /tmp/teamtailor.jsonl
+python3 scripts/teamtailor_scraper.py --input-csv "$SKILL_DIR/ats/teamtailor.csv" --max-boards 5 --out /tmp/teamtailor.jsonl
 ```
 
 Requirements: `requests`.

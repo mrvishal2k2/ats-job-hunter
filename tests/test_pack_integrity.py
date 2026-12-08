@@ -40,6 +40,39 @@ class PackIntegrityTests(unittest.TestCase):
         self.assertEqual(manifest["total_boards"], all_csv_count)
         self.assertEqual(manifest["total_boards"], all_jsonl_count)
 
+    def test_no_duplicate_slugs_within_a_platform(self) -> None:
+        for path in sorted((PACK_ROOT / "ats").glob("*.csv")):
+            with path.open(newline="", encoding="utf-8") as handle:
+                slugs = [row["slug"] for row in csv.DictReader(handle)]
+            duplicates = {s for s in slugs if slugs.count(s) > 1}
+            self.assertEqual(duplicates, set(), f"Duplicate slugs in {path.name}")
+
+    def test_no_double_encoded_utf8_in_board_names(self) -> None:
+        mojibake = re.compile(r"[ÃÂ]\S|â€")
+        for path in sorted((PACK_ROOT / "ats").glob("*.csv")):
+            with path.open(newline="", encoding="utf-8") as handle:
+                for line_no, row in enumerate(csv.DictReader(handle), start=2):
+                    for value in row.values():
+                        self.assertIsNone(
+                            mojibake.search(value or ""),
+                            f"Double-encoded UTF-8 in {path.name}:{line_no}: {value!r}",
+                        )
+
+    def test_icims_csv_has_one_row_per_resolved_host(self) -> None:
+        from urllib.parse import urlparse
+
+        def host_of(slug: str) -> str:
+            if slug.startswith("http"):
+                return (urlparse(slug).hostname or "").lower()
+            if slug.startswith(("careers-", "uscareers-")) or "-careers-" in slug:
+                return f"{slug}.icims.com".lower()
+            return f"careers-{slug}.icims.com".lower()
+
+        with (PACK_ROOT / "ats" / "icims.csv").open(newline="", encoding="utf-8") as handle:
+            hosts = [host_of(row["slug"]) for row in csv.DictReader(handle)]
+        self.assertEqual(len(hosts), len(set(hosts)), "iCIMS lists the same board more than once")
+        self.assertTrue(all(host.endswith(".icims.com") for host in hosts))
+
     def test_workday_csv_has_no_wdn_tenants_or_raw_pipe_names(self) -> None:
         with (PACK_ROOT / "ats" / "workday.csv").open(newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
