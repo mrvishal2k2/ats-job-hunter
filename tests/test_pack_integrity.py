@@ -1,0 +1,77 @@
+"""Offline pack integrity tests (manifest, CSV consistency, SKILL.md, leak checks)."""
+from __future__ import annotations
+
+import csv
+import glob
+import json
+import os
+import re
+import unittest
+from pathlib import Path
+
+PACK_ROOT = Path(__file__).resolve().parents[1]
+
+
+class PackIntegrityTests(unittest.TestCase):
+    def test_manifest_and_board_counts_match_csvs_and_jsonl(self) -> None:
+        manifest = json.loads((PACK_ROOT / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], "ats-job-hunter")
+        self.assertEqual(manifest["platform_count"], 24)
+
+        csv_counts: dict[str, int] = {}
+        for path in sorted((PACK_ROOT / "ats").glob("*.csv")):
+            with path.open(newline="", encoding="utf-8") as handle:
+                csv_counts[path.stem] = sum(1 for _ in csv.DictReader(handle))
+
+        self.assertEqual(len(csv_counts), 24)
+        for entry in manifest["platforms"]:
+            plat = entry["platform"]
+            self.assertEqual(entry["boards"], csv_counts[plat], f"Mismatch for {plat}")
+            self.assertTrue((PACK_ROOT / entry["skill"]).is_file())
+            self.assertTrue((PACK_ROOT / entry["script"]).is_file())
+            self.assertTrue((PACK_ROOT / entry["board_list"]).is_file())
+
+        with (PACK_ROOT / "data" / "all_comp.csv").open(newline="", encoding="utf-8") as handle:
+            all_csv_count = sum(1 for _ in csv.DictReader(handle))
+        with (PACK_ROOT / "data" / "all_comp.jsonl").open(encoding="utf-8") as handle:
+            all_jsonl_count = sum(1 for _ in handle)
+
+        self.assertEqual(manifest["total_boards"], sum(csv_counts.values()))
+        self.assertEqual(manifest["total_boards"], all_csv_count)
+        self.assertEqual(manifest["total_boards"], all_jsonl_count)
+
+    def test_workday_csv_has_no_wdn_tenants_or_raw_pipe_names(self) -> None:
+        with (PACK_ROOT / "ats" / "workday.csv").open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        wdn_rows = [r for r in rows if re.match(r"^wd\d+\.", r["slug"])]
+        raw_pipe = [
+            r for r in rows
+            if "|" in r["company_name"] and r["company_name"].lower().replace("|", ".") == r["slug"].lower()
+        ]
+        self.assertEqual(wdn_rows, [])
+        self.assertEqual(raw_pipe, [])
+
+    def test_skill_frontmatter_and_no_local_leaks(self) -> None:
+        skill_lines = (PACK_ROOT / "SKILL.md").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(skill_lines[0], "---")
+        self.assertEqual(skill_lines[1], "name: ats-job-hunter")
+        self.assertTrue(skill_lines[2].startswith("description: "))
+        self.assertEqual(skill_lines[3], "---")
+
+        bad_patterns = [re.compile(r"/" + r"Users/"), re.compile(r"<" + r"your-username>")]
+        for root, dirs, files in os.walk(PACK_ROOT):
+            dirs[:] = [
+                d for d in dirs
+                if d not in (".git", "__pycache__", ".job_hunt", ".venv", "venv", ".commandcode", ".claude", ".codex", ".cursor", ".serena", ".agents")
+            ]
+            for fn in files:
+                if fn.endswith((".csv", ".jsonl")) or fn == "test_pack_integrity.py":
+                    continue
+                fp = Path(root) / fn
+                txt = fp.read_text(encoding="utf-8", errors="ignore")
+                for pat in bad_patterns:
+                    self.assertIsNone(pat.search(txt), f"Unexpected match {pat.pattern} in {fp}")
+
+
+if __name__ == "__main__":
+    unittest.main()

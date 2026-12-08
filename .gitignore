@@ -11,6 +11,14 @@ venv/
 # Personal job hunt state (personas, targets, seen jobs, reports)
 .job_hunt/
 
+# AI agent local state
+.commandcode/
+.claude/
+.codex/
+.cursor/
+.serena/
+.agents/
+
 # Scratch backups & logs
 data/backups/
 data/*.log

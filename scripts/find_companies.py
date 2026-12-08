@@ -82,49 +82,97 @@ def _load_rows(platforms: list[str]) -> list[dict[str, str]]:
     return rows
 
 
-def _match_rank(row: dict[str, str], term_lower: str, word_re: re.Pattern[str]) -> int | None:
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def _match_rank(
+    name: str,
+    slug: str,
+    name_norm: str,
+    slug_norm: str,
+    term_lower: str,
+    term_norm: str,
+    word_re: re.Pattern[str],
+    exact: bool = False,
+) -> int | None:
     """Return match quality rank (0=best .. 3=substring), or None if no match."""
-    name = row["company_name"].lower()
-    slug = row["slug"].lower()
-    if term_lower == name or term_lower == slug:
+    if term_lower == name or term_lower == slug or (
+        term_norm and (term_norm == name_norm or term_norm == slug_norm)
+    ):
         return 0
-    if (name and name.startswith(term_lower)) or slug.startswith(term_lower):
+    if exact:
+        return None
+    if (
+        (name and name.startswith(term_lower))
+        or slug.startswith(term_lower)
+        or (len(term_norm) >= 3 and (name_norm.startswith(term_norm) or slug_norm.startswith(term_norm)))
+    ):
         return 1
     if (name and word_re.search(name)) or word_re.search(slug):
         return 2
-    if term_lower in name or term_lower in slug:
+    if (
+        term_lower in name
+        or term_lower in slug
+        or (len(term_norm) >= 3 and (term_norm in name_norm or term_norm in slug_norm))
+    ):
         return 3
     return None
 
 
-def _search_rows(rows: list[dict[str, str]], queries: list[str]) -> list[dict[str, str]]:
-    compiled = [
-        (q, q.lower(), re.compile(rf"\b{re.escape(q.lower())}\b"))
-        for q in queries
-    ]
-    best_by_key: dict[tuple[str, str], tuple[int, int, str, str, str, dict[str, str]]] = {}
-
+def _search_rows(
+    rows: list[dict[str, str]],
+    queries: list[str],
+    exact: bool = False,
+    max_per_query: int = 0,
+) -> tuple[list[dict[str, str]], list[str]]:
+    indexed = []
     for row in rows:
-        key = (row["platform"], row["slug"])
+        name = row["company_name"].lower()
+        slug = row["slug"].lower()
         display = row["company_name"] or row["slug"]
-        for raw_q, q_lower, word_re in compiled:
-            rank = _match_rank(row, q_lower, word_re)
+        indexed.append((row, name, slug, _norm(name), _norm(slug), display))
+
+    best_by_key: dict[tuple[str, str], tuple[int, int, str, str, str, dict[str, str]]] = {}
+    matched_queries: set[str] = set()
+
+    for raw_q in queries:
+        q_lower = raw_q.lower()
+        q_norm = _norm(raw_q)
+        word_re = re.compile(rf"\b{re.escape(q_lower)}\b")
+        per_query: list[tuple[int, int, str, str, str, dict[str, str]]] = []
+        for row, name, slug, name_norm, slug_norm, display in indexed:
+            rank = _match_rank(
+                name, slug, name_norm, slug_norm, q_lower, q_norm, word_re, exact=exact
+            )
             if rank is None:
                 continue
-            cand = (
-                rank,
-                len(display),
-                row["platform"],
-                display.lower(),
-                row["slug"].lower(),
-                {**row, "matched_query": raw_q},
+            per_query.append(
+                (
+                    rank,
+                    len(display),
+                    row["platform"],
+                    display.lower(),
+                    slug,
+                    {**row, "matched_query": raw_q},
+                )
             )
+        if not per_query:
+            continue
+        matched_queries.add(raw_q)
+        per_query.sort(key=lambda item: item[:5])
+        if max_per_query > 0:
+            per_query = per_query[:max_per_query]
+        for cand in per_query:
+            row = cand[5]
+            key = (row["platform"], row["slug"])
             prev = best_by_key.get(key)
             if prev is None or cand[:5] < prev[:5]:
                 best_by_key[key] = cand
 
     ranked = sorted(best_by_key.values(), key=lambda item: item[:5])
-    return [item[5] for item in ranked]
+    unmatched = [q for q in queries if q not in matched_queries]
+    return [item[5] for item in ranked], unmatched
 
 
 def _write_table(rows: list[dict[str, str]], handle, include_query: bool) -> None:
@@ -178,10 +226,21 @@ def main() -> int:
     )
     parser.add_argument("--seed", type=int, help="random seed for reproducible --sample")
     parser.add_argument(
+        "--exact",
+        action="store_true",
+        help="only return exact matches (including punctuation/space-normalized slug/name matches)",
+    )
+    parser.add_argument(
+        "--max-per-query",
+        type=int,
+        default=None,
+        help="cap results per query term (default: 5 for multi-query runs, unlimited for single query; 0 = unlimited)",
+    )
+    parser.add_argument(
         "--limit",
         type=int,
         default=None,
-        help="max rows to emit (default: 50 for query mode, unlimited for --sample; 0 = unlimited)",
+        help="max rows to emit (default: >=50 in query mode, unlimited for --sample; 0 = unlimited)",
     )
     parser.add_argument("--format", choices=("table", "csv", "jsonl"), default="table")
     parser.add_argument("--out", default="-", help="output path; use - for stdout (default: -)")
@@ -191,11 +250,21 @@ def main() -> int:
     if not queries and args.sample is None:
         parser.error("provide at least one --query, --names-file, or --sample")
 
+    effective_per_query = args.max_per_query
+    if effective_per_query is None:
+        effective_per_query = 5 if len(queries) > 1 else 0
+
     rows = _load_rows(args.platform)
     include_query = bool(queries)
+    unmatched: list[str] = []
 
     if queries:
-        results = _search_rows(rows, queries)
+        results, unmatched = _search_rows(
+            rows,
+            queries,
+            exact=args.exact,
+            max_per_query=max(0, effective_per_query),
+        )
     else:
         results = rows
 
@@ -208,7 +277,10 @@ def main() -> int:
 
     effective_limit = args.limit
     if effective_limit is None and args.sample is None:
-        effective_limit = 50
+        if len(queries) > 1 and effective_per_query > 0:
+            effective_limit = max(50, len(queries) * effective_per_query)
+        else:
+            effective_limit = 50
     if effective_limit and effective_limit > 0:
         results = results[:effective_limit]
 
@@ -238,6 +310,11 @@ def main() -> int:
         if out is not sys.stdout:
             out.close()
 
+    if unmatched:
+        print(
+            f"[find_companies] unmatched ({len(unmatched)}): {', '.join(unmatched)}",
+            file=sys.stderr,
+        )
     print(f"[find_companies] matched={len(results)} boards", file=sys.stderr)
     return 0 if results else 1
 

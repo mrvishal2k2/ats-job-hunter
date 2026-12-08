@@ -16,6 +16,7 @@ This skill supports **two modes**:
 ## Pre-flight & skill path resolution
 
 - Resolve `SKILL_DIR` to the directory containing this `SKILL.md` (whether cloned locally or installed globally in `~/.claude/skills/ats-job-hunter` or `~/.codex/skills/ats-job-hunter`). Run pack scripts via `python3 "$SKILL_DIR/scripts/..."` so everything works from any working directory while keeping user state (`.job_hunt/`) inside the user's current workspace.
+- `find_companies.py` and `run_batch.py` resolve `source/`, `ats/`, and `data/` relative to `__file__`, so they work from any working directory when invoked by path.
 - Verify Python dependencies once before scraping: `python3 -c "import requests, bs4"`. If either is missing, prompt the user (or run with approval) `pip install -r "$SKILL_DIR/requirements.txt"`.
 
 ## Mode 1 (Default): Guided Conversational Job Hunt (4-Stage Funnel)
@@ -61,16 +62,16 @@ This skill supports **two modes**:
 
 ### Stage 2 — Smart Company Shortlisting
 
-1. **Brainstorm & resolve 40–100 target companies** that fit the persona (combining dream companies, domain peers, and optional regional/ATS sampling).
-2. **Resolve exact `(platform, slug)` pairs offline** using `scripts/find_companies.py` (matches both `company_name` and `slug`, so boards without display names still match):
+1. **Brainstorm & resolve 40–100 target companies** from curated names that fit the persona (combining dream companies, domain peers, and optional regional/ATS sampling).
+2. **Resolve exact `(platform, slug)` pairs offline** using `scripts/find_companies.py` (matches both `company_name` and `slug` with space/punctuation normalization, and reports unmatched terms on `stderr`):
    ```bash
-   python3 "$SKILL_DIR/scripts/find_companies.py" --query stripe --query openai --query linear --format csv --out .job_hunt/targets.csv
-   # Or resolve from a newline-separated list of company names:
-   python3 "$SKILL_DIR/scripts/find_companies.py" --names-file .job_hunt/wishlist.txt --format csv --out .job_hunt/targets.csv
+   python3 "$SKILL_DIR/scripts/find_companies.py" --query stripe --query openai --query linear --max-per-query 3 --format csv --out .job_hunt/targets.csv
+   # Or require exact name/slug matches (eliminates substring collisions):
+   python3 "$SKILL_DIR/scripts/find_companies.py" --names-file .job_hunt/wishlist.txt --exact --format csv --out .job_hunt/targets.csv
    # Or sample 40 boards from a specific ATS for broad discovery:
    python3 "$SKILL_DIR/scripts/find_companies.py" --platform ashby --sample 40 --seed 42 --format csv --out .job_hunt/targets.csv
    ```
-3. **Prune false-positive substring matches:** Inspect `.job_hunt/targets.csv` before scraping and remove unintended substring collisions (for example, `soundstripe` or `allstripes` when targeting `Stripe`, unless actually desired).
+3. **Prune false-positive substring matches:** When not using `--exact`, `find_companies.py` uses ranked prefix/word/substring matching. Inspect `.job_hunt/targets.csv` before scraping and remove unintended substring collisions (for example, `soundstripe` or `allstripes` when targeting `Stripe`, unless actually desired). Also review any unmatched query names printed on `stderr`.
 4. **Board list data formats (`ats/*.csv` vs `data/all_comp.*`):**
    - Use `ats/<platform>.csv` when targeting a single ATS directly (lightweight, one file per platform).
    - Use `data/all_comp.csv` for tabular cross-platform analysis, spreadsheets, or SQL/Python queries.
@@ -79,22 +80,26 @@ This skill supports **two modes**:
 
 ### Stage 3 — Two-Pass Multi-ATS Scrape & Pre-Filter
 
-Run `scripts/run_batch.py` against the confirmed shortlist. It runs sequentially (polite pacing), fetches fast list endpoints first, filters locally, and **hydrates full job descriptions (`--hydrate-details`) ONLY on the surviving ~20–50 candidates**:
+Run `scripts/run_batch.py` against the confirmed shortlist. It runs sequentially (polite pacing), fetches fast list endpoints first, filters locally, **hydrates full job descriptions (`--hydrate-details`) ONLY on the surviving ~20–50 candidates**, strips HTML to compact plain text by default (`--raw-html` to preserve HTML), and re-checks `--max-age-days` after Workday `startDate` hydration:
 
 ```bash
 python3 "$SKILL_DIR/scripts/run_batch.py" \
   --targets .job_hunt/targets.csv \
-  --include-title "engineer,developer,architect" \
-  --exclude-title "intern,director,vp" \
-  --location "san francisco,new york,remote" \
+  --include-title "engineer,developer,backend" \
+  --exclude-title "intern,director,vp,staff,principal" \
+  --location "bangalore,bengaluru,remote.*india" \
+  --exclude-location "\bus\b,united states,emea,latam,brazil,london" \
   --max-age-days 30 \
+  --include-desc "java,spring" \
   --seen-file .job_hunt/seen_jobs.jsonl \
   --hydrate-details --max-hydrate 50 \
   --out .job_hunt/shortlist_jobs.jsonl
 ```
 
+- **Strict location & remote matching:** `--location` is **strict by default** — remote jobs from other countries do *not* bypass `--location`. For regional remote hunts (e.g., *Remote-India* or *Remote-EU*), pair `--location` with `--exclude-location` (using regex word boundaries like `\bus\b` so cities like `Austin` are not matched accidentally). Only pass `--include-remote` if you genuinely accept remote roles anywhere globally.
+- **Post-hydration stack/YOE filters:** Use `--include-desc` / `--exclude-desc` to match required stack keywords or exclude seniority phrases in hydrated plain-text descriptions.
 - **Missing/dead boards:** `[miss]` and `[error]` boards are logged and skipped without aborting the batch.
-- **Incremental repeat hunts:** Pass `--update-seen` (only after presenting the shortlist or when running a scheduled repeat check) so `.job_hunt/seen_jobs.jsonl` tracks `(platform, company_slug, job_id)` and future runs return only newly posted openings.
+- **Incremental repeat hunts & seen ledger schema:** `.job_hunt/seen_jobs.jsonl` is JSONL with `{"platform": "...", "company_slug": "...", "job_id": "..."}` (one object per line). Pass `--update-seen` (only after presenting the shortlist or when running a scheduled repeat check) so future runs return only newly posted openings.
 - **Undated feeds:** Platforms without posted dates (`jazzhr`, `jobvite`, `gem`, `herp`, or undated Workday `30+ Days Ago` items) are kept by default during `--max-age-days` filtering unless `--drop-undated` is passed.
 
 ### Stage 4 — Persona Scoring & Shortlist Report
@@ -104,10 +109,12 @@ python3 "$SKILL_DIR/scripts/run_batch.py" \
    - **Strong Match:** Aligns with target title/level + location/work-mode + ≥80% must-have skills + zero dealbreakers.
    - **Good Match:** Meets location/level with strong transferable skill overlap (minor stack gap).
    - **Stretch:** Adjacent title/level or one notable gap that may still be worth applying to.
-3. Present a ranked report grouped by tier, including for each role:
-   - Role title, company, locations / remote status, posted date, ATS platform
-   - Why it matches the persona + key skill overlaps or potential gaps/flags
-   - Direct employer `apply_url`
+3. Present a ranked report grouped by tier using a clean Markdown table:
+   ```markdown
+   | Tier | Company | Title | Location | Remote | Posted | Apply | Notes |
+   |---|---|---|---|---|---|---|---|
+   | Strong | Acme | Backend Engineer (Java) | Bengaluru, India | No | 2026-12-01 | [Apply](https://...) | Fits 1-3 YOE; Java + Spring Boot match |
+   ```
 4. Optionally save a Markdown/CSV shortlist report to `.job_hunt/report_YYYY-MM-DD.md` (or `.csv`), then ask the user whether they want to: (a) mark shown jobs as seen (`--update-seen`), (b) run another wave with fresh companies, or (c) inspect/compare specific roles in more detail.
 
 ---
@@ -140,6 +147,8 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
   source/schema.py                 <- vendored Job dataclass
   tools/build_pack.py              <- regenerates docs, scripts, and master lists
   tools/validate_boards.py         <- offline structural checks & live board validator
+  tests/                           <- offline unittest suite (no network required)
+  .github/workflows/ci.yml         <- GitHub Actions CI checks
 ```
 
 ### ATS index

@@ -186,6 +186,38 @@ def _parse_posted_date(posted_at: str | None) -> date | None:
     return None
 
 
+HTML_TAG_RE = re.compile(
+    r"</?(?:p|div|br|ul|ol|li|h[1-6]|span|a|strong|em|b|i|section|article|table|tr|td|th|style|script)\b[^>]*>",
+    re.I,
+)
+
+
+def _clean_description(desc: str | None) -> str | None:
+    """Convert HTML job descriptions to compact plain text without mangling plain text."""
+    if not desc:
+        return None
+    text = fetchers._html_to_text(desc) if HTML_TAG_RE.search(desc) else desc
+    if not text:
+        return None
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
+    cleaned = "\n".join(ln for ln in lines if ln)
+    return cleaned or None
+
+
+def _passes_age_filter(
+    posted_at: str | None,
+    max_age_days: int | None,
+    drop_undated: bool,
+    today_utc: date,
+) -> bool:
+    if max_age_days is None:
+        return True
+    posted_date = _parse_posted_date(posted_at)
+    if posted_date is None:
+        return not drop_undated
+    return (today_utc - posted_date).days <= max_age_days
+
+
 def _is_remote_job(job: Job) -> bool:
     if job.is_remote:
         return True
@@ -194,11 +226,16 @@ def _is_remote_job(job: Job) -> bool:
     return any("remote" in loc.lower() for loc in job.locations)
 
 
+def _matches_any(patterns: list[re.Pattern[str]], texts: list[str]) -> bool:
+    return any(p.search(txt) for txt in texts for p in patterns)
+
+
 def _passes_filters(
     job: Job,
     include_title: list[re.Pattern[str]],
     exclude_title: list[re.Pattern[str]],
     location_pats: list[re.Pattern[str]],
+    exclude_location: list[re.Pattern[str]],
     include_remote: bool,
     remote_only: bool,
     max_age_days: int | None,
@@ -211,28 +248,20 @@ def _passes_filters(
     if exclude_title and any(p.search(title) for p in exclude_title):
         return False
 
+    loc_texts = [*job.locations, title]
+    if exclude_location and _matches_any(exclude_location, loc_texts):
+        return False
+
     remote = _is_remote_job(job)
     if remote_only and not remote:
         return False
 
     if location_pats:
-        loc_hit = any(p.search(loc) for loc in job.locations for p in location_pats) or any(
-            p.search(title) for p in location_pats
-        )
+        loc_hit = _matches_any(location_pats, loc_texts)
         if not loc_hit and not (include_remote and remote):
             return False
 
-    if max_age_days is not None:
-        posted_date = _parse_posted_date(job.posted_at)
-        if posted_date is None:
-            if drop_undated:
-                return False
-        else:
-            age = (today_utc - posted_date).days
-            if age > max_age_days:
-                return False
-
-    return True
+    return _passes_age_filter(job.posted_at, max_age_days, drop_undated, today_utc)
 
 
 def _hydrate_job(
@@ -302,17 +331,23 @@ def main() -> int:
         help="keep jobs matching any location/title pattern (repeatable or comma-separated)",
     )
     parser.add_argument(
+        "--exclude-location",
+        action="append",
+        default=[],
+        help="drop jobs matching any location/title pattern, even when remote (repeatable or comma-separated)",
+    )
+    parser.add_argument(
         "--include-remote",
         dest="include_remote",
         action="store_true",
-        default=True,
-        help="allow remote jobs to pass --location filtering (default: enabled)",
+        default=False,
+        help="allow remote jobs from any region to pass --location filtering (default: disabled)",
     )
     parser.add_argument(
         "--no-include-remote",
         dest="include_remote",
         action="store_false",
-        help="require --location match even for remote jobs",
+        help="require --location match even for remote jobs (default)",
     )
     parser.add_argument("--remote-only", action="store_true", help="keep only remote jobs")
     parser.add_argument("--max-age-days", type=int, help="keep postings published within N days")
@@ -320,6 +355,31 @@ def main() -> int:
         "--drop-undated",
         action="store_true",
         help="drop jobs with null posted_at when --max-age-days is set",
+    )
+    parser.add_argument(
+        "--include-desc",
+        action="append",
+        default=[],
+        help="keep jobs whose title/description matches any pattern after hydration (repeatable or comma-separated)",
+    )
+    parser.add_argument(
+        "--exclude-desc",
+        action="append",
+        default=[],
+        help="drop jobs whose title/description matches any pattern after hydration (repeatable or comma-separated)",
+    )
+    parser.add_argument(
+        "--plain-text",
+        dest="plain_text",
+        action="store_true",
+        default=True,
+        help="strip HTML markup from descriptions to compact plain text (default: enabled)",
+    )
+    parser.add_argument(
+        "--raw-html",
+        dest="plain_text",
+        action="store_false",
+        help="preserve raw HTML in descriptions instead of converting to plain text",
     )
     parser.add_argument("--seen-file", help="JSONL ledger of previously seen (platform, company_slug, job_id)")
     parser.add_argument(
@@ -351,6 +411,9 @@ def main() -> int:
     include_title = _parse_patterns(args.include_title)
     exclude_title = _parse_patterns(args.exclude_title)
     location_pats = _parse_patterns(args.location)
+    exclude_location = _parse_patterns(args.exclude_location)
+    include_desc = _parse_patterns(args.include_desc)
+    exclude_desc = _parse_patterns(args.exclude_desc)
     seen_path = Path(args.seen_file) if args.seen_file else None
     seen_keys = _load_seen(seen_path)
     today_utc = datetime.now(timezone.utc).date()
@@ -394,6 +457,7 @@ def main() -> int:
                 include_title=include_title,
                 exclude_title=exclude_title,
                 location_pats=location_pats,
+                exclude_location=exclude_location,
                 include_remote=args.include_remote,
                 remote_only=args.remote_only,
                 max_age_days=args.max_age_days,
@@ -430,7 +494,25 @@ def main() -> int:
                 hydrated += 1
                 fetchers._detail_sleep()
 
-    emitted_jobs = [job for job, _ in surviving]
+    emitted_jobs: list[Job] = []
+    dropped_stale = 0
+    dropped_desc = 0
+    for job, _ in surviving:
+        if not _passes_age_filter(job.posted_at, args.max_age_days, args.drop_undated, today_utc):
+            dropped_stale += 1
+            continue
+        if args.plain_text and job.description:
+            job.description = _clean_description(job.description)
+        if include_desc or exclude_desc:
+            haystack = f"{job.title or ''}\n{job.description or ''}"
+            if include_desc and not any(p.search(haystack) for p in include_desc):
+                dropped_desc += 1
+                continue
+            if exclude_desc and any(p.search(haystack) for p in exclude_desc):
+                dropped_desc += 1
+                continue
+        emitted_jobs.append(job)
+
     out_path = Path(args.out) if args.out != "-" else None
     if out_path is not None:
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -454,9 +536,15 @@ def main() -> int:
     if args.update_seen and seen_path is not None and emitted_jobs:
         _append_seen(seen_path, emitted_jobs)
 
+    extra = []
+    if dropped_stale:
+        extra.append(f"dropped_stale={dropped_stale}")
+    if dropped_desc:
+        extra.append(f"dropped_desc={dropped_desc}")
+    suffix = f", {', '.join(extra)}" if extra else ""
     print(
         f"[done] boards={boards_ok} ok, {boards_failed} failed/missing, "
-        f"fetched={raw_fetched}, matched={len(emitted_jobs)}, hydrated={hydrated}",
+        f"fetched={raw_fetched}, matched={len(emitted_jobs)}, hydrated={hydrated}{suffix}",
         file=sys.stderr,
     )
     return 0 if boards_ok else 1

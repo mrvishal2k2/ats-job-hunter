@@ -49,11 +49,11 @@ Why a funnel? Scraping 117,137 boards sequentially would take many hours and flo
 ### Find company slugs offline
 
 ```bash
-# Search by company name or slug across all 24 ATS
-python3 scripts/find_companies.py --query stripe --query openai --query linear
+# Search by company name or slug (supports space/punctuation normalization)
+python3 scripts/find_companies.py --query "Open AI" --query stripe --query linear --max-per-query 3
 
-# Export targets to CSV for batch scraping
-python3 scripts/find_companies.py --names-file wishlist.txt --format csv --out targets.csv
+# Export exact matches from a wishlist file to CSV for batch scraping
+python3 scripts/find_companies.py --names-file wishlist.txt --exact --format csv --out targets.csv
 
 # Sample 25 Ashby boards for exploratory discovery
 python3 scripts/find_companies.py --platform ashby --sample 25 --seed 42 --format csv --out targets.csv
@@ -66,8 +66,10 @@ python3 scripts/run_batch.py \
   --targets targets.csv \
   --include-title "engineer,developer" \
   --exclude-title "intern,director" \
-  --location "san francisco,new york,remote" \
+  --location "san francisco,new york,remote.*us" \
+  --exclude-location "emea,latam,brazil" \
   --max-age-days 30 \
+  --include-desc "python,distributed" \
   --seen-file .job_hunt/seen_jobs.jsonl \
   --hydrate-details --max-hydrate 50 \
   --out matched_jobs.jsonl
@@ -141,8 +143,12 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 
 ---
 
-## Contributing & Security
+## Contributing, Testing & Security
 
+- Run the offline test suite (no network calls required):
+  ```bash
+  python3 -m unittest discover -s tests -v
+  ```
 - Package dependencies and metadata live in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt).
 - See [`CONTRIBUTING.md`](CONTRIBUTING.md) before modifying fetchers, board CSVs, or docs (everything regenerates from `tools/build_pack.py`).
 - See [`SECURITY.md`](SECURITY.md) for responsible scraping rules and prompt-injection handling.
