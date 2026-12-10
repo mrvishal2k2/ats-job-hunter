@@ -1,6 +1,6 @@
 # all_comp summary
 
-- Total unique boards: **115,033**
+- Total unique boards: **108,758**
 - Platforms: **24**
 - Paths below are relative to the repository root
 - Dedupe key: `(platform, slug)`
@@ -11,15 +11,15 @@
 | join | 23,544 | `ats/join.csv` |
 | bamboohr | 16,006 | `ats/bamboohr.csv` |
 | smartrecruiters | 11,859 | `ats/smartrecruiters.csv` |
-| greenhouse | 11,177 | `ats/greenhouse.csv` |
 | icims | 8,193 | `ats/icims.csv` |
 | workday | 7,919 | `ats/workday.csv` |
+| greenhouse | 7,656 | `ats/greenhouse.csv` |
 | jazzhr | 7,621 | `ats/jazzhr.csv` |
 | ashby | 5,089 | `ats/ashby.csv` |
-| lever | 4,799 | `ats/lever.csv` |
 | breezy | 3,312 | `ats/breezy.csv` |
-| teamtailor | 2,732 | `ats/teamtailor.csv` |
 | rippling | 2,612 | `ats/rippling.csv` |
+| teamtailor | 2,524 | `ats/teamtailor.csv` |
+| lever | 2,253 | `ats/lever.csv` |
 | pinpoint | 1,571 | `ats/pinpoint.csv` |
 | dayforce | 1,518 | `ats/dayforce.csv` |
 | softgarden | 1,241 | `ats/softgarden.csv` |

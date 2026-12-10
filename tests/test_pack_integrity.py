@@ -40,6 +40,31 @@ class PackIntegrityTests(unittest.TestCase):
         self.assertEqual(manifest["total_boards"], all_csv_count)
         self.assertEqual(manifest["total_boards"], all_jsonl_count)
 
+    def test_readme_counts_match_manifest(self) -> None:
+        """README.md is generated; a stale headline or table row is a release blocker."""
+        manifest = json.loads((PACK_ROOT / "manifest.json").read_text(encoding="utf-8"))
+        total = manifest["total_boards"]
+        readme = (PACK_ROOT / "README.md").read_text(encoding="utf-8")
+
+        self.assertIn(f"**{total:,} public employer career boards", readme)
+        self.assertNotIn("117,137", readme)
+
+        for entry in manifest["platforms"]:
+            row = f"| {entry['display_name']} | `{entry['platform']}` | {entry['boards']:,} |"
+            self.assertIn(row, readme, f"README row out of date for {entry['platform']}")
+
+    def test_readme_documents_command_code_install(self) -> None:
+        readme = (PACK_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("~/.commandcode/skills/ats-job-hunter", readme)
+
+    def test_license_is_canonical_apache_2(self) -> None:
+        """GitHub only detects Apache-2.0 when the LICENSE text is unmodified."""
+        license_text = (PACK_ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("Apache License", license_text)
+        self.assertIn("Version 2.0, January 2004", license_text)
+        self.assertIn("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION", license_text)
+        self.assertIn("Copyright [yyyy] [name of copyright owner]", license_text)
+
     def test_no_duplicate_slugs_within_a_platform(self) -> None:
         for path in sorted((PACK_ROOT / "ats").glob("*.csv")):
             with path.open(newline="", encoding="utf-8") as handle:

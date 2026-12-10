@@ -31,7 +31,8 @@ python3 tools/build_pack.py               # full rebuild including data/all_comp
 
 ## Board Validation & Scraping Rules
 
-- Use `tools/validate_boards.py` to run offline structural checks before submitting board list additions.
+- Use `tools/validate_boards.py` to run offline structural checks and sampled live probes before submitting board list additions.
+- Use `tools/prune_boards.py --platform <key>` for a full-sweep dead-board cleanup. It removes a board only when the live probe returns HTTP `404`/`410` (or a DNS failure) on **both** attempts, keeps `empty` and `unverifiable` boards, rewrites `ats/<platform>.csv`, and records per-board evidence in `data/board_sweep_report.md`. Re-run `python3 tools/build_pack.py` afterwards so `manifest.json`, `README.md`, `SKILL.md`, and `data/all_comp.*` pick up the new counts.
 - Only query **public, unauthenticated employer career-site feeds**. Never add logins, credential stuffing, CAPTCHA bypasses, or private/aggregator scraping.
 - Keep batch runs sequential and preserve polite 50 ms sleeps between detail requests.
 

@@ -1,7 +1,7 @@
 {
   "name": "ats-job-hunter",
   "version": 1,
-  "total_boards": 115033,
+  "total_boards": 108758,
   "platform_count": 24,
   "dedupe_key": [
     "platform",
@@ -70,21 +70,6 @@
       "details": "`--details` makes one detail call per posting via `smartrecruiters_job_detail()` and sleeps 50 ms between calls."
     },
     {
-      "platform": "greenhouse",
-      "display_name": "Greenhouse",
-      "boards": 11177,
-      "board_url": "https://job-boards.greenhouse.io/{slug}",
-      "slug_format": "board token used in `job-boards.greenhouse.io/<slug>` (formerly `boards.greenhouse.io/<slug>`; lowercase, no spaces)",
-      "sample_slug": "stripe",
-      "sample_company": "Stripe",
-      "board_list": "ats/greenhouse.csv",
-      "skill": "skills/greenhouse_scraper.md",
-      "script": "scripts/greenhouse_scraper.py",
-      "description": "Available via `--details` in the same list request (sets `content=true` for double-HTML-decoded HTML); `null` without `--details`.",
-      "date": "`first_published` (ISO-8601). `updated_at` is available in the API payload but not mapped.",
-      "details": "`--details` changes the list request to `content=true`; no extra request per job."
-    },
-    {
       "platform": "icims",
       "display_name": "iCIMS",
       "boards": 8193,
@@ -113,6 +98,21 @@
       "description": "Not in the list feed. Without `--details`, no detail calls are made (`description` stays `null` and multi-location postings stay as `N Locations`). Pass `--details` to fetch each posting's detail endpoint for HTML description and multi-location resolution.",
       "date": "`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, `Posted N Day(s) Ago`, and `Posted N+ Days Ago` are converted to an approximate UTC `YYYY-MM-DD` date (`30+` becomes 31 days ago, so a 30-day filter drops it). The detail payload's `startDate` is exact when `--details` is used.",
       "details": "`--details` makes one detail request per posting (sleeping 50 ms between calls) to hydrate HTML descriptions and resolve `N Locations` postings."
+    },
+    {
+      "platform": "greenhouse",
+      "display_name": "Greenhouse",
+      "boards": 7656,
+      "board_url": "https://job-boards.greenhouse.io/{slug}",
+      "slug_format": "board token used in `job-boards.greenhouse.io/<slug>` (formerly `boards.greenhouse.io/<slug>`; lowercase, no spaces)",
+      "sample_slug": "stripe",
+      "sample_company": "Stripe",
+      "board_list": "ats/greenhouse.csv",
+      "skill": "skills/greenhouse_scraper.md",
+      "script": "scripts/greenhouse_scraper.py",
+      "description": "Available via `--details` in the same list request (sets `content=true` for double-HTML-decoded HTML); `null` without `--details`.",
+      "date": "`first_published` (ISO-8601). `updated_at` is available in the API payload but not mapped.",
+      "details": "`--details` changes the list request to `content=true`; no extra request per job."
     },
     {
       "platform": "jazzhr",
@@ -145,21 +145,6 @@
       "details": "No effect; descriptions are already in the list response."
     },
     {
-      "platform": "lever",
-      "display_name": "Lever",
-      "boards": 4799,
-      "board_url": "https://jobs.lever.co/{slug}",
-      "slug_format": "Lever site name used in `jobs.lever.co/<slug>`",
-      "sample_slug": "paytm",
-      "sample_company": "Paytm",
-      "board_list": "ats/lever.csv",
-      "skill": "skills/lever_scraper.md",
-      "script": "scripts/lever_scraper.py",
-      "description": "Yes, `description` (HTML) is read directly from the list feed when present; `--details` backfills any missing descriptions from the per-posting detail endpoint.",
-      "date": "`createdAt` is epoch milliseconds and is converted to ISO-8601 UTC.",
-      "details": "`--details` performs detail requests (sleeping 50 ms between calls) only for postings missing `description` in the list response."
-    },
-    {
       "platform": "breezy",
       "display_name": "Breezy HR",
       "boards": 3312,
@@ -175,21 +160,6 @@
       "details": "No effect; no description field is exposed."
     },
     {
-      "platform": "teamtailor",
-      "display_name": "Teamtailor",
-      "boards": 2732,
-      "board_url": "https://{slug}.teamtailor.com",
-      "slug_format": "company subdomain used in `<slug>.teamtailor.com`",
-      "sample_slug": "nordddb",
-      "sample_company": "NORD",
-      "board_list": "ats/teamtailor.csv",
-      "skill": "skills/teamtailor_scraper.md",
-      "script": "scripts/teamtailor_scraper.py",
-      "description": "Yes, the RSS `description` field (HTML converted to text, capped at 100k chars).",
-      "date": "`pubDate` (RFC-822 converted to `YYYY-MM-DD`).",
-      "details": "No effect; descriptions are already in RSS."
-    },
-    {
       "platform": "rippling",
       "display_name": "Rippling",
       "boards": 2612,
@@ -203,6 +173,36 @@
       "description": "No. The list feed carries title and location only.",
       "date": "`postedAt`, `createdAt`, or `publishDate` (first present; `null` when omitted by the board).",
       "details": "No effect; the feed has no descriptions."
+    },
+    {
+      "platform": "teamtailor",
+      "display_name": "Teamtailor",
+      "boards": 2524,
+      "board_url": "https://{slug}.teamtailor.com",
+      "slug_format": "company subdomain used in `<slug>.teamtailor.com`",
+      "sample_slug": "nordddb",
+      "sample_company": "NORD",
+      "board_list": "ats/teamtailor.csv",
+      "skill": "skills/teamtailor_scraper.md",
+      "script": "scripts/teamtailor_scraper.py",
+      "description": "Yes, the RSS `description` field (HTML converted to text, capped at 100k chars).",
+      "date": "`pubDate` (RFC-822 converted to `YYYY-MM-DD`).",
+      "details": "No effect; descriptions are already in RSS."
+    },
+    {
+      "platform": "lever",
+      "display_name": "Lever",
+      "boards": 2253,
+      "board_url": "https://jobs.lever.co/{slug}",
+      "slug_format": "Lever site name used in `jobs.lever.co/<slug>`",
+      "sample_slug": "paytm",
+      "sample_company": "Paytm",
+      "board_list": "ats/lever.csv",
+      "skill": "skills/lever_scraper.md",
+      "script": "scripts/lever_scraper.py",
+      "description": "Yes, `description` (HTML) is read directly from the list feed when present; `--details` backfills any missing descriptions from the per-posting detail endpoint.",
+      "date": "`createdAt` is epoch milliseconds and is converted to ISO-8601 UTC.",
+      "details": "`--details` performs detail requests (sleeping 50 ms between calls) only for postings missing `description` in the list response."
     },
     {
       "platform": "pinpoint",

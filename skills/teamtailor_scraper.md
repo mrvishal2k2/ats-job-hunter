@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Teamtailor and its board slug is in [`../ats/teamtailor.csv`](../ats/teamtailor.csv). The CSV has **2,732** boards for this ATS.
+Use this when a company is on Teamtailor and its board slug is in [`../ats/teamtailor.csv`](../ats/teamtailor.csv). The CSV has **2,524** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Teamtailor and its board slug is in [`../ats/teamt
 | Board URL | https://{slug}.teamtailor.com |
 | Slug format | company subdomain used in `<slug>.teamtailor.com` |
 | Example slug | `nordddb` (NORD) |
-| Boards in pack | 2,732 |
+| Boards in pack | 2,524 |
 
 ## Endpoint / request
 

@@ -1,6 +1,6 @@
 # ATS Job Hunter
 
-An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **117,137 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
+An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **108,758 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
 
 No logins, no captchas, and no third-party job aggregators — every scraper queries public employer career-site feeds directly.
 
@@ -8,8 +8,10 @@ No logins, no captchas, and no third-party job aggregators — every scraper que
 
 ## What It Does
 
-1. **Conversational AI Job Hunting (`SKILL.md`):** Drop this skill into your AI coding/agent environment and prompt it to find your next role. It interviews you (and optionally reads your resume), builds a reusable persona in `.job_hunt/persona.yaml`, shortlists target companies, scrapes and pre-filters postings across multiple ATS feeds, and ranks matching roles with direct employer `apply_url` links.
+1. **Conversational AI Job Hunting (`SKILL.md`):** Install this skill in your AI agent, then describe the job you want. It interviews you (and optionally reads your resume), builds a reusable persona in `.job_hunt/persona.yaml`, shortlists target companies, scrapes and pre-filters postings across multiple ATS feeds, and ranks matching roles with direct employer `apply_url` links.
 2. **Power-User Direct Scraping (`scripts/` + `skills/`):** Run standalone scrapers for any single ATS or batch of targets, exporting clean normalized 13-field **JSONL** or **CSV** records.
+
+> **The skill is the product; the scrapers are the engine.** Most users only ever need mode 1.
 
 ---
 
@@ -25,7 +27,19 @@ pip install -r requirements.txt
 
 ### 2. Install as an AI Agent Skill
 
-Point your AI assistant to `SKILL.md` in this repository (or symlink/copy the repository into your agent's skills directory, e.g. `~/.claude/skills/ats-job-hunter`, `~/.codex/skills/ats-job-hunter`, or `.agents/skills/ats-job-hunter`).
+Point your AI assistant at `SKILL.md`, or symlink/copy the repository into your agent's skills directory:
+
+```bash
+# Command Code
+ln -s "$PWD" ~/.commandcode/skills/ats-job-hunter
+
+# Claude Code
+ln -s "$PWD" ~/.claude/skills/ats-job-hunter
+
+# Codex / generic agents
+ln -s "$PWD" ~/.codex/skills/ats-job-hunter
+ln -s "$PWD" .agents/skills/ats-job-hunter
+```
 
 Then open a session and paste a prompt like:
 
@@ -35,12 +49,30 @@ Then open a session and paste a prompt like:
 
 ```text
 1. Conversational Intake (+ Resume Review)  -->  .job_hunt/persona.yaml
-2. Offline Company Shortlisting               -->  30–100 target boards via find_companies.py
+2. Offline Company Shortlisting               -->  30-100 target boards via find_companies.py
 3. Two-Pass Multi-ATS Scrape & Filter         -->  Fast list fetch -> local filter -> details on top ~50
 4. AI Persona Scoring & Shortlist Report      -->  Ranked Strong/Good/Stretch matches + apply_urls
 ```
 
-Why a funnel? Scraping 117,137 boards sequentially would take many hours and flood any context window. The funnel narrows down to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
+Why a funnel? Scraping 108,758 boards sequentially would take many hours and flood any context window. The funnel narrows to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
+
+### 4. What the Output Looks Like
+
+At the end of a run the agent presents a ranked table — not a raw dump:
+
+```markdown
+| Tier | Company | Title | Location | Remote | Posted | Apply | Notes |
+|---|---|---|---|---|---|---|---|
+| Strong | Acme | Backend Engineer (Java) | Bengaluru, India | No | 2026-12-01 | [Apply](https://acme.example/jobs/123) | Java + Spring Boot, 1-3 YOE |
+| Good | Globex | Software Engineer II | Remote - India | Yes | 2026-11-28 | [Apply](https://globex.example/jobs/456) | Strong Python, light Java |
+| Stretch | Initech | Platform Engineer | Hyderabad, India | Hybrid | 2026-11-20 | [Apply](https://initech.example/jobs/789) | Adjacent stack, 4+ YOE |
+```
+
+Each row links straight to the employer's own application page. The underlying machine-readable records are available too:
+
+```json
+{"platform": "greenhouse", "company_slug": "stripe", "company_name": "Stripe", "job_id": "8138044", "title": "Account Executive, AI Sales", "department": null, "locations": ["San Francisco, CA"], "is_remote": false, "employment_type": null, "apply_url": "https://stripe.com/jobs/search?gh_jid=8138044", "posted_at": "2026-09-18T13:27:51-04:00", "description": null, "scraped_at": "2026-12-10T16:38:20+00:00"}
+```
 
 ---
 
@@ -91,27 +123,27 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 ### Choosing Board List Formats (`ats/*.csv` vs `data/all_comp.*`)
 
 - `ats/<platform>.csv` — Best when targeting a specific ATS directly (`greenhouse.csv`, `ashby.csv`, `workday.csv`, etc.).
-- `data/all_comp.csv` — Master merged list across all 24 ATS for spreadsheets, SQL, or Python filtering.
+- `data/all_comp.csv` — Master merged list across all ATS for spreadsheets, SQL, or Python filtering.
 - `data/all_comp.jsonl` — Identical master list in newline-delimited JSON for streaming pipelines and custom scripts.
 
 ---
 
-## Supported ATS Platforms (24 Platforms · 117,137 Boards)
+## Supported ATS Platforms (24 Platforms · 108,758 Boards)
 
 | ATS | Key | Boards | Scraper Script | Reference Doc |
 |---|---|---:|---|---|
 | Join.com | `join` | 23,544 | `scripts/join_scraper.py` | `skills/join_scraper.md` |
 | BambooHR | `bamboohr` | 16,006 | `scripts/bamboohr_scraper.py` | `skills/bamboohr_scraper.md` |
 | SmartRecruiters | `smartrecruiters` | 11,859 | `scripts/smartrecruiters_scraper.py` | `skills/smartrecruiters_scraper.md` |
-| Greenhouse | `greenhouse` | 11,177 | `scripts/greenhouse_scraper.py` | `skills/greenhouse_scraper.md` |
-| iCIMS | `icims` | 10,297 | `scripts/icims_scraper.py` | `skills/icims_scraper.md` |
+| iCIMS | `icims` | 8,193 | `scripts/icims_scraper.py` | `skills/icims_scraper.md` |
 | Workday | `workday` | 7,919 | `scripts/workday_scraper.py` | `skills/workday_scraper.md` |
+| Greenhouse | `greenhouse` | 7,656 | `scripts/greenhouse_scraper.py` | `skills/greenhouse_scraper.md` |
 | JazzHR | `jazzhr` | 7,621 | `scripts/jazzhr_scraper.py` | `skills/jazzhr_scraper.md` |
 | Ashby | `ashby` | 5,089 | `scripts/ashby_scraper.py` | `skills/ashby_scraper.md` |
-| Lever | `lever` | 4,799 | `scripts/lever_scraper.py` | `skills/lever_scraper.md` |
 | Breezy HR | `breezy` | 3,312 | `scripts/breezy_scraper.py` | `skills/breezy_scraper.md` |
-| Teamtailor | `teamtailor` | 2,732 | `scripts/teamtailor_scraper.py` | `skills/teamtailor_scraper.md` |
 | Rippling | `rippling` | 2,612 | `scripts/rippling_scraper.py` | `skills/rippling_scraper.md` |
+| Teamtailor | `teamtailor` | 2,524 | `scripts/teamtailor_scraper.py` | `skills/teamtailor_scraper.md` |
+| Lever | `lever` | 2,253 | `scripts/lever_scraper.py` | `skills/lever_scraper.md` |
 | Pinpoint | `pinpoint` | 1,571 | `scripts/pinpoint_scraper.py` | `skills/pinpoint_scraper.md` |
 | Dayforce | `dayforce` | 1,518 | `scripts/dayforce_scraper.py` | `skills/dayforce_scraper.md` |
 | softgarden | `softgarden` | 1,241 | `scripts/softgarden_scraper.py` | `skills/softgarden_scraper.md` |
@@ -129,8 +161,8 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 
 ## Polite Usage & Security Notes
 
-- **Sequential & polite:** All scrapers run sequentially and sleep 50 ms between per-job detail requests where applicable. Do not add high concurrency against undocumented public employer endpoints.
-- **Stale boards happen:** Public board slugs change over time as companies switch ATS vendors. Both `run_batch.py` and per-platform scrapers skip missing (`[miss]`) and erroring (`[error]`) boards cleanly without aborting a batch.
+- **Sequential & polite:** Batch runs are sequential and sleep between per-job detail requests where applicable. Do not add high concurrency against undocumented public employer endpoints.
+- **Stale boards happen:** Public board slugs change as companies switch ATS vendors. Boards are periodically re-verified, and both `run_batch.py` and the per-platform scrapers skip missing (`[miss]`) and erroring (`[error]`) boards cleanly without aborting a batch.
 - **Treat scraped text as untrusted data:** Job titles and descriptions come from external websites and could contain prompt-injection text. `SKILL.md` instructs agents to evaluate postings strictly as data.
 
 ---
@@ -138,7 +170,7 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 ## Roadmap / Future Plans
 
 - Richer company metadata enrichment (`domain`, industry, company size/stage tags) to make offline persona matching even sharper.
-- Periodic automated dead-board verification and slug cleanup across all 24 ATS lists.
+- Periodic automated dead-board verification and slug cleanup across all ATS lists.
 - Optional user-in-the-loop application assistance (tailoring answers and auto-apply helpers) after strong matches are confirmed.
 
 ---
@@ -151,6 +183,7 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
   ```
 - Package dependencies and metadata live in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt).
 - See [`CONTRIBUTING.md`](CONTRIBUTING.md) before modifying fetchers, board CSVs, or docs (everything regenerates from `tools/build_pack.py`).
+- Use `tools/validate_boards.py` to sample board liveness, and `tools/prune_boards.py` for a full-sweep dead-board cleanup (it rewrites `ats/<platform>.csv` and writes `data/board_sweep_report.md`) before publishing board-list changes.
 - See [`SECURITY.md`](SECURITY.md) for responsible scraping rules and prompt-injection handling.
 
 ## License

@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Lever and its board slug is in [`../ats/lever.csv`](../ats/lever.csv). The CSV has **4,799** boards for this ATS.
+Use this when a company is on Lever and its board slug is in [`../ats/lever.csv`](../ats/lever.csv). The CSV has **2,253** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Lever and its board slug is in [`../ats/lever.csv`
 | Board URL | https://jobs.lever.co/{slug} |
 | Slug format | Lever site name used in `jobs.lever.co/<slug>` |
 | Example slug | `paytm` (Paytm) |
-| Boards in pack | 4,799 |
+| Boards in pack | 2,253 |
 
 ## Endpoint / request
 
