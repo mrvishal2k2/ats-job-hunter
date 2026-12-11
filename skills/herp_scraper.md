@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on HERP and its board slug is in [`../ats/herp.csv`](../ats/herp.csv). The CSV has **1,086** boards for this ATS.
+Use this when a company is on HERP and its board slug is in [`../ats/herp.csv`](../ats/herp.csv). The CSV has **1,077** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on HERP and its board slug is in [`../ats/herp.csv`](
 | Board URL | https://herp.careers/v1/{slug} |
 | Slug format | company slug used in `herp.careers/v1/<slug>` |
 | Example slug | `awj2020` ((株)AgeWellJapan) |
-| Boards in pack | 1,086 |
+| Boards in pack | 1,077 |
 
 ## Endpoint / request
 

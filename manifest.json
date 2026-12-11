@@ -1,7 +1,7 @@
 {
   "name": "ats-job-hunter",
   "version": 1,
-  "total_boards": 108758,
+  "total_boards": 99266,
   "platform_count": 24,
   "dedupe_key": [
     "platform",
@@ -27,7 +27,7 @@
     {
       "platform": "join",
       "display_name": "Join.com",
-      "boards": 23544,
+      "boards": 23197,
       "board_url": "https://join.com/companies/{slug}",
       "slug_format": "company slug used in `join.com/companies/<slug>`",
       "sample_slug": "alagoai",
@@ -42,7 +42,7 @@
     {
       "platform": "bamboohr",
       "display_name": "BambooHR",
-      "boards": 16006,
+      "boards": 13337,
       "board_url": "https://{slug}.bamboohr.com",
       "slug_format": "company subdomain used in `<slug>.bamboohr.com`",
       "sample_slug": "1to1",
@@ -70,39 +70,9 @@
       "details": "`--details` makes one detail call per posting via `smartrecruiters_job_detail()` and sleeps 50 ms between calls."
     },
     {
-      "platform": "icims",
-      "display_name": "iCIMS",
-      "boards": 8193,
-      "board_url": "https://careers-{slug}.icims.com (or https://{slug}.icims.com for careers-/uscareers- slugs, or a full URL)",
-      "slug_format": "full URL (used as-is with trailing `/` stripped), a host label starting with `careers-` or `uscareers-` (`https://{slug}.icims.com`, no extra prefix), or a bare tenant slug (`https://careers-{slug}.icims.com`)",
-      "sample_slug": "thekeycan",
-      "sample_company": "TheKey",
-      "board_list": "ats/icims.csv",
-      "skill": "skills/icims_scraper.md",
-      "script": "scripts/icims_scraper.py",
-      "description": "Sometimes. The card description block is converted to text when present.",
-      "date": "The card's `title=\"M/D/YYYY h:mm AM|PM\"` timestamp is converted to an ISO date (`YYYY-MM-DD`); `null` when absent.",
-      "details": "No effect; descriptions are whatever the search card exposes."
-    },
-    {
-      "platform": "workday",
-      "display_name": "Workday",
-      "boards": 7919,
-      "board_url": "https://{tenant}.{shard}.myworkdayjobs.com/{site}",
-      "slug_format": "`tenant.shard.site` (`tenant` and `shard`, typically `wdN`, form `{tenant}.{shard}.myworkdayjobs.com`; `site` is the path segment after `myworkdayjobs.com/`, preserving extra dots)",
-      "sample_slug": "wasatchproperty.wd1.summit",
-      "sample_company": "Wasatch Property Management",
-      "board_list": "ats/workday.csv",
-      "skill": "skills/workday_scraper.md",
-      "script": "scripts/workday_scraper.py",
-      "description": "Not in the list feed. Without `--details`, no detail calls are made (`description` stays `null` and multi-location postings stay as `N Locations`). Pass `--details` to fetch each posting's detail endpoint for HTML description and multi-location resolution.",
-      "date": "`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, `Posted N Day(s) Ago`, and `Posted N+ Days Ago` are converted to an approximate UTC `YYYY-MM-DD` date (`30+` becomes 31 days ago, so a 30-day filter drops it). The detail payload's `startDate` is exact when `--details` is used.",
-      "details": "`--details` makes one detail request per posting (sleeping 50 ms between calls) to hydrate HTML descriptions and resolve `N Locations` postings."
-    },
-    {
       "platform": "greenhouse",
       "display_name": "Greenhouse",
-      "boards": 7656,
+      "boards": 7657,
       "board_url": "https://job-boards.greenhouse.io/{slug}",
       "slug_format": "board token used in `job-boards.greenhouse.io/<slug>` (formerly `boards.greenhouse.io/<slug>`; lowercase, no spaces)",
       "sample_slug": "stripe",
@@ -130,9 +100,24 @@
       "details": "No effect; the JD is not fetched."
     },
     {
+      "platform": "workday",
+      "display_name": "Workday",
+      "boards": 7012,
+      "board_url": "https://{tenant}.{shard}.myworkdayjobs.com/{site}",
+      "slug_format": "`tenant.shard.site` (`tenant` and `shard`, typically `wdN`, form `{tenant}.{shard}.myworkdayjobs.com`; `site` is the path segment after `myworkdayjobs.com/`, preserving extra dots)",
+      "sample_slug": "wasatchproperty.wd1.summit",
+      "sample_company": "Wasatch Property Management",
+      "board_list": "ats/workday.csv",
+      "skill": "skills/workday_scraper.md",
+      "script": "scripts/workday_scraper.py",
+      "description": "Not in the list feed. Without `--details`, no detail calls are made (`description` stays `null` and multi-location postings stay as `N Locations`). Pass `--details` to fetch each posting's detail endpoint for HTML description and multi-location resolution.",
+      "date": "`postedOn` relative strings matching `Posted Today`, `Posted Yesterday`, `Posted N Day(s) Ago`, and `Posted N+ Days Ago` are converted to an approximate UTC `YYYY-MM-DD` date (`30+` becomes 31 days ago, so a 30-day filter drops it). The detail payload's `startDate` is exact when `--details` is used.",
+      "details": "`--details` makes one detail request per posting (sleeping 50 ms between calls) to hydrate HTML descriptions and resolve `N Locations` postings."
+    },
+    {
       "platform": "ashby",
       "display_name": "Ashby",
-      "boards": 5089,
+      "boards": 4102,
       "board_url": "https://jobs.ashbyhq.com/{slug}",
       "slug_format": "job board name used in `jobs.ashbyhq.com/<slug>`",
       "sample_slug": "openai",
@@ -145,9 +130,24 @@
       "details": "No effect; descriptions are already in the list response."
     },
     {
+      "platform": "icims",
+      "display_name": "iCIMS",
+      "boards": 4019,
+      "board_url": "https://careers-{slug}.icims.com (or https://{slug}.icims.com for careers-/uscareers- slugs, or a full URL)",
+      "slug_format": "full URL (used as-is with trailing `/` stripped), a host label starting with `careers-` or `uscareers-` (`https://{slug}.icims.com`, no extra prefix), or a bare tenant slug (`https://careers-{slug}.icims.com`)",
+      "sample_slug": "thekeycan",
+      "sample_company": "TheKey",
+      "board_list": "ats/icims.csv",
+      "skill": "skills/icims_scraper.md",
+      "script": "scripts/icims_scraper.py",
+      "description": "Sometimes. The card description block is converted to text when present.",
+      "date": "The card's `title=\"M/D/YYYY h:mm AM|PM\"` timestamp is converted to an ISO date (`YYYY-MM-DD`); `null` when absent.",
+      "details": "No effect; descriptions are whatever the search card exposes."
+    },
+    {
       "platform": "breezy",
       "display_name": "Breezy HR",
-      "boards": 3312,
+      "boards": 3171,
       "board_url": "https://{slug}.breezy.hr",
       "slug_format": "company subdomain used in `<slug>.breezy.hr`",
       "sample_slug": "sidelineswap",
@@ -158,21 +158,6 @@
       "description": "No. The JSON feed is a list of postings without the JD body.",
       "date": "`published_date` (ISO-8601).",
       "details": "No effect; no description field is exposed."
-    },
-    {
-      "platform": "rippling",
-      "display_name": "Rippling",
-      "boards": 2612,
-      "board_url": "https://ats.rippling.com/{slug}/jobs",
-      "slug_format": "board slug used in `ats.rippling.com/<slug>/jobs`",
-      "sample_slug": "15-lightyears-careers",
-      "sample_company": "15 Lightyears Inc.",
-      "board_list": "ats/rippling.csv",
-      "skill": "skills/rippling_scraper.md",
-      "script": "scripts/rippling_scraper.py",
-      "description": "No. The list feed carries title and location only.",
-      "date": "`postedAt`, `createdAt`, or `publishDate` (first present; `null` when omitted by the board).",
-      "details": "No effect; the feed has no descriptions."
     },
     {
       "platform": "teamtailor",
@@ -188,6 +173,21 @@
       "description": "Yes, the RSS `description` field (HTML converted to text, capped at 100k chars).",
       "date": "`pubDate` (RFC-822 converted to `YYYY-MM-DD`).",
       "details": "No effect; descriptions are already in RSS."
+    },
+    {
+      "platform": "rippling",
+      "display_name": "Rippling",
+      "boards": 2361,
+      "board_url": "https://ats.rippling.com/{slug}/jobs",
+      "slug_format": "board slug used in `ats.rippling.com/<slug>/jobs`",
+      "sample_slug": "15-lightyears-careers",
+      "sample_company": "15 Lightyears Inc.",
+      "board_list": "ats/rippling.csv",
+      "skill": "skills/rippling_scraper.md",
+      "script": "scripts/rippling_scraper.py",
+      "description": "No. The list feed carries title and location only.",
+      "date": "`postedAt`, `createdAt`, or `publishDate` (first present; `null` when omitted by the board).",
+      "details": "No effect; the feed has no descriptions."
     },
     {
       "platform": "lever",
@@ -207,7 +207,7 @@
     {
       "platform": "pinpoint",
       "display_name": "Pinpoint",
-      "boards": 1571,
+      "boards": 1564,
       "board_url": "https://{slug}.pinpointhq.com",
       "slug_format": "company subdomain used in `<slug>.pinpointhq.com`",
       "sample_slug": "10kai",
@@ -252,7 +252,7 @@
     {
       "platform": "herp",
       "display_name": "HERP",
-      "boards": 1086,
+      "boards": 1077,
       "board_url": "https://herp.careers/v1/{slug}",
       "slug_format": "company slug used in `herp.careers/v1/<slug>`",
       "sample_slug": "awj2020",
@@ -297,7 +297,7 @@
     {
       "platform": "personio",
       "display_name": "Personio",
-      "boards": 612,
+      "boards": 611,
       "board_url": "https://{slug}.jobs.personio.de",
       "slug_format": "company subdomain used in `<slug>.jobs.personio.de`",
       "sample_slug": "effzeh",

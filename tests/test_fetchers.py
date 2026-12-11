@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 PACK_ROOT = Path(__file__).resolve().parents[1]
@@ -50,16 +50,19 @@ class WorkdayRelativeDateTests(unittest.TestCase):
         iso = fetchers._relative_to_iso("Posted 30+ Days Ago")
         self.assertIsNotNone(iso)
         parsed = date.fromisoformat(iso)
-        self.assertGreaterEqual((date.today() - parsed).days, 31)
+        self.assertGreaterEqual((datetime.now(timezone.utc).date() - parsed).days, 31)
 
     def test_simple_relative_dates(self) -> None:
+        # The fetcher resolves relative dates in UTC, so compare against the UTC
+        # date (local date differs near midnight for non-UTC timezones).
+        today_utc = datetime.now(timezone.utc).date()
         self.assertEqual(
             fetchers._relative_to_iso("Posted Today"),
-            date.today().isoformat(),
+            today_utc.isoformat(),
         )
         self.assertEqual(
             fetchers._relative_to_iso("Posted 3 Days Ago"),
-            (date.today() - timedelta(days=3)).isoformat(),
+            (today_utc - timedelta(days=3)).isoformat(),
         )
 
 

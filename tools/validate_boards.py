@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock, Semaphore
 from typing import Callable, Dict, List, Optional, Tuple
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 import requests
 
@@ -401,7 +401,7 @@ def _with_host_limit(host: str, fn: Callable[[], ProbeResult]) -> ProbeResult:
 
 
 def probe_greenhouse(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://boards-api.greenhouse.io/v1/boards/{quote(slug, safe='')}/jobs?content=false"
+    url = f"https://boards-api.greenhouse.io/v1/boards/{quote(unquote(slug), safe='')}/jobs?content=false"
     def do():
         r = _http_get(session, url)
         if r.status_code == 404:
@@ -424,9 +424,9 @@ def probe_greenhouse(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_lever(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://api.lever.co/v0/postings/{quote(slug, safe='')}/?mode=json"
+    url = f"https://api.lever.co/v0/postings/{quote(unquote(slug), safe='')}/?mode=json"
     # note: real endpoint is /v0/postings/{slug}?mode=json (no trailing slash before ?)
-    url = f"https://api.lever.co/v0/postings/{quote(slug, safe='')}?mode=json"
+    url = f"https://api.lever.co/v0/postings/{quote(unquote(slug), safe='')}?mode=json"
     def do():
         r = _http_get(session, url)
         if r.status_code == 404:
@@ -448,7 +448,7 @@ def probe_lever(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_ashby(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://api.ashbyhq.com/posting-api/job-board/{quote(slug, safe='')}"
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{quote(unquote(slug), safe='')}"
     def do():
         r = _http_get(session, url)
         if r.status_code == 404:
@@ -474,7 +474,7 @@ def probe_ashby(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_smartrecruiters(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://api.smartrecruiters.com/v1/companies/{quote(slug, safe='')}/postings?limit=1&offset=0"
+    url = f"https://api.smartrecruiters.com/v1/companies/{quote(unquote(slug), safe='')}/postings?limit=1&offset=0"
     def do():
         r = _http_get(session, url)
         if r.status_code == 404:
@@ -502,7 +502,7 @@ def probe_smartrecruiters(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_workable(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://apply.workable.com/api/v1/widget/accounts/{quote(slug, safe='')}"
+    url = f"https://apply.workable.com/api/v1/widget/accounts/{quote(unquote(slug), safe='')}"
     def do():
         r = _http_get(session, url)
         if r.status_code == 404:
@@ -734,7 +734,7 @@ def probe_softgarden(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_rippling(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://api.rippling.com/platform/api/ats/v1/board/{quote(slug, safe='')}/jobs"
+    url = f"https://api.rippling.com/platform/api/ats/v1/board/{quote(unquote(slug), safe='')}/jobs"
     def do():
         r = _http_get(session, url)
         if r.status_code == 404:
@@ -893,7 +893,7 @@ def probe_dayforce(session: requests.Session, slug: str) -> ProbeResult:
 
 def probe_join(session: requests.Session, slug: str) -> ProbeResult:
     # Join renders server-side; we fetch the company page and look for island-page-data containing the slug
-    url = f"https://join.com/companies/{quote(slug, safe='')}"
+    url = f"https://join.com/companies/{quote(unquote(slug), safe='')}"
     host = "join.com"
     def do():
         r = _http_get(session, url, headers={"Accept": "text/html,application/xhtml+xml,*/*"})
@@ -940,7 +940,7 @@ def probe_join(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_recruiterbox(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://jsapi.recruiterbox.com/v1/openings?client_name={quote(slug, safe='')}&limit=1&offset=0"
+    url = f"https://jsapi.recruiterbox.com/v1/openings?client_name={quote(unquote(slug), safe='')}&limit=1&offset=0"
     def do():
         r = _http_get(session, url)
         if r.status_code in (400, 404):
@@ -1040,12 +1040,17 @@ def probe_keka(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_icims(session: requests.Session, slug: str) -> ProbeResult:
-    # slug may be a full URL (rare) or a subdomain token
+    # Mirror fetch_icims() host rules exactly, otherwise the probe hits a
+    # non-existent host (e.g. careers-orkin-careers-rollins.icims.com) and
+    # reports a live board as dead.
     if slug.lower().startswith("http://") or slug.lower().startswith("https://"):
         u = urlparse(slug)
         host = u.hostname or ""
         base = f"{u.scheme}://{host}"
         url = f"{base}/jobs/search?ss=1&in_iframe=1"
+    elif slug.startswith(("careers-", "uscareers-")) or "-careers-" in slug:
+        host = f"{slug}.icims.com"
+        url = f"https://{host}/jobs/search?ss=1&in_iframe=1"
     else:
         host = f"careers-{slug}.icims.com"
         url = f"https://{host}/jobs/search?ss=1&in_iframe=1"
@@ -1120,7 +1125,7 @@ def probe_cornerstone(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_jobvite(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://jobs.jobvite.com/{quote(slug, safe='')}/search"
+    url = f"https://jobs.jobvite.com/{quote(unquote(slug), safe='')}/search"
     def do():
         r = _http_get(session, url, headers={"Accept": "text/html,*/*"})
         if r.status_code == 404:
@@ -1147,7 +1152,7 @@ def probe_jobvite(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_herp(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://herp.careers/v1/{quote(slug, safe='')}"
+    url = f"https://herp.careers/v1/{quote(unquote(slug), safe='')}"
     def do():
         r = _http_get(session, url, headers={"Accept": "text/html,*/*"})
         if r.status_code == 404:

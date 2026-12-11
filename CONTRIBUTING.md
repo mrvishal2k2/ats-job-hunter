@@ -32,7 +32,13 @@ python3 tools/build_pack.py               # full rebuild including data/all_comp
 ## Board Validation & Scraping Rules
 
 - Use `tools/validate_boards.py` to run offline structural checks and sampled live probes before submitting board list additions.
-- Use `tools/prune_boards.py --platform <key>` for a full-sweep dead-board cleanup. It removes a board only when the live probe returns HTTP `404`/`410` (or a DNS failure) on **both** attempts, keeps `empty` and `unverifiable` boards, rewrites `ats/<platform>.csv`, and records per-board evidence in `data/board_sweep_report.md`. Re-run `python3 tools/build_pack.py` afterwards so `manifest.json`, `README.md`, `SKILL.md`, and `data/all_comp.*` pick up the new counts.
+- Use `tools/prune_boards.py --platform <key>` for a full-sweep dead-board cleanup. It is deliberately conservative:
+  - a board is removed only when a **real HTTP response** says it is gone (timeouts, DNS failures, 5xx, 408 and 429 never remove anything);
+  - every candidate removal is re-probed **3 more times** before the CSV is written;
+  - platforms whose probe cannot tell a fake slug from a real board are **skipped entirely** (see the report's "Platforms intentionally NOT cleaned" section);
+  - per-board evidence is written to `data/board_sweep_report.md`.
+- After a sweep, run `python3 tools/verify_removals.py <base-commit>`: it replays every removed slug through the **real scrapers** in `source/fetchers.py` and restores anything still readable. This caught 35 live Ashby boards and 84 live iCIMS boards that the probes had wrongly flagged.
+- Re-run `python3 tools/build_pack.py` afterwards so `manifest.json`, `README.md`, `SKILL.md`, and `data/all_comp.*` pick up the new counts.
 - Only query **public, unauthenticated employer career-site feeds**. Never add logins, credential stuffing, CAPTCHA bypasses, or private/aggregator scraping.
 - Keep batch runs sequential and preserve polite 50 ms sleeps between detail requests.
 

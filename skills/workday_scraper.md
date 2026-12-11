@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Workday and its board slug is in [`../ats/workday.csv`](../ats/workday.csv). The CSV has **7,919** boards for this ATS.
+Use this when a company is on Workday and its board slug is in [`../ats/workday.csv`](../ats/workday.csv). The CSV has **7,012** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Workday and its board slug is in [`../ats/workday.
 | Board URL | https://{tenant}.{shard}.myworkdayjobs.com/{site} |
 | Slug format | `tenant.shard.site` (`tenant` and `shard`, typically `wdN`, form `{tenant}.{shard}.myworkdayjobs.com`; `site` is the path segment after `myworkdayjobs.com/`, preserving extra dots) |
 | Example slug | `wasatchproperty.wd1.summit` (Wasatch Property Management) |
-| Boards in pack | 7,919 |
+| Boards in pack | 7,012 |
 
 ## Endpoint / request
 

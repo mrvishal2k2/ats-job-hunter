@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Personio and its board slug is in [`../ats/personio.csv`](../ats/personio.csv). The CSV has **612** boards for this ATS.
+Use this when a company is on Personio and its board slug is in [`../ats/personio.csv`](../ats/personio.csv). The CSV has **611** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Personio and its board slug is in [`../ats/personi
 | Board URL | https://{slug}.jobs.personio.de |
 | Slug format | company subdomain used in `<slug>.jobs.personio.de` |
 | Example slug | `effzeh` (1. FC Köln) |
-| Boards in pack | 612 |
+| Boards in pack | 611 |
 
 ## Endpoint / request
 

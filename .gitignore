@@ -24,3 +24,6 @@ data/backups/
 data/*.log
 *.tmp
 *.bak
+
+# Sweep lock files
+data/.board_sweep_report.lock

@@ -1,11 +1,11 @@
 ---
 name: ats-job-hunter
-description: Conversational AI job hunter and 24-platform ATS scraper pack. Interviews the user (with optional resume review), builds a reusable candidate persona, shortlists matching companies across 108,758 direct employer career feeds, runs two-pass multi-ATS scraping and filtering, and ranks matching jobs with direct apply links. Also supports direct single-ATS power-user scraping.
+description: Conversational AI job hunter and 24-platform ATS scraper pack. Interviews the user (with optional resume review), builds a reusable candidate persona, shortlists matching companies across 99,266 direct employer career feeds, runs two-pass multi-ATS scraping and filtering, and ranks matching jobs with direct apply links. Also supports direct single-ATS power-user scraping.
 ---
 
 # ATS Job Hunter (`ats-job-hunter`)
 
-Self-contained skill pack for discovering and scraping **108,758 public employer career boards across 24 ATS platforms** — directly from employer ATS feeds with no logins, captchas, or third-party aggregators.
+Self-contained skill pack for discovering and scraping **99,266 public employer career boards across 24 ATS platforms** — directly from employer ATS feeds with no logins, captchas, or third-party aggregators.
 
 This skill supports **two modes**:
 1. **Mode 1 (Default): Guided Conversational Job Hunt** — interviews the user, builds/saves a reusable persona, shortlists target companies, scrapes & filters via a polite two-pass pipeline, and delivers a ranked shortlist with direct `apply_url` links.
@@ -21,7 +21,7 @@ This skill supports **two modes**:
 
 ## Mode 1 (Default): Guided Conversational Job Hunt (4-Stage Funnel)
 
-> **Critical rule:** Never try to scrape all 108,758 boards in one run. At polite sequential pacing, thousands of boards take hours and overwhelm context windows. Always follow this 4-stage funnel.
+> **Critical rule:** Never try to scrape all 99,266 boards in one run. At polite sequential pacing, thousands of boards take hours and overwhelm context windows. Always follow this 4-stage funnel.
 
 ### Stage 1 — Conversational Intake & Optional Resume Review
 
@@ -149,6 +149,7 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
   tools/build_pack.py              <- regenerates docs, scripts, and master lists
   tools/validate_boards.py         <- offline structural checks & sampled live board validator
   tools/prune_boards.py            <- full-sweep dead-board pruning (rewrites ats/<platform>.csv)
+  tools/verify_removals.py         <- replays removals through the real scrapers (restores survivors)
   tests/                           <- offline unittest suite (no network required)
   .github/workflows/ci.yml         <- GitHub Actions CI checks
 ```
@@ -157,25 +158,25 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
 
 | ATS | Boards | Skill reference | Script | Board list |
 |---|---:|---|---|---|
-| Join.com (`join`) | 23,544 | [skill](skills/join_scraper.md) | [script](scripts/join_scraper.py) | [csv](ats/join.csv) |
-| BambooHR (`bamboohr`) | 16,006 | [skill](skills/bamboohr_scraper.md) | [script](scripts/bamboohr_scraper.py) | [csv](ats/bamboohr.csv) |
+| Join.com (`join`) | 23,197 | [skill](skills/join_scraper.md) | [script](scripts/join_scraper.py) | [csv](ats/join.csv) |
+| BambooHR (`bamboohr`) | 13,337 | [skill](skills/bamboohr_scraper.md) | [script](scripts/bamboohr_scraper.py) | [csv](ats/bamboohr.csv) |
 | SmartRecruiters (`smartrecruiters`) | 11,859 | [skill](skills/smartrecruiters_scraper.md) | [script](scripts/smartrecruiters_scraper.py) | [csv](ats/smartrecruiters.csv) |
-| iCIMS (`icims`) | 8,193 | [skill](skills/icims_scraper.md) | [script](scripts/icims_scraper.py) | [csv](ats/icims.csv) |
-| Workday (`workday`) | 7,919 | [skill](skills/workday_scraper.md) | [script](scripts/workday_scraper.py) | [csv](ats/workday.csv) |
-| Greenhouse (`greenhouse`) | 7,656 | [skill](skills/greenhouse_scraper.md) | [script](scripts/greenhouse_scraper.py) | [csv](ats/greenhouse.csv) |
+| Greenhouse (`greenhouse`) | 7,657 | [skill](skills/greenhouse_scraper.md) | [script](scripts/greenhouse_scraper.py) | [csv](ats/greenhouse.csv) |
 | JazzHR (`jazzhr`) | 7,621 | [skill](skills/jazzhr_scraper.md) | [script](scripts/jazzhr_scraper.py) | [csv](ats/jazzhr.csv) |
-| Ashby (`ashby`) | 5,089 | [skill](skills/ashby_scraper.md) | [script](scripts/ashby_scraper.py) | [csv](ats/ashby.csv) |
-| Breezy HR (`breezy`) | 3,312 | [skill](skills/breezy_scraper.md) | [script](scripts/breezy_scraper.py) | [csv](ats/breezy.csv) |
-| Rippling (`rippling`) | 2,612 | [skill](skills/rippling_scraper.md) | [script](scripts/rippling_scraper.py) | [csv](ats/rippling.csv) |
+| Workday (`workday`) | 7,012 | [skill](skills/workday_scraper.md) | [script](scripts/workday_scraper.py) | [csv](ats/workday.csv) |
+| Ashby (`ashby`) | 4,102 | [skill](skills/ashby_scraper.md) | [script](scripts/ashby_scraper.py) | [csv](ats/ashby.csv) |
+| iCIMS (`icims`) | 4,019 | [skill](skills/icims_scraper.md) | [script](scripts/icims_scraper.py) | [csv](ats/icims.csv) |
+| Breezy HR (`breezy`) | 3,171 | [skill](skills/breezy_scraper.md) | [script](scripts/breezy_scraper.py) | [csv](ats/breezy.csv) |
 | Teamtailor (`teamtailor`) | 2,524 | [skill](skills/teamtailor_scraper.md) | [script](scripts/teamtailor_scraper.py) | [csv](ats/teamtailor.csv) |
+| Rippling (`rippling`) | 2,361 | [skill](skills/rippling_scraper.md) | [script](scripts/rippling_scraper.py) | [csv](ats/rippling.csv) |
 | Lever (`lever`) | 2,253 | [skill](skills/lever_scraper.md) | [script](scripts/lever_scraper.py) | [csv](ats/lever.csv) |
-| Pinpoint (`pinpoint`) | 1,571 | [skill](skills/pinpoint_scraper.md) | [script](scripts/pinpoint_scraper.py) | [csv](ats/pinpoint.csv) |
+| Pinpoint (`pinpoint`) | 1,564 | [skill](skills/pinpoint_scraper.md) | [script](scripts/pinpoint_scraper.py) | [csv](ats/pinpoint.csv) |
 | Dayforce (`dayforce`) | 1,518 | [skill](skills/dayforce_scraper.md) | [script](scripts/dayforce_scraper.py) | [csv](ats/dayforce.csv) |
 | softgarden (`softgarden`) | 1,241 | [skill](skills/softgarden_scraper.md) | [script](scripts/softgarden_scraper.py) | [csv](ats/softgarden.csv) |
-| HERP (`herp`) | 1,086 | [skill](skills/herp_scraper.md) | [script](scripts/herp_scraper.py) | [csv](ats/herp.csv) |
+| HERP (`herp`) | 1,077 | [skill](skills/herp_scraper.md) | [script](scripts/herp_scraper.py) | [csv](ats/herp.csv) |
 | Recruitee (`recruitee`) | 907 | [skill](skills/recruitee_scraper.md) | [script](scripts/recruitee_scraper.py) | [csv](ats/recruitee.csv) |
 | Recruiterbox / Trakstar Hire (`recruiterbox`) | 700 | [skill](skills/recruiterbox_scraper.md) | [script](scripts/recruiterbox_scraper.py) | [csv](ats/recruiterbox.csv) |
-| Personio (`personio`) | 612 | [skill](skills/personio_scraper.md) | [script](scripts/personio_scraper.py) | [csv](ats/personio.csv) |
+| Personio (`personio`) | 611 | [skill](skills/personio_scraper.md) | [script](scripts/personio_scraper.py) | [csv](ats/personio.csv) |
 | Cornerstone OnDemand (`cornerstone`) | 571 | [skill](skills/cornerstone_scraper.md) | [script](scripts/cornerstone_scraper.py) | [csv](ats/cornerstone.csv) |
 | Jobvite (`jobvite`) | 540 | [skill](skills/jobvite_scraper.md) | [script](scripts/jobvite_scraper.py) | [csv](ats/jobvite.csv) |
 | Keka (`keka`) | 536 | [skill](skills/keka_scraper.md) | [script](scripts/keka_scraper.py) | [csv](ats/keka.csv) |
@@ -189,14 +190,14 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
 | Join.com (`join`) | `--details` (1 req/job, 50 ms sleep; plain text) | `createdAt` / `publishedAt` (ISO-8601) |
 | BambooHR (`bamboohr`) | `--details` / `run_batch.py --hydrate-details` (1 detail req/job; HTML) | `datePosted` (`YYYY-MM-DD`, via detail; nullable) |
 | SmartRecruiters (`smartrecruiters`) | `--details` (1 req/job, 50 ms sleep; HTML) | `releasedDate` (ISO-8601) |
-| iCIMS (`icims`) | Sometimes in list feed (card description -> plain text) | card `span[title]` (`M/D/YYYY h:mm AM\|PM` -> `YYYY-MM-DD`, nullable) |
-| Workday (`workday`) | `--details` (1 req/job, 50 ms sleep; HTML) | `postedOn` (relative -> approx. `YYYY-MM-DD`; exact `startDate` via detail) |
 | Greenhouse (`greenhouse`) | `--details` (same list request, `content=true`; HTML) | `first_published` (ISO-8601) |
 | JazzHR (`jazzhr`) | Not available (`null`) | `null` |
+| Workday (`workday`) | `--details` (1 req/job, 50 ms sleep; HTML) | `postedOn` (relative -> approx. `YYYY-MM-DD`; exact `startDate` via detail) |
 | Ashby (`ashby`) | In list feed (HTML) | `publishedAt` (ISO-8601) |
+| iCIMS (`icims`) | Sometimes in list feed (card description -> plain text) | card `span[title]` (`M/D/YYYY h:mm AM\|PM` -> `YYYY-MM-DD`, nullable) |
 | Breezy HR (`breezy`) | Not available (`null`) | `published_date` (ISO-8601) |
-| Rippling (`rippling`) | Not available (`null`) | `postedAt` / `createdAt` / `publishDate` (often `null`) |
 | Teamtailor (`teamtailor`) | In list feed (RSS; plain text) | `pubDate` (RFC-822 -> `YYYY-MM-DD`) |
+| Rippling (`rippling`) | Not available (`null`) | `postedAt` / `createdAt` / `publishDate` (often `null`) |
 | Lever (`lever`) | In list feed (HTML); `--details` backfills if absent | `createdAt` (epoch ms -> ISO-8601 UTC) |
 | Pinpoint (`pinpoint`) | In list feed (plain text) | `first_published_at` (ISO-8601, nullable) |
 | Dayforce (`dayforce`) | In list feed (plain text) | `DatePosted` (ISO-8601, nullable) |

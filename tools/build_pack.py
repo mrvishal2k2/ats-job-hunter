@@ -1705,6 +1705,7 @@ def render_skill_md(counts: dict[str, int], total: int) -> str:
         "  tools/build_pack.py              <- regenerates docs, scripts, and master lists",
         "  tools/validate_boards.py         <- offline structural checks & sampled live board validator",
         "  tools/prune_boards.py            <- full-sweep dead-board pruning (rewrites ats/<platform>.csv)",
+        "  tools/verify_removals.py         <- replays removals through the real scrapers (restores survivors)",
         "  tests/                           <- offline unittest suite (no network required)",
         "  .github/workflows/ci.yml         <- GitHub Actions CI checks",
         "```",

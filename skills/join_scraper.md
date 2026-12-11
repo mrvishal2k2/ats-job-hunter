@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Join.com and its board slug is in [`../ats/join.csv`](../ats/join.csv). The CSV has **23,544** boards for this ATS.
+Use this when a company is on Join.com and its board slug is in [`../ats/join.csv`](../ats/join.csv). The CSV has **23,197** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Join.com and its board slug is in [`../ats/join.cs
 | Board URL | https://join.com/companies/{slug} |
 | Slug format | company slug used in `join.com/companies/<slug>` |
 | Example slug | `alagoai` (alago) |
-| Boards in pack | 23,544 |
+| Boards in pack | 23,197 |
 
 ## Endpoint / request
 

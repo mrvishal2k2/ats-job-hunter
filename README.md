@@ -1,6 +1,6 @@
 # ATS Job Hunter
 
-An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **108,758 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
+An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **99,266 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
 
 No logins, no captchas, and no third-party job aggregators — every scraper queries public employer career-site feeds directly.
 
@@ -54,7 +54,7 @@ Then open a session and paste a prompt like:
 4. AI Persona Scoring & Shortlist Report      -->  Ranked Strong/Good/Stretch matches + apply_urls
 ```
 
-Why a funnel? Scraping 108,758 boards sequentially would take many hours and flood any context window. The funnel narrows to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
+Why a funnel? Scraping 99,266 boards sequentially would take many hours and flood any context window. The funnel narrows to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
 
 ### 4. What the Output Looks Like
 
@@ -128,29 +128,29 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 
 ---
 
-## Supported ATS Platforms (24 Platforms · 108,758 Boards)
+## Supported ATS Platforms (24 Platforms · 99,266 Boards)
 
 | ATS | Key | Boards | Scraper Script | Reference Doc |
 |---|---|---:|---|---|
-| Join.com | `join` | 23,544 | `scripts/join_scraper.py` | `skills/join_scraper.md` |
-| BambooHR | `bamboohr` | 16,006 | `scripts/bamboohr_scraper.py` | `skills/bamboohr_scraper.md` |
+| Join.com | `join` | 23,197 | `scripts/join_scraper.py` | `skills/join_scraper.md` |
+| BambooHR | `bamboohr` | 13,337 | `scripts/bamboohr_scraper.py` | `skills/bamboohr_scraper.md` |
 | SmartRecruiters | `smartrecruiters` | 11,859 | `scripts/smartrecruiters_scraper.py` | `skills/smartrecruiters_scraper.md` |
-| iCIMS | `icims` | 8,193 | `scripts/icims_scraper.py` | `skills/icims_scraper.md` |
-| Workday | `workday` | 7,919 | `scripts/workday_scraper.py` | `skills/workday_scraper.md` |
-| Greenhouse | `greenhouse` | 7,656 | `scripts/greenhouse_scraper.py` | `skills/greenhouse_scraper.md` |
+| Greenhouse | `greenhouse` | 7,657 | `scripts/greenhouse_scraper.py` | `skills/greenhouse_scraper.md` |
 | JazzHR | `jazzhr` | 7,621 | `scripts/jazzhr_scraper.py` | `skills/jazzhr_scraper.md` |
-| Ashby | `ashby` | 5,089 | `scripts/ashby_scraper.py` | `skills/ashby_scraper.md` |
-| Breezy HR | `breezy` | 3,312 | `scripts/breezy_scraper.py` | `skills/breezy_scraper.md` |
-| Rippling | `rippling` | 2,612 | `scripts/rippling_scraper.py` | `skills/rippling_scraper.md` |
+| Workday | `workday` | 7,012 | `scripts/workday_scraper.py` | `skills/workday_scraper.md` |
+| Ashby | `ashby` | 4,102 | `scripts/ashby_scraper.py` | `skills/ashby_scraper.md` |
+| iCIMS | `icims` | 4,019 | `scripts/icims_scraper.py` | `skills/icims_scraper.md` |
+| Breezy HR | `breezy` | 3,171 | `scripts/breezy_scraper.py` | `skills/breezy_scraper.md` |
 | Teamtailor | `teamtailor` | 2,524 | `scripts/teamtailor_scraper.py` | `skills/teamtailor_scraper.md` |
+| Rippling | `rippling` | 2,361 | `scripts/rippling_scraper.py` | `skills/rippling_scraper.md` |
 | Lever | `lever` | 2,253 | `scripts/lever_scraper.py` | `skills/lever_scraper.md` |
-| Pinpoint | `pinpoint` | 1,571 | `scripts/pinpoint_scraper.py` | `skills/pinpoint_scraper.md` |
+| Pinpoint | `pinpoint` | 1,564 | `scripts/pinpoint_scraper.py` | `skills/pinpoint_scraper.md` |
 | Dayforce | `dayforce` | 1,518 | `scripts/dayforce_scraper.py` | `skills/dayforce_scraper.md` |
 | softgarden | `softgarden` | 1,241 | `scripts/softgarden_scraper.py` | `skills/softgarden_scraper.md` |
-| HERP | `herp` | 1,086 | `scripts/herp_scraper.py` | `skills/herp_scraper.md` |
+| HERP | `herp` | 1,077 | `scripts/herp_scraper.py` | `skills/herp_scraper.md` |
 | Recruitee | `recruitee` | 907 | `scripts/recruitee_scraper.py` | `skills/recruitee_scraper.md` |
 | Recruiterbox / Trakstar Hire | `recruiterbox` | 700 | `scripts/recruiterbox_scraper.py` | `skills/recruiterbox_scraper.md` |
-| Personio | `personio` | 612 | `scripts/personio_scraper.py` | `skills/personio_scraper.md` |
+| Personio | `personio` | 611 | `scripts/personio_scraper.py` | `skills/personio_scraper.md` |
 | Cornerstone OnDemand | `cornerstone` | 571 | `scripts/cornerstone_scraper.py` | `skills/cornerstone_scraper.md` |
 | Jobvite | `jobvite` | 540 | `scripts/jobvite_scraper.py` | `skills/jobvite_scraper.md` |
 | Keka | `keka` | 536 | `scripts/keka_scraper.py` | `skills/keka_scraper.md` |

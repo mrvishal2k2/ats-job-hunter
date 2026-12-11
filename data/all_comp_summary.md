@@ -1,6 +1,6 @@
 # all_comp summary
 
-- Total unique boards: **108,758**
+- Total unique boards: **99,266**
 - Platforms: **24**
 - Paths below are relative to the repository root
 - Dedupe key: `(platform, slug)`
@@ -8,25 +8,25 @@
 
 | Platform | Count | File |
 |---|---:|---|
-| join | 23,544 | `ats/join.csv` |
-| bamboohr | 16,006 | `ats/bamboohr.csv` |
+| join | 23,197 | `ats/join.csv` |
+| bamboohr | 13,337 | `ats/bamboohr.csv` |
 | smartrecruiters | 11,859 | `ats/smartrecruiters.csv` |
-| icims | 8,193 | `ats/icims.csv` |
-| workday | 7,919 | `ats/workday.csv` |
-| greenhouse | 7,656 | `ats/greenhouse.csv` |
+| greenhouse | 7,657 | `ats/greenhouse.csv` |
 | jazzhr | 7,621 | `ats/jazzhr.csv` |
-| ashby | 5,089 | `ats/ashby.csv` |
-| breezy | 3,312 | `ats/breezy.csv` |
-| rippling | 2,612 | `ats/rippling.csv` |
+| workday | 7,012 | `ats/workday.csv` |
+| ashby | 4,102 | `ats/ashby.csv` |
+| icims | 4,019 | `ats/icims.csv` |
+| breezy | 3,171 | `ats/breezy.csv` |
 | teamtailor | 2,524 | `ats/teamtailor.csv` |
+| rippling | 2,361 | `ats/rippling.csv` |
 | lever | 2,253 | `ats/lever.csv` |
-| pinpoint | 1,571 | `ats/pinpoint.csv` |
+| pinpoint | 1,564 | `ats/pinpoint.csv` |
 | dayforce | 1,518 | `ats/dayforce.csv` |
 | softgarden | 1,241 | `ats/softgarden.csv` |
-| herp | 1,086 | `ats/herp.csv` |
+| herp | 1,077 | `ats/herp.csv` |
 | recruitee | 907 | `ats/recruitee.csv` |
 | recruiterbox | 700 | `ats/recruiterbox.csv` |
-| personio | 612 | `ats/personio.csv` |
+| personio | 611 | `ats/personio.csv` |
 | cornerstone | 571 | `ats/cornerstone.csv` |
 | jobvite | 540 | `ats/jobvite.csv` |
 | keka | 536 | `ats/keka.csv` |

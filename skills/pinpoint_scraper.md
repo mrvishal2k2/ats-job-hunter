@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Pinpoint and its board slug is in [`../ats/pinpoint.csv`](../ats/pinpoint.csv). The CSV has **1,571** boards for this ATS.
+Use this when a company is on Pinpoint and its board slug is in [`../ats/pinpoint.csv`](../ats/pinpoint.csv). The CSV has **1,564** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Pinpoint and its board slug is in [`../ats/pinpoin
 | Board URL | https://{slug}.pinpointhq.com |
 | Slug format | company subdomain used in `<slug>.pinpointhq.com` |
 | Example slug | `10kai` (10,000 Able Interns 23/24) |
-| Boards in pack | 1,571 |
+| Boards in pack | 1,564 |
 
 ## Endpoint / request
 

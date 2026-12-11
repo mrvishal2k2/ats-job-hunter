@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on iCIMS and its board slug is in [`../ats/icims.csv`](../ats/icims.csv). The CSV has **8,193** boards for this ATS.
+Use this when a company is on iCIMS and its board slug is in [`../ats/icims.csv`](../ats/icims.csv). The CSV has **4,019** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on iCIMS and its board slug is in [`../ats/icims.csv`
 | Board URL | https://careers-{slug}.icims.com (or https://{slug}.icims.com for careers-/uscareers- slugs, or a full URL) |
 | Slug format | full URL (used as-is with trailing `/` stripped), a host label starting with `careers-` or `uscareers-` (`https://{slug}.icims.com`, no extra prefix), or a bare tenant slug (`https://careers-{slug}.icims.com`) |
 | Example slug | `thekeycan` (TheKey) |
-| Boards in pack | 8,193 |
+| Boards in pack | 4,019 |
 
 ## Endpoint / request
 
