@@ -474,31 +474,52 @@ def probe_ashby(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_smartrecruiters(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://api.smartrecruiters.com/v1/companies/{quote(unquote(slug), safe='')}/postings?limit=1&offset=0"
+    """Distinguish a real board from a fake slug via the public careers page.
+
+    The postings API returns `totalFound=0` for both an unknown company and a
+    real company with no openings, so it cannot tell them apart. The public
+    careers page can: a real board stays on `careers.smartrecruiters.com/<slug>`
+    while an unknown slug redirects to the bare `jobs.smartrecruiters.com`
+    homepage.
+    """
+    page_url = f"https://careers.smartrecruiters.com/{quote(unquote(slug), safe='')}"
+    api_url = f"https://api.smartrecruiters.com/v1/companies/{quote(unquote(slug), safe='')}/postings?limit=1&offset=0"
+
     def do():
-        r = _http_get(session, url)
+        r = _http_get(session, page_url, headers={"Accept": "text/html,*/*"}, allow_redirects=True)
         if r.status_code == 404:
-            return ProbeResult("smartrecruiters", slug, "dead", f"HTTP 404 on {url}", 404)
+            return ProbeResult("smartrecruiters", slug, "dead", f"HTTP 404 on {page_url}", 404)
         if r.status_code >= 500:
-            return ProbeResult("smartrecruiters", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+            return ProbeResult("smartrecruiters", slug, "dead", f"HTTP {r.status_code} on {page_url}", r.status_code)
         if r.status_code != 200:
-            return ProbeResult("smartrecruiters", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+            return ProbeResult("smartrecruiters", slug, "unverifiable", f"HTTP {r.status_code} on {page_url}", r.status_code)
+
+        final = urlparse(r.url)
+        # Compare host and the first path segment exactly: netloc may carry a
+        # port ("careers.smartrecruiters.com:443") and a substring test would
+        # accept unrelated paths.
+        host_ok = (final.hostname or "").lower() == "careers.smartrecruiters.com"
+        first_segment = (final.path or "").strip("/").split("/")[0]
+        on_board = host_ok and first_segment.lower() == slug.lower()
+        if not on_board:
+            # Unknown slugs are redirected to the marketplace homepage.
+            return ProbeResult(
+                "smartrecruiters", slug, "dead",
+                f"careers page redirected to {r.url!r} (no board for this slug)", 200,
+            )
+
+        # Board exists; use the API only to report open-vs-empty.
         try:
-            data = r.json()
+            ar = _http_get(session, api_url)
+            data = ar.json() if ar.status_code == 200 else {}
         except Exception:
-            return ProbeResult("smartrecruiters", slug, "unverifiable", f"non-JSON 200 on {url}", 200)
-        # NOTE: SmartRecruiters returns 200 with totalFound=0 for unknown companies too (per task note)
+            data = {}
         total = data.get("totalFound")
-        content = data.get("content")
-        if isinstance(total, int):
-            if total == 0:
-                # Ambiguous: could be real company with no postings, or unknown company.
-                return ProbeResult("smartrecruiters", slug, "empty", f"200 with totalFound=0 on {url} (ambiguous: may be dead or just empty)", 200)
-            return ProbeResult("smartrecruiters", slug, "alive", f"200 with totalFound={total} on {url}", 200)
-        if isinstance(content, list) and len(content) > 0:
-            return ProbeResult("smartrecruiters", slug, "alive", f"200 with {len(content)} postings on {url}", 200)
-        return ProbeResult("smartrecruiters", slug, "unverifiable", f"200 but unexpected JSON shape on {url}", 200)
-    return _with_host_limit("api.smartrecruiters.com", do)
+        if isinstance(total, int) and total > 0:
+            return ProbeResult("smartrecruiters", slug, "alive", f"board page exists with {total} postings", 200)
+        return ProbeResult("smartrecruiters", slug, "empty", f"board page exists with no open postings", 200)
+
+    return _with_host_limit("careers.smartrecruiters.com", do)
 
 
 def probe_workable(session: requests.Session, slug: str) -> ProbeResult:
@@ -708,8 +729,10 @@ def probe_softgarden(session: requests.Session, slug: str) -> ProbeResult:
     host = f"{slug.lower()}.career.softgarden.de"
     def do():
         r = _http_get(session, url)
-        if r.status_code == 404:
-            return ProbeResult("softgarden", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code in (400, 404):
+            # Unknown softgarden subdomains answer the feed with HTTP 400
+            # (a 208-byte body); real boards always return 200.
+            return ProbeResult("softgarden", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
         if r.status_code >= 500:
             return ProbeResult("softgarden", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
         if r.status_code != 200:
@@ -772,11 +795,20 @@ def probe_rippling(session: requests.Session, slug: str) -> ProbeResult:
 
 def probe_gem(session: requests.Session, slug: str) -> ProbeResult:
     url = "https://jobs.gem.com/api/public/graphql/batch"
-    payload = {
-        "operationName": "JobBoardList",
-        "variables": {"boardId": slug},
-        "query": "query JobBoardList($boardId: String!) { jobBoard(id: $boardId) { id jobPostings { id extId title } } }",
-    }
+    # The public endpoint is a GraphQL **batch** API: it expects a list of
+    # operations. Sending a bare object returns HTTP 400 for every board, which
+    # made this probe unverifiable.
+    payload = [
+        {
+            "operationName": "JobBoardList",
+            "variables": {"boardId": slug},
+            "query": (
+                "query JobBoardList($boardId: String!) { "
+                "oatsExternalJobPostings(boardId: $boardId) { "
+                "jobPostings { id title } } }"
+            ),
+        }
+    ]
     def do():
         r = _http_post(session, url, json_body=payload, headers={"Content-Type": "application/json"})
         if r.status_code >= 500:
@@ -787,21 +819,23 @@ def probe_gem(session: requests.Session, slug: str) -> ProbeResult:
             data = r.json()
         except Exception:
             return ProbeResult("gem", slug, "unverifiable", f"non-JSON 200 on {url}", 200)
-        # GraphQL batch may return list or dict
+        # GraphQL batch returns a list of operation results.
         obj = data[0] if isinstance(data, list) and data else data
         if isinstance(obj, dict) and obj.get("errors"):
-            # check message for not-found
             msg = json.dumps(obj.get("errors"))[:200]
             if "not found" in msg.lower() or "no job board" in msg.lower() or "invalid" in msg.lower():
                 return ProbeResult("gem", slug, "dead", f"GraphQL error on {url}: {msg}", 200)
             return ProbeResult("gem", slug, "unverifiable", f"GraphQL errors on {url}: {msg}", 200)
-        board = (obj.get("data") or {}).get("jobBoard") if isinstance(obj, dict) else None
-        if board is None:
-            # null jobBoard usually means not found
-            return ProbeResult("gem", slug, "dead", f"jobBoard is null on {url}", 200)
-        postings = board.get("jobPostings") if isinstance(board, dict) else None
+        payload_data = (obj.get("data") or {}) if isinstance(obj, dict) else {}
+        board = payload_data.get("oatsExternalJobPostings") or payload_data.get("jobBoard")
+        if not isinstance(board, dict):
+            # A missing board object means the boardId does not exist.
+            return ProbeResult("gem", slug, "dead", f"no job board object on {url}", 200)
+        postings = board.get("jobPostings")
         if isinstance(postings, list):
             if len(postings) == 0:
+                # NOTE: an unknown boardId also answers with [], so this is not
+                # proof the board is gone; it is reported as `empty`.
                 return ProbeResult("gem", slug, "empty", f"200 with 0 jobPostings on {url}", 200)
             return ProbeResult("gem", slug, "alive", f"200 with {len(postings)} jobPostings on {url}", 200)
         return ProbeResult("gem", slug, "unverifiable", f"200 but unexpected GraphQL shape on {url}", 200)
@@ -980,6 +1014,14 @@ def probe_jazzhr(session: requests.Session, slug: str) -> ProbeResult:
             return ProbeResult("jazzhr", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
         if r.status_code != 200:
             return ProbeResult("jazzhr", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        # Unknown subdomains redirect off the tenant host to JazzHR marketing
+        # (www.jazzhr.com/job-seekers); a real board stays on its own subdomain.
+        final_host = (urlparse(r.url).hostname or "").lower()
+        if final_host != host:
+            return ProbeResult(
+                "jazzhr", slug, "dead",
+                f"redirected off-board to {r.url!r} (no JazzHR board for this slug)", 200,
+            )
         text = r.text or ""
         low = text.lower()
         # Real JazzHR boards have job detail links like /apply/jobs/details/<id> and/or job_title_link/list-group items.
@@ -1134,6 +1176,14 @@ def probe_jobvite(session: requests.Session, slug: str) -> ProbeResult:
             return ProbeResult("jobvite", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
         if r.status_code != 200:
             return ProbeResult("jobvite", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        # Unknown slugs redirect to Jobvite support (…/job-seeker-support?invalid=1);
+        # a real board stays on jobs.jobvite.com/<slug>/search.
+        final = urlparse(r.url)
+        if not (final.netloc or "").lower().startswith("jobs.jobvite.com") or slug.lower() not in (final.path or "").lower():
+            return ProbeResult(
+                "jobvite", slug, "dead",
+                f"redirected off-board to {r.url!r} (no Jobvite board for this slug)", 200,
+            )
         text = r.text or ""
         low = text.lower()
         if "jv-job-list" in low or "jobvite" in low and ("/job/" in low or "jv-" in low):

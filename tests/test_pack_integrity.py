@@ -6,6 +6,7 @@ import glob
 import json
 import os
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,30 @@ class PackIntegrityTests(unittest.TestCase):
     def test_readme_documents_command_code_install(self) -> None:
         readme = (PACK_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("~/.commandcode/skills/ats-job-hunter", readme)
+
+    def test_probes_do_not_double_encode_slugs(self) -> None:
+        """Re-quoting an already-encoded slug (%20 -> %2520) produced false 404s."""
+        source = (PACK_ROOT / "tools" / "validate_boards.py").read_text(encoding="utf-8")
+        self.assertNotIn(
+            "quote(slug, safe='')",
+            source,
+            "probes must use quote(unquote(slug), safe='') so pre-encoded slugs are not double-encoded",
+        )
+
+    def test_skipped_platforms_are_real_probes(self) -> None:
+        """Every platform listed as intentionally skipped must exist in the probe registry."""
+        if str(PACK_ROOT / "tools") not in sys.path:
+            sys.path.insert(0, str(PACK_ROOT / "tools"))
+        import prune_boards as pb
+        import validate_boards as vb
+
+        probes = set(vb.PROBES)
+        skipped = set(pb.SKIPPED_PLATFORMS)
+        self.assertTrue(skipped <= probes, f"unknown platforms in skip list: {skipped - probes}")
+        # The platforms that we CAN clean must not be silently skipped.
+        for cleaned in ("greenhouse", "lever", "ashby", "bamboohr", "workday", "icims",
+                        "smartrecruiters", "jazzhr", "jobvite", "softgarden", "join"):
+            self.assertNotIn(cleaned, skipped, f"{cleaned} should be sweepable")
 
     def test_license_is_canonical_apache_2(self) -> None:
         """GitHub only detects Apache-2.0 when the LICENSE text is unmodified."""

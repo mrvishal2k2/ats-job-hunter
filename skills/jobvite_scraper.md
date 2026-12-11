@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Jobvite and its board slug is in [`../ats/jobvite.csv`](../ats/jobvite.csv). The CSV has **540** boards for this ATS.
+Use this when a company is on Jobvite and its board slug is in [`../ats/jobvite.csv`](../ats/jobvite.csv). The CSV has **531** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Jobvite and its board slug is in [`../ats/jobvite.
 | Board URL | https://jobs.jobvite.com/{slug} |
 | Slug format | company slug used in `jobs.jobvite.com/<slug>` |
 | Example slug | `aarete` (AArete) |
-| Boards in pack | 540 |
+| Boards in pack | 531 |
 
 ## Endpoint / request
 

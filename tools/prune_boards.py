@@ -49,13 +49,9 @@ CONFIRMED_DEAD = {"404", "410"}
 # They are reported but never edited, so no real employer can be lost.
 SKIPPED_PLATFORMS: Dict[str, str] = {
     "cornerstone": "fake slug is unverifiable (only DNS errors distinguish it)",
-    "dayforce": "fake slug reads as `empty`, same as a live board with no openings",
-    "gem": "control board itself is unverifiable, so no trustworthy signal",
-    "jazzhr": "fake slug reads as `unverifiable`, not `dead`",
-    "jobvite": "fake slug reads as `unverifiable`, not `dead`",
-    "keka": "control board itself is unverifiable, so no trustworthy signal",
-    "smartrecruiters": "fake slug reads as `empty`, same as a live board with no openings",
-    "softgarden": "fake slug reads as `unverifiable`, not `dead`",
+    "dayforce": "an unknown tenant and a real tenant with no openings both answer `[]`",
+    "gem": "an unknown boardId and a real board with no openings both answer `jobPostings: []`",
+    "keka": "any subdomain answers HTTP 200, and the fetcher returns `[]` for unknown boards",
 }
 
 

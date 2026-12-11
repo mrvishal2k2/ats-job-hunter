@@ -1,7 +1,7 @@
 {
   "name": "ats-job-hunter",
   "version": 1,
-  "total_boards": 99266,
+  "total_boards": 98987,
   "platform_count": 24,
   "dedupe_key": [
     "platform",
@@ -57,7 +57,7 @@
     {
       "platform": "smartrecruiters",
       "display_name": "SmartRecruiters",
-      "boards": 11859,
+      "boards": 11642,
       "board_url": "https://jobs.smartrecruiters.com/{slug}",
       "slug_format": "company identifier used in `jobs.smartrecruiters.com/<slug>` (case-sensitive in paths)",
       "sample_slug": "01Systems",
@@ -87,7 +87,7 @@
     {
       "platform": "jazzhr",
       "display_name": "JazzHR",
-      "boards": 7621,
+      "boards": 7581,
       "board_url": "https://{slug}.applytojob.com/apply/jobs",
       "slug_format": "company subdomain used in `<slug>.applytojob.com/apply/jobs`",
       "sample_slug": "malinandgoetz",
@@ -237,7 +237,7 @@
     {
       "platform": "softgarden",
       "display_name": "softgarden",
-      "boards": 1241,
+      "boards": 1228,
       "board_url": "https://{slug}.career.softgarden.de",
       "slug_format": "company subdomain used in `<slug>.career.softgarden.de`",
       "sample_slug": "2m-gruppe",
@@ -325,21 +325,6 @@
       "details": "No effect; descriptions are already present."
     },
     {
-      "platform": "jobvite",
-      "display_name": "Jobvite",
-      "boards": 540,
-      "board_url": "https://jobs.jobvite.com/{slug}",
-      "slug_format": "company slug used in `jobs.jobvite.com/<slug>`",
-      "sample_slug": "aarete",
-      "sample_company": "AArete",
-      "board_list": "ats/jobvite.csv",
-      "skill": "skills/jobvite_scraper.md",
-      "script": "scripts/jobvite_scraper.py",
-      "description": "No. Only the listing card is parsed.",
-      "date": "No posted date; `posted_at` stays `null`.",
-      "details": "No effect; the JD is not fetched."
-    },
-    {
       "platform": "keka",
       "display_name": "Keka",
       "boards": 536,
@@ -353,6 +338,21 @@
       "description": "Yes, `description` / `jobDescription` / `excerpt` (HTML converted to text).",
       "date": "`publishedOn` (ISO-8601).",
       "details": "No effect; descriptions are already present."
+    },
+    {
+      "platform": "jobvite",
+      "display_name": "Jobvite",
+      "boards": 531,
+      "board_url": "https://jobs.jobvite.com/{slug}",
+      "slug_format": "company slug used in `jobs.jobvite.com/<slug>`",
+      "sample_slug": "aarete",
+      "sample_company": "AArete",
+      "board_list": "ats/jobvite.csv",
+      "skill": "skills/jobvite_scraper.md",
+      "script": "scripts/jobvite_scraper.py",
+      "description": "No. Only the listing card is parsed.",
+      "date": "No posted date; `posted_at` stays `null`.",
+      "details": "No effect; the JD is not fetched."
     },
     {
       "platform": "gem",
