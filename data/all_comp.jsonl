@@ -22704,11 +22704,9 @@
 {"platform": "gem", "slug": "accel", "company_name": "Accel", "domain": ""}
 {"platform": "gem", "slug": "acre", "company_name": "Acre", "domain": ""}
 {"platform": "gem", "slug": "afori", "company_name": "Afori", "domain": ""}
-{"platform": "gem", "slug": "afterquery", "company_name": "Afterquery", "domain": ""}
 {"platform": "gem", "slug": "agenta-ai", "company_name": "Agenta Ai", "domain": ""}
 {"platform": "gem", "slug": "agentnoon", "company_name": "Agentnoon", "domain": ""}
 {"platform": "gem", "slug": "agora", "company_name": "Agora", "domain": ""}
-{"platform": "gem", "slug": "aionex-xyz", "company_name": "Aionex Xyz", "domain": ""}
 {"platform": "gem", "slug": "aiphrodite-ai", "company_name": "Aiphrodite Ai", "domain": ""}
 {"platform": "gem", "slug": "airframe", "company_name": "Airframe", "domain": ""}
 {"platform": "gem", "slug": "airvet-com", "company_name": "Airvet Com", "domain": ""}
@@ -22719,8 +22717,6 @@
 {"platform": "gem", "slug": "andrenam", "company_name": "Andrenam", "domain": ""}
 {"platform": "gem", "slug": "aoniclife", "company_name": "Aoniclife", "domain": ""}
 {"platform": "gem", "slug": "apartment-list", "company_name": "Apartment List", "domain": ""}
-{"platform": "gem", "slug": "apella", "company_name": "Apella", "domain": ""}
-{"platform": "gem", "slug": "aptdeco", "company_name": "Aptdeco", "domain": ""}
 {"platform": "gem", "slug": "apticore-io", "company_name": "Apticore Io", "domain": ""}
 {"platform": "gem", "slug": "archal-ai", "company_name": "Archal Ai", "domain": ""}
 {"platform": "gem", "slug": "artico-search", "company_name": "Artico Search", "domain": ""}
@@ -22735,33 +22731,24 @@
 {"platform": "gem", "slug": "auger", "company_name": "Auger", "domain": ""}
 {"platform": "gem", "slug": "aurelian-io", "company_name": "Aurelian Io", "domain": ""}
 {"platform": "gem", "slug": "avoca", "company_name": "Avoca", "domain": ""}
-{"platform": "gem", "slug": "avol", "company_name": "Avol", "domain": ""}
-{"platform": "gem", "slug": "axelyc-com", "company_name": "Axelyc Com", "domain": ""}
 {"platform": "gem", "slug": "axonify", "company_name": "Axonify", "domain": ""}
 {"platform": "gem", "slug": "backops-ai", "company_name": "Backops Ai", "domain": ""}
 {"platform": "gem", "slug": "basalt-health", "company_name": "Basalt Health", "domain": ""}
 {"platform": "gem", "slug": "baxter-aerospace", "company_name": "Baxter Aerospace", "domain": ""}
-{"platform": "gem", "slug": "bead-ai", "company_name": "Bead Ai", "domain": ""}
 {"platform": "gem", "slug": "benbase", "company_name": "Benbase", "domain": ""}
-{"platform": "gem", "slug": "better-auth", "company_name": "Better Auth", "domain": ""}
-{"platform": "gem", "slug": "betterbasket-ai", "company_name": "Betterbasket Ai", "domain": ""}
 {"platform": "gem", "slug": "bigeye", "company_name": "Bigeye", "domain": ""}
 {"platform": "gem", "slug": "bigpanda", "company_name": "Bigpanda", "domain": ""}
 {"platform": "gem", "slug": "bikky", "company_name": "Bikky", "domain": ""}
 {"platform": "gem", "slug": "bilt", "company_name": "Bilt", "domain": ""}
-{"platform": "gem", "slug": "biorender", "company_name": "Biorender", "domain": ""}
 {"platform": "gem", "slug": "biorender-inc--ats", "company_name": "Biorender Inc Ats", "domain": ""}
 {"platform": "gem", "slug": "bizhaven", "company_name": "Bizhaven", "domain": ""}
 {"platform": "gem", "slug": "black-ore", "company_name": "Black Ore", "domain": ""}
 {"platform": "gem", "slug": "blazetalent", "company_name": "Blazetalent", "domain": ""}
-{"platform": "gem", "slug": "blend-inc", "company_name": "Blend Inc", "domain": ""}
 {"platform": "gem", "slug": "blue-j", "company_name": "Blue J", "domain": ""}
 {"platform": "gem", "slug": "bluejeanfinancial-com", "company_name": "Bluejeanfinancial Com", "domain": ""}
-{"platform": "gem", "slug": "blueonion-ai", "company_name": "Blueonion Ai", "domain": ""}
 {"platform": "gem", "slug": "bluesky", "company_name": "Bluesky", "domain": ""}
 {"platform": "gem", "slug": "blume-technologies", "company_name": "Blume Technologies", "domain": ""}
 {"platform": "gem", "slug": "bohler-", "company_name": "Bohler", "domain": ""}
-{"platform": "gem", "slug": "bolna", "company_name": "Bolna", "domain": ""}
 {"platform": "gem", "slug": "boltz", "company_name": "Boltz", "domain": ""}
 {"platform": "gem", "slug": "bond-partners", "company_name": "Bond Partners", "domain": ""}
 {"platform": "gem", "slug": "boost-robotics", "company_name": "Boost Robotics", "domain": ""}
@@ -22775,41 +22762,33 @@
 {"platform": "gem", "slug": "caffeine-ai", "company_name": "Caffeine Ai", "domain": ""}
 {"platform": "gem", "slug": "caffelabs-com", "company_name": "Caffelabs Com", "domain": ""}
 {"platform": "gem", "slug": "calaveras", "company_name": "Calaveras", "domain": ""}
-{"platform": "gem", "slug": "carbon", "company_name": "Carbon", "domain": ""}
 {"platform": "gem", "slug": "cardda", "company_name": "Cardda", "domain": ""}
 {"platform": "gem", "slug": "careers", "company_name": "Careers", "domain": ""}
 {"platform": "gem", "slug": "careers-readyon", "company_name": "Careers Readyon", "domain": ""}
 {"platform": "gem", "slug": "carry", "company_name": "Carry", "domain": ""}
 {"platform": "gem", "slug": "ccr-search", "company_name": "Ccr Search", "domain": ""}
 {"platform": "gem", "slug": "cellbyte", "company_name": "Cellbyte", "domain": ""}
-{"platform": "gem", "slug": "chartahealth", "company_name": "Chartahealth", "domain": ""}
 {"platform": "gem", "slug": "civrobotics-com", "company_name": "Civrobotics Com", "domain": ""}
 {"platform": "gem", "slug": "clarity", "company_name": "Clarity", "domain": ""}
 {"platform": "gem", "slug": "clearchecks-com-ats", "company_name": "Clearchecks Com Ats", "domain": ""}
 {"platform": "gem", "slug": "clearesthealth-com", "company_name": "Clearesthealth Com", "domain": ""}
 {"platform": "gem", "slug": "cloudanix-com", "company_name": "Cloudanix Com", "domain": ""}
 {"platform": "gem", "slug": "cloudraft", "company_name": "Cloudraft", "domain": ""}
-{"platform": "gem", "slug": "cloudx", "company_name": "Cloudx", "domain": ""}
 {"platform": "gem", "slug": "codegen", "company_name": "Codegen", "domain": ""}
 {"platform": "gem", "slug": "codesignal", "company_name": "Codesignal", "domain": ""}
 {"platform": "gem", "slug": "cognna", "company_name": "Cognna", "domain": ""}
-{"platform": "gem", "slug": "cogram", "company_name": "Cogram", "domain": ""}
 {"platform": "gem", "slug": "condor", "company_name": "Condor", "domain": ""}
 {"platform": "gem", "slug": "confida-ai", "company_name": "Confida Ai", "domain": ""}
-{"platform": "gem", "slug": "context-wtf", "company_name": "Context Wtf", "domain": ""}
 {"platform": "gem", "slug": "contour-app", "company_name": "Contour App", "domain": ""}
 {"platform": "gem", "slug": "converge", "company_name": "Converge", "domain": ""}
 {"platform": "gem", "slug": "coupa-software-inc-ats-1", "company_name": "Coupa Software Inc Ats 1", "domain": ""}
 {"platform": "gem", "slug": "cox-exponential", "company_name": "Cox Exponential", "domain": ""}
 {"platform": "gem", "slug": "crabi-robotics-com", "company_name": "Crabi Robotics Com", "domain": ""}
 {"platform": "gem", "slug": "crackenagi", "company_name": "Crackenagi", "domain": ""}
-{"platform": "gem", "slug": "create-talent-group", "company_name": "Create Talent Group", "domain": ""}
 {"platform": "gem", "slug": "createdbyhumans-ai", "company_name": "Createdbyhumans Ai", "domain": ""}
 {"platform": "gem", "slug": "credit-key", "company_name": "Credit Key", "domain": ""}
 {"platform": "gem", "slug": "crosby", "company_name": "Crosby", "domain": ""}
-{"platform": "gem", "slug": "crucibl-ai", "company_name": "Crucibl Ai", "domain": ""}
 {"platform": "gem", "slug": "curiouscardinals-com", "company_name": "Curiouscardinals Com", "domain": ""}
-{"platform": "gem", "slug": "d4m-international", "company_name": "D4M International", "domain": ""}
 {"platform": "gem", "slug": "darwin-cx", "company_name": "Darwin Cx", "domain": ""}
 {"platform": "gem", "slug": "data-masters", "company_name": "Data Masters", "domain": ""}
 {"platform": "gem", "slug": "dataday-technology-solutions", "company_name": "Dataday Technology Solutions", "domain": ""}
@@ -22818,18 +22797,13 @@
 {"platform": "gem", "slug": "deep-infra", "company_name": "Deep Infra", "domain": ""}
 {"platform": "gem", "slug": "deliver", "company_name": "Deliver", "domain": ""}
 {"platform": "gem", "slug": "detections-ai", "company_name": "Detections Ai", "domain": ""}
-{"platform": "gem", "slug": "dexicon-recruiting", "company_name": "Dexicon Recruiting", "domain": ""}
 {"platform": "gem", "slug": "dianahr-ai", "company_name": "Dianahr Ai", "domain": ""}
 {"platform": "gem", "slug": "dlvrlog", "company_name": "Dlvrlog", "domain": ""}
 {"platform": "gem", "slug": "doowii", "company_name": "Doowii", "domain": ""}
 {"platform": "gem", "slug": "dragme", "company_name": "Dragme", "domain": ""}
 {"platform": "gem", "slug": "dragonfly-careers", "company_name": "Dragonfly Careers", "domain": ""}
-{"platform": "gem", "slug": "dropback", "company_name": "Dropback", "domain": ""}
-{"platform": "gem", "slug": "dydx", "company_name": "Dydx", "domain": ""}
 {"platform": "gem", "slug": "eastenergyllc-com", "company_name": "Eastenergyllc Com", "domain": ""}
 {"platform": "gem", "slug": "eats2seats", "company_name": "Eats2Seats", "domain": ""}
-{"platform": "gem", "slug": "edgetrace-ai", "company_name": "Edgetrace Ai", "domain": ""}
-{"platform": "gem", "slug": "efference-ai", "company_name": "Efference Ai", "domain": ""}
 {"platform": "gem", "slug": "eliza", "company_name": "Eliza", "domain": ""}
 {"platform": "gem", "slug": "elloe-ai", "company_name": "Elloe Ai", "domain": ""}
 {"platform": "gem", "slug": "elo-ai", "company_name": "Elo Ai", "domain": ""}
@@ -22843,16 +22817,13 @@
 {"platform": "gem", "slug": "everfit-io", "company_name": "Everfit Io", "domain": ""}
 {"platform": "gem", "slug": "excelity-careers", "company_name": "Excelity Careers", "domain": ""}
 {"platform": "gem", "slug": "exponent", "company_name": "Exponent", "domain": ""}
-{"platform": "gem", "slug": "ezraailabs-tech", "company_name": "Ezraailabs Tech", "domain": ""}
 {"platform": "gem", "slug": "fabric", "company_name": "Fabric", "domain": ""}
 {"platform": "gem", "slug": "fabrichealth", "company_name": "Fabrichealth", "domain": ""}
-{"platform": "gem", "slug": "fanpierlabs-com", "company_name": "Fan Pier Labs", "domain": ""}
 {"platform": "gem", "slug": "faraday", "company_name": "Faraday", "domain": ""}
 {"platform": "gem", "slug": "farmers-business-network", "company_name": "Farmers Business Network", "domain": ""}
 {"platform": "gem", "slug": "fathom-org", "company_name": "Fathom Org", "domain": ""}
 {"platform": "gem", "slug": "felix", "company_name": "Felix", "domain": ""}
 {"platform": "gem", "slug": "fern", "company_name": "Fern", "domain": ""}
-{"platform": "gem", "slug": "ferry-health", "company_name": "Ferry Health", "domain": ""}
 {"platform": "gem", "slug": "fetch", "company_name": "Fetch", "domain": ""}
 {"platform": "gem", "slug": "fetch-ats", "company_name": "Fetch Ats", "domain": ""}
 {"platform": "gem", "slug": "fifthdoor-com", "company_name": "Fifthdoor Com", "domain": ""}
@@ -22863,16 +22834,13 @@
 {"platform": "gem", "slug": "fledge", "company_name": "Fledge", "domain": ""}
 {"platform": "gem", "slug": "fleet", "company_name": "Fleet", "domain": ""}
 {"platform": "gem", "slug": "flightcrew", "company_name": "Flightcrew", "domain": ""}
-{"platform": "gem", "slug": "floot", "company_name": "Floot", "domain": ""}
 {"platform": "gem", "slug": "-joinforage", "company_name": "Forage", "domain": ""}
 {"platform": "gem", "slug": "forgent-ai", "company_name": "Forgent Ai", "domain": ""}
 {"platform": "gem", "slug": "formal", "company_name": "Formal", "domain": ""}
 {"platform": "gem", "slug": "foss-warren", "company_name": "Foss Warren", "domain": ""}
 {"platform": "gem", "slug": "fountainplatform-com", "company_name": "Fountainplatform Com", "domain": ""}
-{"platform": "gem", "slug": "fragmentdata", "company_name": "Fragmentdata", "domain": ""}
 {"platform": "gem", "slug": "freestone-grove-partners", "company_name": "Freestone Grove Partners", "domain": ""}
 {"platform": "gem", "slug": "freight-wizards", "company_name": "Freight Wizards", "domain": ""}
-{"platform": "gem", "slug": "freshbooks", "company_name": "Freshbooks", "domain": ""}
 {"platform": "gem", "slug": "fridayharbor-ai", "company_name": "Fridayharbor Ai", "domain": ""}
 {"platform": "gem", "slug": "fuelfinance", "company_name": "Fuelfinance", "domain": ""}
 {"platform": "gem", "slug": "fulcrumcareers", "company_name": "Fulcrumcareers", "domain": ""}
@@ -22881,19 +22849,16 @@
 {"platform": "gem", "slug": "galadyne", "company_name": "Galadyne", "domain": ""}
 {"platform": "gem", "slug": "galaxyventures", "company_name": "Galaxyventures", "domain": ""}
 {"platform": "gem", "slug": "gatewayx", "company_name": "Gatewayx", "domain": ""}
-{"platform": "gem", "slug": "gc-ai", "company_name": "Gc Ai", "domain": ""}
 {"platform": "gem", "slug": "gem", "company_name": "Gem", "domain": ""}
 {"platform": "gem", "slug": "gem-mckesson", "company_name": "Gem Mckesson", "domain": ""}
 {"platform": "gem", "slug": "gem-migration", "company_name": "Gem Migration", "domain": ""}
 {"platform": "gem", "slug": "generation-alpha-transistor", "company_name": "Generation Alpha Transistor", "domain": ""}
 {"platform": "gem", "slug": "genesia-ventures", "company_name": "Genesia Ventures", "domain": ""}
-{"platform": "gem", "slug": "genspark", "company_name": "Genspark", "domain": ""}
 {"platform": "gem", "slug": "gerra", "company_name": "Gerra", "domain": ""}
 {"platform": "gem", "slug": "gigaml", "company_name": "Gigaml", "domain": ""}
 {"platform": "gem", "slug": "glyphic-biotechnologies", "company_name": "Glyphic Biotechnologies", "domain": ""}
 {"platform": "gem", "slug": "go-cadre", "company_name": "Go Cadre", "domain": ""}
 {"platform": "gem", "slug": "goatrecruit-com", "company_name": "Goatrecruit Com", "domain": ""}
-{"platform": "gem", "slug": "good-life-companies", "company_name": "Good Life Companies", "domain": ""}
 {"platform": "gem", "slug": "goodbill", "company_name": "Goodbill", "domain": ""}
 {"platform": "gem", "slug": "grailpay-com", "company_name": "Grailpay Com", "domain": ""}
 {"platform": "gem", "slug": "granger-construction", "company_name": "Granger Construction", "domain": ""}
@@ -22906,18 +22871,14 @@
 {"platform": "gem", "slug": "guidesage-ai", "company_name": "Guidesage Ai", "domain": ""}
 {"platform": "gem", "slug": "hacktron", "company_name": "Hacktron", "domain": ""}
 {"platform": "gem", "slug": "hallow", "company_name": "Hallow", "domain": ""}
-{"platform": "gem", "slug": "harmonic", "company_name": "Harmonic", "domain": ""}
 {"platform": "gem", "slug": "hash", "company_name": "Hash", "domain": ""}
 {"platform": "gem", "slug": "hayla", "company_name": "Hayla", "domain": ""}
 {"platform": "gem", "slug": "heavy-construction-systems-specialists-llc", "company_name": "Heavy Construction Systems Specialists Llc", "domain": ""}
 {"platform": "gem", "slug": "helix", "company_name": "Helix", "domain": ""}
-{"platform": "gem", "slug": "hellotrade", "company_name": "Hellotrade", "domain": ""}
 {"platform": "gem", "slug": "helm-health", "company_name": "Helm Health", "domain": ""}
-{"platform": "gem", "slug": "heyiris-ai", "company_name": "heyiris.ai", "domain": ""}
 {"platform": "gem", "slug": "hilabs-ie", "company_name": "Hilabs Ie", "domain": ""}
 {"platform": "gem", "slug": "holacasa-yc-w23", "company_name": "Holacasa Yc W23", "domain": ""}
 {"platform": "gem", "slug": "hypernatural-ai", "company_name": "Hypernatural Ai", "domain": ""}
-{"platform": "gem", "slug": "inception", "company_name": "Inception", "domain": ""}
 {"platform": "gem", "slug": "index-exchange", "company_name": "Index Exchange", "domain": ""}
 {"platform": "gem", "slug": "infrastructure-modernization-solutions", "company_name": "Infrastructure Modernization Solutions", "domain": ""}
 {"platform": "gem", "slug": "inspiration-commerce-group", "company_name": "Inspiration Commerce Group", "domain": ""}
@@ -22925,7 +22886,6 @@
 {"platform": "gem", "slug": "instaswitch", "company_name": "InstaSwitch", "domain": ""}
 {"platform": "gem", "slug": "instrumental-inc-", "company_name": "Instrumental Inc", "domain": ""}
 {"platform": "gem", "slug": "integrationscaptain", "company_name": "Integrationscaptain", "domain": ""}
-{"platform": "gem", "slug": "interfere-old", "company_name": "Interfere Old", "domain": ""}
 {"platform": "gem", "slug": "iris", "company_name": "Iris", "domain": ""}
 {"platform": "gem", "slug": "ironsite-ai", "company_name": "Ironsite Ai", "domain": ""}
 {"platform": "gem", "slug": "janie", "company_name": "Janie", "domain": ""}
@@ -22936,12 +22896,10 @@
 {"platform": "gem", "slug": "joinformal", "company_name": "Joinformal", "domain": ""}
 {"platform": "gem", "slug": "joyful-health", "company_name": "Joyful Health", "domain": ""}
 {"platform": "gem", "slug": "kaikaku", "company_name": "Kaikaku", "domain": ""}
-{"platform": "gem", "slug": "kanu-ai", "company_name": "Kanu Ai", "domain": ""}
 {"platform": "gem", "slug": "kcs-hiring", "company_name": "Kcs Hiring", "domain": ""}
 {"platform": "gem", "slug": "key-to-web3", "company_name": "Key To Web3", "domain": ""}
 {"platform": "gem", "slug": "knight-electric-inc-", "company_name": "Knight Electric Inc", "domain": ""}
 {"platform": "gem", "slug": "kollectiv-ai", "company_name": "Kollectiv Ai", "domain": ""}
-{"platform": "gem", "slug": "kumo-ai", "company_name": "Kumo Ai", "domain": ""}
 {"platform": "gem", "slug": "lancey", "company_name": "Lancey", "domain": ""}
 {"platform": "gem", "slug": "lantern", "company_name": "Lantern", "domain": ""}
 {"platform": "gem", "slug": "leap-tools", "company_name": "Leap Tools", "domain": ""}
@@ -22952,12 +22910,10 @@
 {"platform": "gem", "slug": "littlebird", "company_name": "Littlebird", "domain": ""}
 {"platform": "gem", "slug": "lostlakegames-com", "company_name": "Lostlakegames Com", "domain": ""}
 {"platform": "gem", "slug": "lower-llc", "company_name": "Lower Llc", "domain": ""}
-{"platform": "gem", "slug": "lumalabs-ai", "company_name": "Lumalabs Ai", "domain": ""}
 {"platform": "gem", "slug": "lunajoy", "company_name": "Lunajoy", "domain": ""}
 {"platform": "gem", "slug": "lunos-ai", "company_name": "Lunos Ai", "domain": ""}
 {"platform": "gem", "slug": "lutra", "company_name": "Lutra", "domain": ""}
 {"platform": "gem", "slug": "luzernrisk", "company_name": "Luzernrisk", "domain": ""}
-{"platform": "gem", "slug": "magnetic", "company_name": "Magnetic", "domain": ""}
 {"platform": "gem", "slug": "manifested-com", "company_name": "Manifested Com", "domain": ""}
 {"platform": "gem", "slug": "marble-health", "company_name": "Marble Health", "domain": ""}
 {"platform": "gem", "slug": "match-relevant", "company_name": "Match Relevant", "domain": ""}
@@ -22987,7 +22943,6 @@
 {"platform": "gem", "slug": "ngram", "company_name": "Ngram", "domain": ""}
 {"platform": "gem", "slug": "nimble", "company_name": "Nimble", "domain": ""}
 {"platform": "gem", "slug": "niva", "company_name": "Niva", "domain": ""}
-{"platform": "gem", "slug": "nofraud", "company_name": "Nofraud", "domain": ""}
 {"platform": "gem", "slug": "nominal", "company_name": "Nominal", "domain": ""}
 {"platform": "gem", "slug": "norderia-com", "company_name": "Norderia Com", "domain": ""}
 {"platform": "gem", "slug": "ntop", "company_name": "Ntop", "domain": ""}
@@ -22998,12 +22953,10 @@
 {"platform": "gem", "slug": "odo-do", "company_name": "Odo Do", "domain": ""}
 {"platform": "gem", "slug": "omegahhagency-com", "company_name": "Omegahhagency Com", "domain": ""}
 {"platform": "gem", "slug": "oncko-com", "company_name": "Oncko Com", "domain": ""}
-{"platform": "gem", "slug": "ondo-finance", "company_name": "Ondo Finance", "domain": ""}
 {"platform": "gem", "slug": "onesignal", "company_name": "Onesignal", "domain": ""}
 {"platform": "gem", "slug": "onesignal-ats", "company_name": "Onesignal Ats", "domain": ""}
 {"platform": "gem", "slug": "onfrontiers", "company_name": "Onfrontiers", "domain": ""}
 {"platform": "gem", "slug": "open-earth-foundation", "company_name": "Open Earth Foundation", "domain": ""}
-{"platform": "gem", "slug": "openreqstaffing", "company_name": "Openreqstaffing", "domain": ""}
 {"platform": "gem", "slug": "operator-search", "company_name": "Operator Search", "domain": ""}
 {"platform": "gem", "slug": "opine", "company_name": "Opine", "domain": ""}
 {"platform": "gem", "slug": "ora-so", "company_name": "Ora So", "domain": ""}
@@ -23013,10 +22966,8 @@
 {"platform": "gem", "slug": "paces", "company_name": "Paces", "domain": ""}
 {"platform": "gem", "slug": "pae", "company_name": "Pae", "domain": ""}
 {"platform": "gem", "slug": "pagebound", "company_name": "Pagebound", "domain": ""}
-{"platform": "gem", "slug": "pally", "company_name": "Pally", "domain": ""}
 {"platform": "gem", "slug": "partao", "company_name": "Partao", "domain": ""}
 {"platform": "gem", "slug": "partnerhq", "company_name": "Partnerhq", "domain": ""}
-{"platform": "gem", "slug": "patlytics", "company_name": "Patlytics", "domain": ""}
 {"platform": "gem", "slug": "perceptyx", "company_name": "Perceptyx", "domain": ""}
 {"platform": "gem", "slug": "photalabs-com", "company_name": "Photalabs Com", "domain": ""}
 {"platform": "gem", "slug": "photon", "company_name": "Photon", "domain": ""}
@@ -23024,7 +22975,6 @@
 {"platform": "gem", "slug": "planned", "company_name": "Planned", "domain": ""}
 {"platform": "gem", "slug": "plixai", "company_name": "Plixai", "domain": ""}
 {"platform": "gem", "slug": "pogo-recruiting", "company_name": "Pogo Recruiting", "domain": ""}
-{"platform": "gem", "slug": "polar", "company_name": "Polar", "domain": ""}
 {"platform": "gem", "slug": "portal-ai", "company_name": "Portal Ai", "domain": ""}
 {"platform": "gem", "slug": "poseidonaero", "company_name": "Poseidonaero", "domain": ""}
 {"platform": "gem", "slug": "prahsys-com", "company_name": "Prahsys Com", "domain": ""}
@@ -23042,21 +22992,14 @@
 {"platform": "gem", "slug": "quo", "company_name": "Quo", "domain": ""}
 {"platform": "gem", "slug": "rain-aero", "company_name": "Rain Aero", "domain": ""}
 {"platform": "gem", "slug": "rainier-recruiting", "company_name": "Rainier Recruiting", "domain": ""}
-{"platform": "gem", "slug": "raylu-ai", "company_name": "Raylu Ai", "domain": ""}
 {"platform": "gem", "slug": "rctsglobal-com", "company_name": "Rctsglobal Com", "domain": ""}
-{"platform": "gem", "slug": "rditrials", "company_name": "Rditrials", "domain": ""}
-{"platform": "gem", "slug": "rebuild-work", "company_name": "Rebuild Work", "domain": ""}
-{"platform": "gem", "slug": "recharged", "company_name": "Recharged", "domain": ""}
 {"platform": "gem", "slug": "redcar", "company_name": "Redcar", "domain": ""}
 {"platform": "gem", "slug": "redenvelope-co", "company_name": "Redenvelope Co", "domain": ""}
-{"platform": "gem", "slug": "redo", "company_name": "Redo", "domain": ""}
 {"platform": "gem", "slug": "refinedvida", "company_name": "Refinedvida", "domain": ""}
-{"platform": "gem", "slug": "rehearsals", "company_name": "Rehearsals", "domain": ""}
 {"platform": "gem", "slug": "renew", "company_name": "Renew", "domain": ""}
 {"platform": "gem", "slug": "replo", "company_name": "Replo", "domain": ""}
 {"platform": "gem", "slug": "responsiv", "company_name": "Responsiv", "domain": ""}
 {"platform": "gem", "slug": "resprop", "company_name": "Resprop", "domain": ""}
-{"platform": "gem", "slug": "retailpath", "company_name": "Retailpath", "domain": ""}
 {"platform": "gem", "slug": "retool", "company_name": "Retool", "domain": ""}
 {"platform": "gem", "slug": "revolutionparts", "company_name": "Revolutionparts", "domain": ""}
 {"platform": "gem", "slug": "rex", "company_name": "Rex", "domain": ""}
@@ -23064,15 +23007,11 @@
 {"platform": "gem", "slug": "riley", "company_name": "Riley", "domain": ""}
 {"platform": "gem", "slug": "rinsed", "company_name": "Rinsed", "domain": ""}
 {"platform": "gem", "slug": "rise-search", "company_name": "Rise Search", "domain": ""}
-{"platform": "gem", "slug": "risely-ai", "company_name": "Risely Ai", "domain": ""}
-{"platform": "gem", "slug": "rivia", "company_name": "Rivia", "domain": ""}
 {"platform": "gem", "slug": "roamless", "company_name": "Roamless", "domain": ""}
 {"platform": "gem", "slug": "roe-ai", "company_name": "Roe Ai", "domain": ""}
 {"platform": "gem", "slug": "rootly", "company_name": "Rootly", "domain": ""}
 {"platform": "gem", "slug": "rossibuilders-com", "company_name": "Rossibuilders Com", "domain": ""}
 {"platform": "gem", "slug": "roundhouse-media", "company_name": "Roundhouse Media", "domain": ""}
-{"platform": "gem", "slug": "rove", "company_name": "Rove", "domain": ""}
-{"platform": "gem", "slug": "runsybil", "company_name": "Runsybil", "domain": ""}
 {"platform": "gem", "slug": "safebeatrx-com", "company_name": "Safebeatrx Com", "domain": ""}
 {"platform": "gem", "slug": "sales-marker", "company_name": "Sales Marker", "domain": ""}
 {"platform": "gem", "slug": "salesqueze-com", "company_name": "Salesqueze Com", "domain": ""}
@@ -23080,23 +23019,17 @@
 {"platform": "gem", "slug": "sava", "company_name": "Sava", "domain": ""}
 {"platform": "gem", "slug": "seed2series-com", "company_name": "Seed2Series Com", "domain": ""}
 {"platform": "gem", "slug": "seen", "company_name": "Seen", "domain": ""}
-{"platform": "gem", "slug": "sembleai-com", "company_name": "Sembleai Com", "domain": ""}
 {"platform": "gem", "slug": "seniorverse", "company_name": "Seniorverse", "domain": ""}
 {"platform": "gem", "slug": "senndertechnologies-gmbh", "company_name": "Senndertechnologies Gmbh", "domain": ""}
 {"platform": "gem", "slug": "sensorum-health", "company_name": "Sensorum Health", "domain": ""}
-{"platform": "gem", "slug": "sequencing", "company_name": "Sequencing", "domain": ""}
-{"platform": "gem", "slug": "shef-com", "company_name": "Shef Com", "domain": ""}
 {"platform": "gem", "slug": "shorebird-dev", "company_name": "Shorebird Dev", "domain": ""}
 {"platform": "gem", "slug": "showtime", "company_name": "Showtime", "domain": ""}
 {"platform": "gem", "slug": "silkline", "company_name": "Silkline", "domain": ""}
-{"platform": "gem", "slug": "sleep-center", "company_name": "Sleep Center", "domain": ""}
 {"platform": "gem", "slug": "smacktechnologies-com", "company_name": "Smacktechnologies Com", "domain": ""}
 {"platform": "gem", "slug": "snout", "company_name": "Snout", "domain": ""}
 {"platform": "gem", "slug": "softup-technologies", "company_name": "Softup Technologies", "domain": ""}
 {"platform": "gem", "slug": "sohar-health", "company_name": "Sohar Health", "domain": ""}
 {"platform": "gem", "slug": "soundhound", "company_name": "Soundhound", "domain": ""}
-{"platform": "gem", "slug": "source", "company_name": "Source", "domain": ""}
-{"platform": "gem", "slug": "southbridge-ai", "company_name": "Southbridge Ai", "domain": ""}
 {"platform": "gem", "slug": "spawn", "company_name": "Spawn", "domain": ""}
 {"platform": "gem", "slug": "spellbrush", "company_name": "Spellbrush", "domain": ""}
 {"platform": "gem", "slug": "sphere-semi", "company_name": "Sphere Semi", "domain": ""}
@@ -23107,28 +23040,22 @@
 {"platform": "gem", "slug": "stockapp-com", "company_name": "Stockapp Com", "domain": ""}
 {"platform": "gem", "slug": "strantsolutions", "company_name": "Strantsolutions", "domain": ""}
 {"platform": "gem", "slug": "stryke", "company_name": "Stryke", "domain": ""}
-{"platform": "gem", "slug": "stuut", "company_name": "Stuut", "domain": ""}
 {"platform": "gem", "slug": "suger-inc", "company_name": "Suger Inc", "domain": ""}
 {"platform": "gem", "slug": "sunsethq-com", "company_name": "Sunsethq Com", "domain": ""}
 {"platform": "gem", "slug": "super-hi-fi", "company_name": "Super Hi Fi", "domain": ""}
-{"platform": "gem", "slug": "superblocks", "company_name": "Superblocks", "domain": ""}
 {"platform": "gem", "slug": "supersonik-ai", "company_name": "Supersonik Ai", "domain": ""}
 {"platform": "gem", "slug": "supio", "company_name": "Supio", "domain": ""}
 {"platform": "gem", "slug": "suppliercanada-com", "company_name": "Suppliercanada Com", "domain": ""}
 {"platform": "gem", "slug": "switchgrowth-com", "company_name": "Switchgrowth Com", "domain": ""}
 {"platform": "gem", "slug": "symbiotic-security", "company_name": "Symbiotic Security", "domain": ""}
-{"platform": "gem", "slug": "syndesus", "company_name": "Syndesus", "domain": ""}
 {"platform": "gem", "slug": "system-two-security", "company_name": "System Two Security", "domain": ""}
 {"platform": "gem", "slug": "talent-al", "company_name": "Talent Al", "domain": ""}
-{"platform": "gem", "slug": "taro", "company_name": "Taro", "domain": ""}
 {"platform": "gem", "slug": "taxgpt-inc-", "company_name": "Taxgpt Inc", "domain": ""}
 {"platform": "gem", "slug": "taxo-ai", "company_name": "Taxo Ai", "domain": ""}
 {"platform": "gem", "slug": "tektome-com", "company_name": "Tektome Com", "domain": ""}
-{"platform": "gem", "slug": "telemetrytv-com", "company_name": "Telemetrytv Com", "domain": ""}
 {"platform": "gem", "slug": "telora", "company_name": "Telora", "domain": ""}
 {"platform": "gem", "slug": "tensorstax-com", "company_name": "Tensorstax Com", "domain": ""}
 {"platform": "gem", "slug": "tenx-recruiting", "company_name": "Tenx Recruiting", "domain": ""}
-{"platform": "gem", "slug": "terminal", "company_name": "Terminal", "domain": ""}
 {"platform": "gem", "slug": "terra", "company_name": "Terra", "domain": ""}
 {"platform": "gem", "slug": "terraai-earth", "company_name": "Terraai Earth", "domain": ""}
 {"platform": "gem", "slug": "testedojo-com", "company_name": "Testedojo Com", "domain": ""}
@@ -23142,34 +23069,27 @@
 {"platform": "gem", "slug": "theinterface", "company_name": "Theinterface", "domain": ""}
 {"platform": "gem", "slug": "theluckyfoundation", "company_name": "Theluckyfoundation", "domain": ""}
 {"platform": "gem", "slug": "thenewclub-fyi", "company_name": "Thenewclub Fyi", "domain": ""}
-{"platform": "gem", "slug": "theseus-us", "company_name": "Theseus Us", "domain": ""}
 {"platform": "gem", "slug": "third-dimension", "company_name": "Third Dimension", "domain": ""}
 {"platform": "gem", "slug": "thrivory", "company_name": "Thrivory", "domain": ""}
 {"platform": "gem", "slug": "thunder", "company_name": "Thunder", "domain": ""}
-{"platform": "gem", "slug": "thunder-compute", "company_name": "Thunder Compute", "domain": ""}
 {"platform": "gem", "slug": "timetoperform", "company_name": "Timetoperform", "domain": ""}
 {"platform": "gem", "slug": "token-transit", "company_name": "Token Transit", "domain": ""}
 {"platform": "gem", "slug": "toolhouse-ai", "company_name": "Toolhouse Ai", "domain": ""}
 {"platform": "gem", "slug": "torchsystems-com", "company_name": "Torchsystems Com", "domain": ""}
-{"platform": "gem", "slug": "traceroot-ai", "company_name": "Traceroot Ai", "domain": ""}
 {"platform": "gem", "slug": "transluce", "company_name": "Transluce", "domain": ""}
 {"platform": "gem", "slug": "trashlab", "company_name": "Trashlab", "domain": ""}
 {"platform": "gem", "slug": "trially-ai", "company_name": "Trially Ai", "domain": ""}
 {"platform": "gem", "slug": "tristero", "company_name": "Tristero", "domain": ""}
 {"platform": "gem", "slug": "trojan-trading", "company_name": "Trojan Trading", "domain": ""}
 {"platform": "gem", "slug": "tropic", "company_name": "Tropic", "domain": ""}
-{"platform": "gem", "slug": "trove", "company_name": "Trove", "domain": ""}
 {"platform": "gem", "slug": "tryhelium-com", "company_name": "Tryhelium Com", "domain": ""}
-{"platform": "gem", "slug": "trytrueclaim-com", "company_name": "Trytrueclaim Com", "domain": ""}
 {"platform": "gem", "slug": "tungsten-dev", "company_name": "Tungsten Dev", "domain": ""}
 {"platform": "gem", "slug": "twentyfour7-dev", "company_name": "Twentyfour7 Dev", "domain": ""}
 {"platform": "gem", "slug": "ultra", "company_name": "Ultra", "domain": ""}
 {"platform": "gem", "slug": "ultralightlabs-com", "company_name": "Ultralightlabs Com", "domain": ""}
 {"platform": "gem", "slug": "unify-ai", "company_name": "Unify Ai", "domain": ""}
-{"platform": "gem", "slug": "unify-hiring-com", "company_name": "Unify Hiring Com", "domain": ""}
 {"platform": "gem", "slug": "unsiloed-ai", "company_name": "Unsiloed Ai", "domain": ""}
 {"platform": "gem", "slug": "untolabs-com", "company_name": "Untolabs Com", "domain": ""}
-{"platform": "gem", "slug": "up-labs", "company_name": "Up Labs", "domain": ""}
 {"platform": "gem", "slug": "upstream-do", "company_name": "Upstream Do", "domain": ""}
 {"platform": "gem", "slug": "useful", "company_name": "Useful", "domain": ""}
 {"platform": "gem", "slug": "vantaca", "company_name": "Vantaca", "domain": ""}
@@ -23182,16 +23102,12 @@
 {"platform": "gem", "slug": "vocode-dev", "company_name": "Vocode Dev", "domain": ""}
 {"platform": "gem", "slug": "voker-ai", "company_name": "Voker Ai", "domain": ""}
 {"platform": "gem", "slug": "voltai-com", "company_name": "Voltai Com", "domain": ""}
-{"platform": "gem", "slug": "weeatbig-com", "company_name": "Weeatbig Com", "domain": ""}
 {"platform": "gem", "slug": "whatconverts", "company_name": "WhatConverts", "domain": ""}
-{"platform": "gem", "slug": "wizecamel", "company_name": "Wizecamel", "domain": ""}
 {"platform": "gem", "slug": "wonolo", "company_name": "Wonolo", "domain": ""}
-{"platform": "gem", "slug": "woodsideai", "company_name": "Woodsideai", "domain": ""}
 {"platform": "gem", "slug": "wyzecam-com", "company_name": "Wyze", "domain": ""}
 {"platform": "gem", "slug": "yext-ats", "company_name": "Yext Ats", "domain": ""}
 {"platform": "gem", "slug": "zealous-consultancy", "company_name": "Zealous Consultancy", "domain": ""}
 {"platform": "gem", "slug": "zefi-ai", "company_name": "Zefi Ai", "domain": ""}
-{"platform": "gem", "slug": "zeloscloud", "company_name": "Zelos Cloud", "domain": ""}
 {"platform": "gem", "slug": "zep", "company_name": "Zep", "domain": ""}
 {"platform": "greenhouse", "slug": "scapesg", "company_name": "*SCAPE SG", "domain": ""}
 {"platform": "greenhouse", "slug": "asgjobs", "company_name": "-ASG-", "domain": ""}
@@ -67451,7 +67367,6 @@
 {"platform": "keka", "slug": "gokwik", "company_name": "GoKwik Commerce Solutions Pvt. Ltd.", "domain": ""}
 {"platform": "keka", "slug": "neuralgo", "company_name": "GoML", "domain": ""}
 {"platform": "keka", "slug": "eloelo", "company_name": "Greenhorn Wellness", "domain": ""}
-{"platform": "keka", "slug": "jaikisan", "company_name": "GREENIZON AGRITECH CONSULTANCY PRIVATE LIMITED", "domain": ""}
 {"platform": "keka", "slug": "grexa", "company_name": "Grexa AI", "domain": ""}
 {"platform": "keka", "slug": "caterpillar", "company_name": "Group Bayport", "domain": ""}
 {"platform": "keka", "slug": "grow", "company_name": "Grow Solutions", "domain": ""}
@@ -67739,7 +67654,6 @@
 {"platform": "keka", "slug": "udchalo", "company_name": "Upcurve Consumer Technologies Private Limited", "domain": ""}
 {"platform": "keka", "slug": "uravulabs", "company_name": "Uravu Labs", "domain": ""}
 {"platform": "keka", "slug": "urbanpiper", "company_name": "UrbanPiper", "domain": ""}
-{"platform": "keka", "slug": "vajrorap", "company_name": "Vajro Inc", "domain": ""}
 {"platform": "keka", "slug": "vashi", "company_name": "Vashi Integrated", "domain": ""}
 {"platform": "keka", "slug": "vasyerp", "company_name": "VasyERP Solutions", "domain": ""}
 {"platform": "keka", "slug": "vegapay", "company_name": "Vegapay Technology Private Limited", "domain": ""}

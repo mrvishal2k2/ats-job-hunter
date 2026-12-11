@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Gem and its board slug is in [`../ats/gem.csv`](../ats/gem.csv). The CSV has **496** boards for this ATS.
+Use this when a company is on Gem and its board slug is in [`../ats/gem.csv`](../ats/gem.csv). The CSV has **412** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Gem and its board slug is in [`../ats/gem.csv`](..
 | Board URL | https://jobs.gem.com/{slug} |
 | Slug format | board id used in `jobs.gem.com/<slug>` |
 | Example slug | `43north` (43North) |
-| Boards in pack | 496 |
+| Boards in pack | 412 |
 
 ## Endpoint / request
 

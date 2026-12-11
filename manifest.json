@@ -1,7 +1,7 @@
 {
   "name": "ats-job-hunter",
   "version": 1,
-  "total_boards": 98987,
+  "total_boards": 98901,
   "platform_count": 24,
   "dedupe_key": [
     "platform",
@@ -327,7 +327,7 @@
     {
       "platform": "keka",
       "display_name": "Keka",
-      "boards": 536,
+      "boards": 534,
       "board_url": "https://{slug}.keka.com/careers",
       "slug_format": "company subdomain used in `<slug>.keka.com/careers`",
       "sample_slug": "21kschool",
@@ -357,7 +357,7 @@
     {
       "platform": "gem",
       "display_name": "Gem",
-      "boards": 496,
+      "boards": 412,
       "board_url": "https://jobs.gem.com/{slug}",
       "slug_format": "board id used in `jobs.gem.com/<slug>`",
       "sample_slug": "43north",

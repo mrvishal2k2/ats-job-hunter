@@ -86,7 +86,7 @@ EXAMPLE_SLUGS = {
     "ashby": "openai",
     "bamboohr": "1to1",
     "breezy": "sidelineswap",
-    "cornerstone": "a-talent",
+    "cornerstone": "jpshealthnet",
     "dayforce": "4refuel/CANDIDATEPORTAL",
     "gem": "43north",
     "greenhouse": "stripe",
@@ -794,6 +794,14 @@ def probe_rippling(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_gem(session: requests.Session, slug: str) -> ProbeResult:
+    """Use the public board page to decide existence, then the API for counts.
+
+    An unknown boardId answers the GraphQL API with `jobPostings: []`, which is
+    the same as a real board with no openings. The rendered page at
+    `jobs.gem.com/<slug>` is the reliable existence signal: it 404s for an
+    unknown board and 200s for a real one.
+    """
+    page_url = f"https://jobs.gem.com/{quote(unquote(slug), safe='')}"
     url = "https://jobs.gem.com/api/public/graphql/batch"
     # The public endpoint is a GraphQL **batch** API: it expects a list of
     # operations. Sending a bare object returns HTTP 400 for every board, which
@@ -810,6 +818,14 @@ def probe_gem(session: requests.Session, slug: str) -> ProbeResult:
         }
     ]
     def do():
+        page = _http_get(session, page_url, headers={"Accept": "text/html,*/*"}, allow_redirects=True)
+        if page.status_code == 404:
+            return ProbeResult("gem", slug, "dead", f"HTTP 404 on board page {page_url}", 404)
+        if page.status_code >= 500:
+            return ProbeResult("gem", slug, "dead", f"HTTP {page.status_code} on board page {page_url}", page.status_code)
+        if page.status_code != 200:
+            return ProbeResult("gem", slug, "unverifiable", f"HTTP {page.status_code} on board page {page_url}", page.status_code)
+
         r = _http_post(session, url, json_body=payload, headers={"Content-Type": "application/json"})
         if r.status_code >= 500:
             return ProbeResult("gem", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
@@ -1051,8 +1067,12 @@ def probe_jazzhr(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_keka(session: requests.Session, slug: str) -> ProbeResult:
-    # Keka may 200 on unknown subdomains (task note). Need to fetch careers page and look for embed identifier.
-    url = f"https://{slug}.keka.com/careers/"
+    """Keka answers 200 for any subdomain, so existence comes from the page body.
+
+    An unknown tenant renders a page titled `Invalid Tenant`; a real board
+    renders the careers shell that fetches `/ats/documents/…/careerportal/….html`.
+    """
+    url = f"https://{slug}.keka.com/careers"
     host = f"{slug.lower()}.keka.com"
     def do():
         r = _http_get(session, url, headers={"Accept": "text/html,*/*"}, allow_redirects=True)
@@ -1064,20 +1084,11 @@ def probe_keka(session: requests.Session, slug: str) -> ProbeResult:
             return ProbeResult("keka", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
         text = r.text or ""
         low = text.lower()
-        # Keka career pages usually contain a JS embed token / api/embedjobs references
-        has_embed = "embedjobs" in low or "careerportalinfo" in low or "keka-careers" in low or "careers/api/" in low
-        # Also detect obvious not-found / parked
-        not_found = ("page not found" in low or "doesn't exist" in low or "something went wrong" in low) and not has_embed
-        if has_embed:
-            # try to confirm there is an active jobs endpoint pattern
-            # Look for identifier-like token
-            m = re.search(r'embedjobs/[^/]+/active/([a-z0-9-]+)', low)
-            ident = m.group(1) if m else None
-            return ProbeResult("keka", slug, "alive", f"200 with Keka careers embed markers on {url}" + (f" (identifier={ident})" if ident else ""), 200)
-        if not_found:
-            return ProbeResult("keka", slug, "dead", f"200 but not-found/error text on {url}", 200)
-        # Unknown 200 - weak/ambiguous
-        return ProbeResult("keka", slug, "unverifiable", f"200 but no recognizable Keka careers embed markers on {url} (ambiguous; Keka may 200 on unknown slugs)", 200)
+        if "invalid tenant" in low:
+            return ProbeResult("keka", slug, "dead", f"200 but 'Invalid Tenant' page on {url}", 200)
+        if "careerportal/" in low or "isdocareerspage" in low or "iscareerspage" in low:
+            return ProbeResult("keka", slug, "alive", f"200 with Keka careers shell on {url}", 200)
+        return ProbeResult("keka", slug, "unverifiable", f"200 but no recognizable Keka careers markers on {url}", 200)
     return _with_host_limit(host, do)
 
 

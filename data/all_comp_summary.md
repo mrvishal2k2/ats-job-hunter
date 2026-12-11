@@ -1,6 +1,6 @@
 # all_comp summary
 
-- Total unique boards: **98,987**
+- Total unique boards: **98,901**
 - Platforms: **24**
 - Paths below are relative to the repository root
 - Dedupe key: `(platform, slug)`
@@ -28,7 +28,7 @@
 | recruiterbox | 700 | `ats/recruiterbox.csv` |
 | personio | 611 | `ats/personio.csv` |
 | cornerstone | 571 | `ats/cornerstone.csv` |
-| keka | 536 | `ats/keka.csv` |
+| keka | 534 | `ats/keka.csv` |
 | jobvite | 531 | `ats/jobvite.csv` |
-| gem | 496 | `ats/gem.csv` |
+| gem | 412 | `ats/gem.csv` |
 | workable | 392 | `ats/workable.csv` |

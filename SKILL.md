@@ -1,11 +1,11 @@
 ---
 name: ats-job-hunter
-description: Conversational AI job hunter and 24-platform ATS scraper pack. Interviews the user (with optional resume review), builds a reusable candidate persona, shortlists matching companies across 98,987 direct employer career feeds, runs two-pass multi-ATS scraping and filtering, and ranks matching jobs with direct apply links. Also supports direct single-ATS power-user scraping.
+description: Conversational AI job hunter and 24-platform ATS scraper pack. Interviews the user (with optional resume review), builds a reusable candidate persona, shortlists matching companies across 98,901 direct employer career feeds, runs two-pass multi-ATS scraping and filtering, and ranks matching jobs with direct apply links. Also supports direct single-ATS power-user scraping.
 ---
 
 # ATS Job Hunter (`ats-job-hunter`)
 
-Self-contained skill pack for discovering and scraping **98,987 public employer career boards across 24 ATS platforms** — directly from employer ATS feeds with no logins, captchas, or third-party aggregators.
+Self-contained skill pack for discovering and scraping **98,901 public employer career boards across 24 ATS platforms** — directly from employer ATS feeds with no logins, captchas, or third-party aggregators.
 
 This skill supports **two modes**:
 1. **Mode 1 (Default): Guided Conversational Job Hunt** — interviews the user, builds/saves a reusable persona, shortlists target companies, scrapes & filters via a polite two-pass pipeline, and delivers a ranked shortlist with direct `apply_url` links.
@@ -21,7 +21,7 @@ This skill supports **two modes**:
 
 ## Mode 1 (Default): Guided Conversational Job Hunt (4-Stage Funnel)
 
-> **Critical rule:** Never try to scrape all 98,987 boards in one run. At polite sequential pacing, thousands of boards take hours and overwhelm context windows. Always follow this 4-stage funnel.
+> **Critical rule:** Never try to scrape all 98,901 boards in one run. At polite sequential pacing, thousands of boards take hours and overwhelm context windows. Always follow this 4-stage funnel.
 
 ### Stage 1 — Conversational Intake & Optional Resume Review
 
@@ -178,9 +178,9 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
 | Recruiterbox / Trakstar Hire (`recruiterbox`) | 700 | [skill](skills/recruiterbox_scraper.md) | [script](scripts/recruiterbox_scraper.py) | [csv](ats/recruiterbox.csv) |
 | Personio (`personio`) | 611 | [skill](skills/personio_scraper.md) | [script](scripts/personio_scraper.py) | [csv](ats/personio.csv) |
 | Cornerstone OnDemand (`cornerstone`) | 571 | [skill](skills/cornerstone_scraper.md) | [script](scripts/cornerstone_scraper.py) | [csv](ats/cornerstone.csv) |
-| Keka (`keka`) | 536 | [skill](skills/keka_scraper.md) | [script](scripts/keka_scraper.py) | [csv](ats/keka.csv) |
+| Keka (`keka`) | 534 | [skill](skills/keka_scraper.md) | [script](scripts/keka_scraper.py) | [csv](ats/keka.csv) |
 | Jobvite (`jobvite`) | 531 | [skill](skills/jobvite_scraper.md) | [script](scripts/jobvite_scraper.py) | [csv](ats/jobvite.csv) |
-| Gem (`gem`) | 496 | [skill](skills/gem_scraper.md) | [script](scripts/gem_scraper.py) | [csv](ats/gem.csv) |
+| Gem (`gem`) | 412 | [skill](skills/gem_scraper.md) | [script](scripts/gem_scraper.py) | [csv](ats/gem.csv) |
 | Workable (`workable`) | 392 | [skill](skills/workable_scraper.md) | [script](scripts/workable_scraper.py) | [csv](ats/workable.csv) |
 
 ### Description and posted date availability

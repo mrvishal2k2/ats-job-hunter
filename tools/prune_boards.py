@@ -48,10 +48,8 @@ CONFIRMED_DEAD = {"404", "410"}
 # Platforms whose live probe cannot distinguish a fake slug from a real board.
 # They are reported but never edited, so no real employer can be lost.
 SKIPPED_PLATFORMS: Dict[str, str] = {
-    "cornerstone": "fake slug is unverifiable (only DNS errors distinguish it)",
-    "dayforce": "an unknown tenant and a real tenant with no openings both answer `[]`",
-    "gem": "an unknown boardId and a real board with no openings both answer `jobPostings: []`",
-    "keka": "any subdomain answers HTTP 200, and the fetcher returns `[]` for unknown boards",
+    "cornerstone": "a dead board only fails DNS, which is not safe to treat as deletion evidence (the list measured 97% live anyway)",
+    "dayforce": "an unknown tenant and a real tenant with no openings both answer `[]`; no public endpoint distinguishes them",
 }
 
 
@@ -372,8 +370,8 @@ def _render_report(merged: Dict[str, dict], stamp: str) -> List[str]:
             "## Platforms intentionally NOT cleaned",
             "",
             "These were **not swept for deletion** because their probe cannot distinguish",
-            "a fake slug from a live board (control: fake slug reads alive/empty). Cleaning",
-            "them would risk deleting real employers, so every board is kept.",
+            "a fake slug from a real board with no openings. Cleaning them would risk",
+            "deleting real employers, so every board is kept.",
             "",
             "| Platform | Why skipped |",
             "|---|---|",

@@ -1,6 +1,6 @@
 # ATS Job Hunter
 
-An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **98,987 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
+An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **98,901 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
 
 No logins, no captchas, and no third-party job aggregators — every scraper queries public employer career-site feeds directly.
 
@@ -54,7 +54,7 @@ Then open a session and paste a prompt like:
 4. AI Persona Scoring & Shortlist Report      -->  Ranked Strong/Good/Stretch matches + apply_urls
 ```
 
-Why a funnel? Scraping 98,987 boards sequentially would take many hours and flood any context window. The funnel narrows to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
+Why a funnel? Scraping 98,901 boards sequentially would take many hours and flood any context window. The funnel narrows to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
 
 ### 4. What the Output Looks Like
 
@@ -128,7 +128,7 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 
 ---
 
-## Supported ATS Platforms (24 Platforms · 98,987 Boards)
+## Supported ATS Platforms (24 Platforms · 98,901 Boards)
 
 | ATS | Key | Boards | Scraper Script | Reference Doc |
 |---|---|---:|---|---|
@@ -152,9 +152,9 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 | Recruiterbox / Trakstar Hire | `recruiterbox` | 700 | `scripts/recruiterbox_scraper.py` | `skills/recruiterbox_scraper.md` |
 | Personio | `personio` | 611 | `scripts/personio_scraper.py` | `skills/personio_scraper.md` |
 | Cornerstone OnDemand | `cornerstone` | 571 | `scripts/cornerstone_scraper.py` | `skills/cornerstone_scraper.md` |
-| Keka | `keka` | 536 | `scripts/keka_scraper.py` | `skills/keka_scraper.md` |
+| Keka | `keka` | 534 | `scripts/keka_scraper.py` | `skills/keka_scraper.md` |
 | Jobvite | `jobvite` | 531 | `scripts/jobvite_scraper.py` | `skills/jobvite_scraper.md` |
-| Gem | `gem` | 496 | `scripts/gem_scraper.py` | `skills/gem_scraper.md` |
+| Gem | `gem` | 412 | `scripts/gem_scraper.py` | `skills/gem_scraper.md` |
 | Workable | `workable` | 392 | `scripts/workable_scraper.py` | `skills/workable_scraper.md` |
 
 ---
