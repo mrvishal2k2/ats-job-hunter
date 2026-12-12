@@ -26,5 +26,10 @@ jobs:
       - name: Compile Python files
         run: python -m py_compile source/*.py tools/*.py scripts/*.py tests/*.py
 
+      - name: Verify generated files are in sync
+        run: |
+          python3 tools/build_pack.py --docs-only
+          git diff --exit-code
+
       - name: Run offline tests
         run: python -m unittest discover -s tests -v

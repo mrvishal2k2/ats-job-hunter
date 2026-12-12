@@ -184,6 +184,7 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 - Package dependencies and metadata live in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt).
 - See [`CONTRIBUTING.md`](CONTRIBUTING.md) before modifying fetchers, board CSVs, or docs (everything regenerates from `tools/build_pack.py`).
 - Use `tools/validate_boards.py` to sample board liveness, and `tools/prune_boards.py` for a full-sweep dead-board cleanup (it rewrites `ats/<platform>.csv` and writes `data/board_sweep_report.md`) before publishing board-list changes.
+- Always follow a prune with `tools/verify_removals.py --base <git-ref>`: it replays every removed slug through the real scrapers and restores anything still readable. The current `data/board_sweep_report.md` lists 16,132 removed boards and 126 that were restored by this pass.
 - See [`SECURITY.md`](SECURITY.md) for responsible scraping rules and prompt-injection handling.
 
 ## License

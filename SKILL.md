@@ -140,6 +140,7 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
   data/all_comp.csv                <- master merged board list (CSV)
   data/all_comp.jsonl              <- master merged board list (JSONL)
   data/all_comp_summary.md         <- merge statistics
+  data/board_sweep_report.md       <- audit log: every board removed by a liveness sweep
   skills/<platform>_scraper.md     <- per-ATS reference manual (endpoint, mapping, quirks)
   scripts/find_companies.py        <- offline company-to-ATS resolver & sampler
   scripts/run_batch.py             <- two-pass multi-ATS runner, filter & detail hydrator

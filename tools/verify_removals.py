@@ -1,13 +1,25 @@
 """Restore any board that a real scraper can still read.
 
-The probe decides what to delete; this pass independently replays every removed
-slug through source/fetchers.py (the code users actually run) and puts back
-anything that returns a non-None result.
+The probes in ``validate_boards.py`` decide what to delete; this pass
+independently replays every removed slug through ``source/fetchers.py`` (the
+code users actually run) and puts back anything that still returns data.
+
+This is the last line of defence against a probe bug deleting a live employer.
+It has caught real false positives twice, so run it after every prune.
+
+Only meaningful for platforms whose fetcher returns ``None`` for a dead board.
+Fetchers that answer ``[]`` for an unknown board (e.g. smartrecruiters, gem,
+keka) cannot act as an oracle; verify those with the platform's own public
+page signal instead.
+
+Usage:
+    python3 tools/verify_removals.py --base <git-ref> [--platform ashby ...]
+    python3 tools/verify_removals.py --base <git-ref> --log data/restored_boards.csv
 """
 from __future__ import annotations
 
+import argparse
 import csv
-import random
 import subprocess
 import sys
 import threading
@@ -25,6 +37,7 @@ ATS = PACK / "ats"
 FETCH = {k[6:]: getattr(f, k) for k in dir(f) if k.startswith("fetch_")}
 LOCAL = threading.local()
 
+# Platforms where the fetcher returns None for a board that no longer exists.
 PLATFORMS = [
     "ashby", "bamboohr", "breezy", "greenhouse", "herp", "icims", "join",
     "lever", "personio", "pinpoint", "recruitee", "recruiterbox", "rippling",
@@ -68,21 +81,37 @@ def removed_for(platform: str, base: str):
 
 
 def main() -> int:
-    base = sys.argv[1] if len(sys.argv) > 1 else "6564a9e"
-    workers = int(sys.argv[2]) if len(sys.argv) > 2 else 12
+    parser = argparse.ArgumentParser(description="Replay board removals through the real scrapers.")
+    parser.add_argument("--base", required=True, help="git ref the removals are measured against")
+    parser.add_argument("--workers", type=int, default=12, help="concurrency (default 12)")
+    parser.add_argument("--platform", action="append", default=[], help="limit to platform(s)")
+    parser.add_argument("--log", help="append restored boards to this CSV")
+    args = parser.parse_args()
+
+    platforms = args.platform or PLATFORMS
+    unknown = [p for p in platforms if p not in FETCH]
+    if unknown:
+        raise SystemExit(f"no fetcher for: {', '.join(unknown)}")
+
+    logged_header = False
+    if args.log:
+        path = Path(args.log)
+        logged_header = path.exists() and path.stat().st_size > 0
+
     total_restored = 0
-    for platform in PLATFORMS:
-        removed, old_rows, current = removed_for(platform, base)
+    for platform in platforms:
+        removed, old_rows, current = removed_for(platform, args.base)
         if not removed:
-            print(f"{platform:14} no removals vs {base}")
+            print(f"{platform:14} no removals vs {args.base}")
             continue
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
             verdicts = list(pool.map(lambda r: (r, probe_one(platform, r["slug"])), removed))
         live = [r for r, v in verdicts if v == "live"]
-        unknown = [r for r, v in verdicts if v == "unknown"]
+        unknown_count = sum(1 for _r, v in verdicts if v == "unknown")
         print(
-            f"{platform:14} removed={len(removed):5,} still_gone={len(removed)-len(live)-len(unknown):5,} "
-            f"RESTORE={len(live):4,} unknown={len(unknown):4,}",
+            f"{platform:14} removed={len(removed):5,} "
+            f"still_gone={len(removed) - len(live) - unknown_count:5,} "
+            f"RESTORE={len(live):4,} unknown={unknown_count:4,}",
             flush=True,
         )
         if live:
@@ -90,13 +119,17 @@ def main() -> int:
             merged = sorted(list(current) + live, key=lambda x: x["slug"])
             fields = list(old_rows[0].keys())
             with (ATS / f"{platform}.csv").open("w", newline="", encoding="utf-8") as fh:
-                w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
-                w.writeheader()
-                w.writerows(merged)
-            with (PACK / "data" / "sweep_restored.csv").open("a", newline="", encoding="utf-8") as fh:
-                w = csv.writer(fh, lineterminator="\n")
-                for r in live:
-                    w.writerow([platform, r["slug"], r.get("company_name", "")])
+                writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+                writer.writeheader()
+                writer.writerows(merged)
+            if args.log:
+                with Path(args.log).open("a", newline="", encoding="utf-8") as fh:
+                    writer = csv.writer(fh, lineterminator="\n")
+                    if not logged_header:
+                        writer.writerow(["platform", "slug", "company_name", "restored_against"])
+                        logged_header = True
+                    for row in live:
+                        writer.writerow([platform, row["slug"], row.get("company_name", ""), args.base])
     print(f"\nTOTAL RESTORED: {total_restored}")
     return 0
 
