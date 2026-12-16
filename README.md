@@ -173,7 +173,7 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 
 ## Roadmap / Future Plans
 
-- Richer company metadata enrichment (`domain`, industry, company size/stage tags) to make offline persona matching even sharper.
+- Add `industry`, `company_size`, and funding `stage` tags (joined via employer `domain`) on top of `data/board_signals.csv` to make offline persona matching even sharper.
 - Periodic automated dead-board verification and slug cleanup across all ATS lists.
 - Optional user-in-the-loop application assistance (tailoring answers and auto-apply helpers) after strong matches are confirmed.
 
