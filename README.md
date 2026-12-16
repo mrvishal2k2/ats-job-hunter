@@ -17,15 +17,21 @@ No logins, no captchas, and no third-party job aggregators — every scraper que
 
 ## Quick Start
 
-### 1. Clone & Install
+### 1. Zero-Setup: Let Your AI Install & Run It (Fastest)
+
+Paste the repo link into **Claude Code**, **Codex**, **Command Code**, **Cursor**, or any coding agent:
+
+> **Prompt:** *"Install `https://github.com/Mrvishal2k2/ats-job-hunter` following its `AGENTS.md` and `SKILL.md`, set up Python dependencies cleanly, and interview me to start my job search."*
+
+Your agent reads `AGENTS.md` / `CLAUDE.md` to clone/symlink the skill, handle Python dependencies safely (venv-friendly), and start Stage 1 of `SKILL.md`.
+
+### 2. Manual Clone & Install
 
 ```bash
 git clone https://github.com/Mrvishal2k2/ats-job-hunter.git
 cd ats-job-hunter
 pip install -r requirements.txt
 ```
-
-### 2. Install as an AI Agent Skill
 
 Point your AI assistant at `SKILL.md`, or symlink/copy the repository into your agent's skills directory:
 
