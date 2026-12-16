@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on JazzHR and its board slug is in [`../ats/jazzhr.csv`](../ats/jazzhr.csv). The CSV has **7,581** boards for this ATS.
+Use this when a company is on JazzHR and its board slug is in [`../ats/jazzhr.csv`](../ats/jazzhr.csv). The CSV has **7,634** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on JazzHR and its board slug is in [`../ats/jazzhr.cs
 | Board URL | https://{slug}.applytojob.com/apply/jobs |
 | Slug format | company subdomain used in `<slug>.applytojob.com/apply/jobs` |
 | Example slug | `malinandgoetz` ((MALIN+GOETZ)) |
-| Boards in pack | 7,581 |
+| Boards in pack | 7,634 |
 
 ## Endpoint / request
 

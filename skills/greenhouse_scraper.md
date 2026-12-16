@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Greenhouse and its board slug is in [`../ats/greenhouse.csv`](../ats/greenhouse.csv). The CSV has **7,657** boards for this ATS.
+Use this when a company is on Greenhouse and its board slug is in [`../ats/greenhouse.csv`](../ats/greenhouse.csv). The CSV has **7,653** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Greenhouse and its board slug is in [`../ats/green
 | Board URL | https://job-boards.greenhouse.io/{slug} |
 | Slug format | board token used in `job-boards.greenhouse.io/<slug>` (formerly `boards.greenhouse.io/<slug>`; lowercase, no spaces) |
 | Example slug | `stripe` (Stripe) |
-| Boards in pack | 7,657 |
+| Boards in pack | 7,653 |
 
 ## Endpoint / request
 

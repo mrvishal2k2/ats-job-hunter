@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Offline company-to-ATS board resolver and sampler.
 
-Searches the packaged ATS board CSVs (or data/all_comp.csv) by company name
-and/or board slug so an AI or user can build a targeted shortlist before
-scraping live feeds.
+Searches the packaged ATS board CSVs (or data/all_comp.csv) by company name,
+board slug, or domain, and optionally filters by ATS description support or
+board-level hiring signals in data/board_signals.csv (hiring_countries,
+open_jobs, has_remote, departments).
 
 Examples:
     python3 scripts/find_companies.py --query stripe --query openai
     python3 scripts/find_companies.py --names-file .job_hunt/wishlist.txt --format csv --out .job_hunt/targets.csv
     python3 scripts/find_companies.py --platform ashby --sample 40 --seed 42 --format csv
+    python3 scripts/find_companies.py --country IN --min-jobs 1 --has-descriptions --with-signals --limit 50
 """
 from __future__ import annotations
 
@@ -22,8 +24,14 @@ import unicodedata
 from pathlib import Path
 
 PACK_ROOT = Path(__file__).resolve().parents[1]
+if str(PACK_ROOT) not in sys.path:
+    sys.path.insert(0, str(PACK_ROOT))
+
+from source.signals import DESCRIPTION_PLATFORMS  # noqa: E402
+
 ATS_DIR = PACK_ROOT / "ats"
 MASTER_CSV = PACK_ROOT / "data" / "all_comp.csv"
+DEFAULT_SIGNALS_CSV = PACK_ROOT / "data" / "board_signals.csv"
 
 
 def _available_platforms() -> list[str]:
@@ -32,9 +40,9 @@ def _available_platforms() -> list[str]:
     return sorted(p.stem for p in ATS_DIR.glob("*.csv"))
 
 
-def _parse_queries(raw_queries: list[str], names_file: str | None) -> list[str]:
+def _parse_terms(raw_items: list[str], names_file: str | None = None) -> list[str]:
     terms: list[str] = []
-    for item in raw_queries:
+    for item in raw_items:
         for part in item.split(","):
             cleaned = part.strip()
             if cleaned:
@@ -77,10 +85,36 @@ def _load_rows(platforms: list[str]) -> list[dict[str, str]]:
                         "platform": platform,
                         "slug": slug,
                         "company_name": (row.get("company_name") or "").strip(),
-                        "domain": (row.get("domain") or "").strip(),
+                        "domain": (row.get("domain") or "").strip().lower(),
                     }
                 )
     return rows
+
+
+def _load_signals(signals_arg: str | None) -> tuple[dict[tuple[str, str], dict[str, str]], bool]:
+    if signals_arg:
+        path = Path(signals_arg)
+        if not path.exists():
+            raise SystemExit(f"signals file not found: {path}")
+    else:
+        path = DEFAULT_SIGNALS_CSV
+        if not path.exists():
+            return {}, False
+
+    signals: dict[tuple[str, str], dict[str, str]] = {}
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        for row in csv.DictReader(handle):
+            plat = (row.get("platform") or "").strip().lower()
+            slug = (row.get("slug") or "").strip()
+            if not plat or not slug:
+                continue
+            signals[(plat, slug)] = {
+                "open_jobs": (row.get("open_jobs") or "").strip(),
+                "hiring_countries": (row.get("hiring_countries") or "").strip(),
+                "has_remote": (row.get("has_remote") or "").strip().lower(),
+                "departments": (row.get("departments") or "").strip(),
+            }
+    return signals, True
 
 
 def _norm(text: str) -> str:
@@ -94,16 +128,28 @@ def _norm(text: str) -> str:
 def _match_rank(
     name: str,
     slug: str,
+    domain: str,
     name_norm: str,
     slug_norm: str,
+    domain_norm: str,
     term_lower: str,
     term_norm: str,
     word_re: re.Pattern[str],
     exact: bool = False,
 ) -> int | None:
     """Return match quality rank (0=best .. 3=substring), or None if no match."""
-    if term_lower == name or term_lower == slug or (
-        term_norm and (term_norm == name_norm or term_norm == slug_norm)
+    if (
+        term_lower == name
+        or term_lower == slug
+        or (domain and term_lower == domain)
+        or (
+            term_norm
+            and (
+                term_norm == name_norm
+                or term_norm == slug_norm
+                or (domain_norm and term_norm == domain_norm)
+            )
+        )
     ):
         return 0
     if exact:
@@ -111,18 +157,114 @@ def _match_rank(
     if (
         (name and name.startswith(term_lower))
         or slug.startswith(term_lower)
-        or (len(term_norm) >= 3 and (name_norm.startswith(term_norm) or slug_norm.startswith(term_norm)))
+        or (domain and domain.startswith(term_lower))
+        or (
+            len(term_norm) >= 3
+            and (
+                name_norm.startswith(term_norm)
+                or slug_norm.startswith(term_norm)
+                or (domain_norm and domain_norm.startswith(term_norm))
+            )
+        )
     ):
         return 1
-    if (name and word_re.search(name)) or word_re.search(slug):
+    if (name and word_re.search(name)) or word_re.search(slug) or (domain and word_re.search(domain)):
         return 2
     if (
         term_lower in name
         or term_lower in slug
-        or (len(term_norm) >= 3 and (term_norm in name_norm or term_norm in slug_norm))
+        or (domain and term_lower in domain)
+        or (
+            len(term_norm) >= 3
+            and (
+                term_norm in name_norm
+                or term_norm in slug_norm
+                or (domain_norm and term_norm in domain_norm)
+            )
+        )
     ):
         return 3
     return None
+
+
+def _matches_domain_filter(domain: str, filters: list[str]) -> bool:
+    if not filters:
+        return True
+    if not domain:
+        return False
+    dom = domain.lower()
+    for pat in filters:
+        p = pat.lower().lstrip("*").strip()
+        if not p:
+            continue
+        if p.startswith("."):
+            if dom.endswith(p):
+                return True
+        elif dom == p or dom.endswith("." + p) or p in dom:
+            return True
+    return False
+
+
+def _filter_rows(
+    rows: list[dict[str, str]],
+    signals: dict[tuple[str, str], dict[str, str]],
+    has_descriptions: bool = False,
+    domain_filters: list[str] | None = None,
+    country_filters: list[str] | None = None,
+    min_jobs: int | None = None,
+    has_remote: bool = False,
+    dept_filters: list[str] | None = None,
+    max_countries: int | None = None,
+) -> list[dict[str, str]]:
+    want_countries = {c.upper() for c in (country_filters or []) if c.strip()}
+    dept_pats: list[re.Pattern[str]] = []
+    for raw in dept_filters or []:
+        try:
+            dept_pats.append(re.compile(raw, re.I))
+        except re.error:
+            dept_pats.append(re.compile(re.escape(raw), re.I))
+
+    kept: list[dict[str, str]] = []
+    for row in rows:
+        plat = row["platform"].lower()
+        if has_descriptions and plat not in DESCRIPTION_PLATFORMS:
+            continue
+        if domain_filters and not _matches_domain_filter(row.get("domain", ""), domain_filters):
+            continue
+
+        sig = signals.get((plat, row["slug"]), {})
+        open_jobs_raw = sig.get("open_jobs", "")
+        countries_raw = sig.get("hiring_countries", "")
+        remote_raw = sig.get("has_remote", "")
+        depts_raw = sig.get("departments", "")
+
+        if min_jobs is not None:
+            try:
+                if int(open_jobs_raw) < min_jobs:
+                    continue
+            except (TypeError, ValueError):
+                continue
+
+        if want_countries or max_countries is not None:
+            board_countries = {c.strip().upper() for c in countries_raw.split("|") if c.strip()}
+            if want_countries and not (board_countries & want_countries):
+                continue
+            if max_countries is not None and (not board_countries or len(board_countries) > max_countries):
+                continue
+
+        if has_remote and remote_raw != "true":
+            continue
+
+        if dept_pats and not any(p.search(depts_raw) for p in dept_pats):
+            continue
+
+        enriched = dict(row)
+        enriched["open_jobs"] = open_jobs_raw
+        enriched["hiring_countries"] = countries_raw
+        enriched["has_remote"] = remote_raw
+        enriched["departments"] = depts_raw
+        kept.append(enriched)
+    return kept
 
 
 def _search_rows(
@@ -135,8 +277,11 @@ def _search_rows(
     for row in rows:
         name = row["company_name"].lower()
         slug = row["slug"].lower()
+        domain = (row.get("domain") or "").lower()
         display = row["company_name"] or row["slug"]
-        indexed.append((row, name, slug, _norm(name), _norm(slug), display))
+        indexed.append(
+            (row, name, slug, domain, _norm(name), _norm(slug), _norm(domain), display)
+        )
 
     best_by_key: dict[tuple[str, str], tuple[int, int, str, str, str, dict[str, str]]] = {}
     matched_queries: set[str] = set()
@@ -146,9 +291,18 @@ def _search_rows(
         q_norm = _norm(raw_q)
         word_re = re.compile(rf"\b{re.escape(q_lower)}\b")
         per_query: list[tuple[int, int, str, str, str, dict[str, str]]] = []
-        for row, name, slug, name_norm, slug_norm, display in indexed:
+        for row, name, slug, domain, name_norm, slug_norm, domain_norm, display in indexed:
             rank = _match_rank(
-                name, slug, name_norm, slug_norm, q_lower, q_norm, word_re, exact=exact
+                name,
+                slug,
+                domain,
+                name_norm,
+                slug_norm,
+                domain_norm,
+                q_lower,
+                q_norm,
+                word_re,
+                exact=exact,
             )
             if rank is None:
                 continue
@@ -180,10 +334,19 @@ def _search_rows(
     return [item[5] for item in ranked], unmatched
 
 
-def _write_table(rows: list[dict[str, str]], handle, include_query: bool) -> None:
+def _write_table(
+    rows: list[dict[str, str]],
+    handle,
+    include_query: bool,
+    with_signals: bool,
+) -> None:
     cols = ["platform", "slug", "company_name"]
+    if any(r.get("domain") for r in rows) or with_signals:
+        cols.append("domain")
     if include_query:
         cols.append("matched_query")
+    if with_signals:
+        cols.extend(["open_jobs", "hiring_countries", "has_remote", "departments"])
     widths = {c: len(c) for c in cols}
     for row in rows:
         for c in cols:
@@ -206,13 +369,13 @@ def _write_table(rows: list[dict[str, str]], handle, include_query: bool) -> Non
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Search or sample packaged ATS boards by company name, slug, or platform."
+        description="Search or sample packaged ATS boards by company name, slug, domain, or hiring signals."
     )
     parser.add_argument(
         "--query",
         action="append",
         default=[],
-        help="company name or slug substring (repeatable or comma-separated)",
+        help="company name, slug, or domain substring (repeatable or comma-separated)",
     )
     parser.add_argument(
         "--names-file",
@@ -225,6 +388,55 @@ def main() -> int:
         help="restrict search/sampling to an ATS key (repeatable)",
     )
     parser.add_argument(
+        "--domain",
+        action="append",
+        default=[],
+        help="filter by employer domain or suffix (e.g. stripe.com, .in; repeatable or comma-separated)",
+    )
+    parser.add_argument(
+        "--has-descriptions",
+        action="store_true",
+        help="restrict to ATS platforms whose feeds expose full job descriptions",
+    )
+    parser.add_argument(
+        "--signals",
+        help="path to board_signals.csv (defaults to data/board_signals.csv when present)",
+    )
+    parser.add_argument(
+        "--country",
+        action="append",
+        default=[],
+        help="filter by hiring_countries in board_signals.csv (e.g. IN, US; repeatable or comma-separated)",
+    )
+    parser.add_argument(
+        "--min-jobs",
+        type=int,
+        default=None,
+        help="filter to boards with open_jobs >= N in board_signals.csv",
+    )
+    parser.add_argument(
+        "--has-remote",
+        action="store_true",
+        help="filter to boards with has_remote=true in board_signals.csv",
+    )
+    parser.add_argument(
+        "--department",
+        action="append",
+        default=[],
+        help="filter by departments in board_signals.csv (repeatable or comma-separated)",
+    )
+    parser.add_argument(
+        "--max-countries",
+        type=int,
+        default=None,
+        help="exclude boards hiring across more than N countries (helps filter global staffing agencies)",
+    )
+    parser.add_argument(
+        "--with-signals",
+        action="store_true",
+        help="include open_jobs, hiring_countries, has_remote, and departments in output",
+    )
+    parser.add_argument(
         "--sample",
         type=int,
         help="sample N boards (from matching results, or full filtered pool without queries)",
@@ -233,7 +445,7 @@ def main() -> int:
     parser.add_argument(
         "--exact",
         action="store_true",
-        help="only return exact matches (including punctuation/space-normalized slug/name matches)",
+        help="only return exact matches (including punctuation/space-normalized slug/name/domain matches)",
     )
     parser.add_argument(
         "--max-per-query",
@@ -245,33 +457,84 @@ def main() -> int:
         "--limit",
         type=int,
         default=None,
-        help="max rows to emit (default: >=50 in query mode, unlimited for --sample; 0 = unlimited)",
+        help="max rows to emit (default: >=50 in query/filter mode, unlimited for --sample; 0 = unlimited)",
     )
     parser.add_argument("--format", choices=("table", "csv", "jsonl"), default="table")
     parser.add_argument("--out", default="-", help="output path; use - for stdout (default: -)")
     args = parser.parse_args()
 
-    queries = _parse_queries(args.query, args.names_file)
-    if not queries and args.sample is None:
-        parser.error("provide at least one --query, --names-file, or --sample")
+    queries = _parse_terms(args.query, args.names_file)
+    domain_filters = _parse_terms(args.domain)
+    country_filters = _parse_terms(args.country)
+    dept_filters = _parse_terms(args.department)
+
+    has_any_filter = bool(
+        queries
+        or args.sample is not None
+        or domain_filters
+        or args.has_descriptions
+        or country_filters
+        or args.min_jobs is not None
+        or args.has_remote
+        or dept_filters
+        or args.max_countries is not None
+    )
+    if not has_any_filter:
+        parser.error("provide at least one --query, --names-file, --sample, or filter flag")
+
+    signals_map, signals_loaded = _load_signals(args.signals)
+    needs_signals = bool(
+        country_filters
+        or args.min_jobs is not None
+        or args.has_remote
+        or dept_filters
+        or args.max_countries is not None
+    )
+    if needs_signals and (not signals_loaded or not signals_map):
+        print(
+            "[find_companies] warning: no board signals loaded; run "
+            "`python3 tools/enrich_boards.py --platform <key>` to populate data/board_signals.csv",
+            file=sys.stderr,
+        )
 
     effective_per_query = args.max_per_query
     if effective_per_query is None:
         effective_per_query = 5 if len(queries) > 1 else 0
 
     rows = _load_rows(args.platform)
+    filtered_rows = _filter_rows(
+        rows,
+        signals_map,
+        has_descriptions=args.has_descriptions,
+        domain_filters=domain_filters,
+        country_filters=country_filters,
+        min_jobs=args.min_jobs,
+        has_remote=args.has_remote,
+        dept_filters=dept_filters,
+        max_countries=args.max_countries,
+    )
+
     include_query = bool(queries)
     unmatched: list[str] = []
 
     if queries:
         results, unmatched = _search_rows(
-            rows,
+            filtered_rows,
             queries,
             exact=args.exact,
             max_per_query=max(0, effective_per_query),
         )
     else:
-        results = rows
+        results = filtered_rows
+        if args.sample is None and (needs_signals or args.with_signals):
+            def _jobs_sort_key(r: dict[str, str]) -> tuple[int, str, str, str]:
+                try:
+                    oj = -int(r.get("open_jobs") or -1)
+                except ValueError:
+                    oj = 1
+                return (oj, r["platform"], (r["company_name"] or r["slug"]).lower(), r["slug"])
+
+            results.sort(key=_jobs_sort_key)
 
     if args.sample is not None:
         if args.sample < 0:
@@ -295,6 +558,8 @@ def main() -> int:
     fields = ["platform", "slug", "company_name", "domain"]
     if include_query:
         fields.append("matched_query")
+    if args.with_signals:
+        fields.extend(["open_jobs", "hiring_countries", "has_remote", "departments"])
 
     out_path = Path(args.out) if args.out != "-" else None
     if out_path is not None:
@@ -305,7 +570,7 @@ def main() -> int:
 
     try:
         if args.format == "table":
-            _write_table(results, out, include_query=include_query)
+            _write_table(results, out, include_query=include_query, with_signals=args.with_signals)
         elif args.format == "csv":
             writer = csv.DictWriter(out, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
             writer.writeheader()

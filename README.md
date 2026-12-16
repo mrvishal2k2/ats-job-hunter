@@ -1,6 +1,6 @@
 # ATS Job Hunter
 
-An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **98,901 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
+An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **110,399 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
 
 No logins, no captchas, and no third-party job aggregators — every scraper queries public employer career-site feeds directly.
 
@@ -54,7 +54,7 @@ Then open a session and paste a prompt like:
 4. AI Persona Scoring & Shortlist Report      -->  Ranked Strong/Good/Stretch matches + apply_urls
 ```
 
-Why a funnel? Scraping 98,901 boards sequentially would take many hours and flood any context window. The funnel narrows to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
+Why a funnel? Scraping 110,399 boards sequentially would take many hours and flood any context window. The funnel narrows to high-signal employers first, pre-filters deterministically in Python, and only hydrates full job descriptions for surviving matches.
 
 ### 4. What the Output Looks Like
 
@@ -81,14 +81,17 @@ Each row links straight to the employer's own application page. The underlying m
 ### Find company slugs offline
 
 ```bash
-# Search by company name or slug (supports space/punctuation normalization)
+# Search by company name, slug, or domain (supports space/punctuation normalization)
 python3 scripts/find_companies.py --query "Open AI" --query stripe --query linear --max-per-query 3
 
 # Export exact matches from a wishlist file to CSV for batch scraping
 python3 scripts/find_companies.py --names-file wishlist.txt --exact --format csv --out targets.csv
 
-# Sample 25 Ashby boards for exploratory discovery
-python3 scripts/find_companies.py --platform ashby --sample 25 --seed 42 --format csv --out targets.csv
+# Sample 25 description-capable Ashby boards for exploratory discovery
+python3 scripts/find_companies.py --platform ashby --has-descriptions --sample 25 --seed 42 --format csv --out targets.csv
+
+# Filter active boards by hiring country, open jobs, description support & country count via data/board_signals.csv
+python3 scripts/find_companies.py --country IN --min-jobs 1 --has-descriptions --max-countries 10 --with-signals --limit 50 --format csv --out targets.csv
 ```
 
 ### Run a two-pass multi-ATS batch scrape
@@ -100,7 +103,7 @@ python3 scripts/run_batch.py \
   --exclude-title "intern,director" \
   --location "san francisco,new york,remote.*us" \
   --exclude-location "emea,latam,brazil" \
-  --max-age-days 30 \
+  --max-age-days 30 --drop-undated \
   --include-desc "python,distributed" \
   --seen-file .job_hunt/seen_jobs.jsonl \
   --hydrate-details --max-hydrate 50 \
@@ -125,37 +128,38 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 - `ats/<platform>.csv` — Best when targeting a specific ATS directly (`greenhouse.csv`, `ashby.csv`, `workday.csv`, etc.).
 - `data/all_comp.csv` — Master merged list across all ATS for spreadsheets, SQL, or Python filtering.
 - `data/all_comp.jsonl` — Identical master list in newline-delimited JSON for streaming pipelines and custom scripts.
+- `data/board_signals.csv` — Per-board live hiring signals (`open_jobs`, `hiring_countries`, `has_remote`, `departments`, `last_checked`) used by `find_companies.py`.
 
 ---
 
-## Supported ATS Platforms (24 Platforms · 98,901 Boards)
+## Supported ATS Platforms (24 Platforms · 110,399 Boards)
 
 | ATS | Key | Boards | Scraper Script | Reference Doc |
 |---|---|---:|---|---|
-| Join.com | `join` | 23,197 | `scripts/join_scraper.py` | `skills/join_scraper.md` |
-| BambooHR | `bamboohr` | 13,337 | `scripts/bamboohr_scraper.py` | `skills/bamboohr_scraper.md` |
-| SmartRecruiters | `smartrecruiters` | 11,642 | `scripts/smartrecruiters_scraper.py` | `skills/smartrecruiters_scraper.md` |
-| Greenhouse | `greenhouse` | 7,657 | `scripts/greenhouse_scraper.py` | `skills/greenhouse_scraper.md` |
-| JazzHR | `jazzhr` | 7,581 | `scripts/jazzhr_scraper.py` | `skills/jazzhr_scraper.md` |
+| Join.com | `join` | 24,792 | `scripts/join_scraper.py` | `skills/join_scraper.md` |
+| BambooHR | `bamboohr` | 13,502 | `scripts/bamboohr_scraper.py` | `skills/bamboohr_scraper.md` |
+| SmartRecruiters | `smartrecruiters` | 11,774 | `scripts/smartrecruiters_scraper.py` | `skills/smartrecruiters_scraper.md` |
+| Greenhouse | `greenhouse` | 7,653 | `scripts/greenhouse_scraper.py` | `skills/greenhouse_scraper.md` |
+| JazzHR | `jazzhr` | 7,634 | `scripts/jazzhr_scraper.py` | `skills/jazzhr_scraper.md` |
 | Workday | `workday` | 7,012 | `scripts/workday_scraper.py` | `skills/workday_scraper.md` |
-| Ashby | `ashby` | 4,102 | `scripts/ashby_scraper.py` | `skills/ashby_scraper.md` |
+| Ashby | `ashby` | 4,356 | `scripts/ashby_scraper.py` | `skills/ashby_scraper.md` |
 | iCIMS | `icims` | 4,019 | `scripts/icims_scraper.py` | `skills/icims_scraper.md` |
-| Breezy HR | `breezy` | 3,171 | `scripts/breezy_scraper.py` | `skills/breezy_scraper.md` |
-| Teamtailor | `teamtailor` | 2,524 | `scripts/teamtailor_scraper.py` | `skills/teamtailor_scraper.md` |
-| Rippling | `rippling` | 2,361 | `scripts/rippling_scraper.py` | `skills/rippling_scraper.md` |
-| Lever | `lever` | 2,253 | `scripts/lever_scraper.py` | `skills/lever_scraper.md` |
-| Pinpoint | `pinpoint` | 1,564 | `scripts/pinpoint_scraper.py` | `skills/pinpoint_scraper.md` |
+| Personio | `personio` | 3,644 | `scripts/personio_scraper.py` | `skills/personio_scraper.md` |
+| Teamtailor | `teamtailor` | 3,431 | `scripts/teamtailor_scraper.py` | `skills/teamtailor_scraper.md` |
+| Breezy HR | `breezy` | 3,293 | `scripts/breezy_scraper.py` | `skills/breezy_scraper.md` |
+| Workable | `workable` | 2,923 | `scripts/workable_scraper.py` | `skills/workable_scraper.md` |
+| Recruitee | `recruitee` | 2,763 | `scripts/recruitee_scraper.py` | `skills/recruitee_scraper.md` |
+| Rippling | `rippling` | 2,498 | `scripts/rippling_scraper.py` | `skills/rippling_scraper.md` |
+| Lever | `lever` | 2,267 | `scripts/lever_scraper.py` | `skills/lever_scraper.md` |
+| Pinpoint | `pinpoint` | 1,642 | `scripts/pinpoint_scraper.py` | `skills/pinpoint_scraper.md` |
 | Dayforce | `dayforce` | 1,518 | `scripts/dayforce_scraper.py` | `skills/dayforce_scraper.md` |
-| softgarden | `softgarden` | 1,228 | `scripts/softgarden_scraper.py` | `skills/softgarden_scraper.md` |
+| softgarden | `softgarden` | 1,252 | `scripts/softgarden_scraper.py` | `skills/softgarden_scraper.md` |
 | HERP | `herp` | 1,077 | `scripts/herp_scraper.py` | `skills/herp_scraper.md` |
-| Recruitee | `recruitee` | 907 | `scripts/recruitee_scraper.py` | `skills/recruitee_scraper.md` |
+| Gem | `gem` | 906 | `scripts/gem_scraper.py` | `skills/gem_scraper.md` |
 | Recruiterbox / Trakstar Hire | `recruiterbox` | 700 | `scripts/recruiterbox_scraper.py` | `skills/recruiterbox_scraper.md` |
-| Personio | `personio` | 611 | `scripts/personio_scraper.py` | `skills/personio_scraper.md` |
+| Keka | `keka` | 605 | `scripts/keka_scraper.py` | `skills/keka_scraper.md` |
 | Cornerstone OnDemand | `cornerstone` | 571 | `scripts/cornerstone_scraper.py` | `skills/cornerstone_scraper.md` |
-| Keka | `keka` | 534 | `scripts/keka_scraper.py` | `skills/keka_scraper.md` |
-| Jobvite | `jobvite` | 531 | `scripts/jobvite_scraper.py` | `skills/jobvite_scraper.md` |
-| Gem | `gem` | 412 | `scripts/gem_scraper.py` | `skills/gem_scraper.md` |
-| Workable | `workable` | 392 | `scripts/workable_scraper.py` | `skills/workable_scraper.md` |
+| Jobvite | `jobvite` | 567 | `scripts/jobvite_scraper.py` | `skills/jobvite_scraper.md` |
 
 ---
 
@@ -183,7 +187,7 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
   ```
 - Package dependencies and metadata live in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt).
 - See [`CONTRIBUTING.md`](CONTRIBUTING.md) before modifying fetchers, board CSVs, or docs (everything regenerates from `tools/build_pack.py`).
-- Use `tools/validate_boards.py` to sample board liveness, and `tools/prune_boards.py` for a full-sweep dead-board cleanup (it rewrites `ats/<platform>.csv` and writes `data/board_sweep_report.md`) before publishing board-list changes.
+- Use `tools/validate_boards.py` to sample board liveness, `tools/enrich_boards.py` to populate employer domains/names and `data/board_signals.csv` (`open_jobs`, `hiring_countries`, `has_remote`, `departments`), and `tools/prune_boards.py` for a full-sweep dead-board cleanup (it rewrites `ats/<platform>.csv` and writes `data/board_sweep_report.md`) before publishing board-list changes.
 - Always follow a prune with `tools/verify_removals.py --base <git-ref>`: it replays every removed slug through the real scrapers and restores anything still readable. The current `data/board_sweep_report.md` lists 16,132 removed boards and 126 that were restored by this pass.
 - See [`SECURITY.md`](SECURITY.md) for responsible scraping rules and prompt-injection handling.
 

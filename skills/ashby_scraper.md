@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Ashby and its board slug is in [`../ats/ashby.csv`](../ats/ashby.csv). The CSV has **4,102** boards for this ATS.
+Use this when a company is on Ashby and its board slug is in [`../ats/ashby.csv`](../ats/ashby.csv). The CSV has **4,356** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Ashby and its board slug is in [`../ats/ashby.csv`
 | Board URL | https://jobs.ashbyhq.com/{slug} |
 | Slug format | job board name used in `jobs.ashbyhq.com/<slug>` |
 | Example slug | `openai` (OpenAI) |
-| Boards in pack | 4,102 |
+| Boards in pack | 4,356 |
 
 ## Endpoint / request
 

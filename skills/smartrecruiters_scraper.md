@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on SmartRecruiters and its board slug is in [`../ats/smartrecruiters.csv`](../ats/smartrecruiters.csv). The CSV has **11,642** boards for this ATS.
+Use this when a company is on SmartRecruiters and its board slug is in [`../ats/smartrecruiters.csv`](../ats/smartrecruiters.csv). The CSV has **11,774** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on SmartRecruiters and its board slug is in [`../ats/
 | Board URL | https://jobs.smartrecruiters.com/{slug} |
 | Slug format | company identifier used in `jobs.smartrecruiters.com/<slug>` (case-sensitive in paths) |
 | Example slug | `01Systems` (01 Systems) |
-| Boards in pack | 11,642 |
+| Boards in pack | 11,774 |
 
 ## Endpoint / request
 

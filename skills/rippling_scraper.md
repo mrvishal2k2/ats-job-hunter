@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Rippling and its board slug is in [`../ats/rippling.csv`](../ats/rippling.csv). The CSV has **2,361** boards for this ATS.
+Use this when a company is on Rippling and its board slug is in [`../ats/rippling.csv`](../ats/rippling.csv). The CSV has **2,498** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Rippling and its board slug is in [`../ats/ripplin
 | Board URL | https://ats.rippling.com/{slug}/jobs |
 | Slug format | board slug used in `ats.rippling.com/<slug>/jobs` |
 | Example slug | `15-lightyears-careers` (15 Lightyears Inc.) |
-| Boards in pack | 2,361 |
+| Boards in pack | 2,498 |
 
 ## Endpoint / request
 

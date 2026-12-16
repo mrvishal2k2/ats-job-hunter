@@ -115,6 +115,111 @@ class FindCompaniesTests(unittest.TestCase):
             rows = list(csv.DictReader(sample_a.stdout.splitlines()))
             self.assertEqual(len(rows), 5)
 
+    def test_domain_search_and_description_filter(self) -> None:
+        domain_rows = [
+            {"platform": "greenhouse", "slug": "razorpay", "company_name": "Razorpay", "domain": "razorpay.com"},
+            {"platform": "rippling", "slug": "razorpay", "company_name": "Razorpay", "domain": "razorpay.com"},
+            {"platform": "keka", "slug": "acmeindia", "company_name": "Acme India", "domain": "acme.in"},
+            {"platform": "gem", "slug": "gemco", "company_name": "GemCo", "domain": "gemco.io"},
+        ]
+        # Domain query matches exact domain even without company name match
+        res, unmatched = find_companies._search_rows(domain_rows, ["acme.in"], exact=True)
+        self.assertEqual(unmatched, [])
+        self.assertEqual([(r["platform"], r["slug"]) for r in res], [("keka", "acmeindia")])
+
+        # --has-descriptions excludes rippling and gem
+        filtered = find_companies._filter_rows(
+            domain_rows,
+            signals={},
+            has_descriptions=True,
+            domain_filters=[".in", "razorpay.com"],
+        )
+        self.assertEqual(
+            {(r["platform"], r["slug"]) for r in filtered},
+            {("greenhouse", "razorpay"), ("keka", "acmeindia")},
+        )
+
+    def test_signals_filtering_and_cli_with_signals(self) -> None:
+        rows = [
+            {"platform": "greenhouse", "slug": "stripe", "company_name": "Stripe", "domain": "stripe.com"},
+            {"platform": "keka", "slug": "keka", "company_name": "Keka", "domain": "keka.com"},
+            {"platform": "lever", "slug": "emptyco", "company_name": "EmptyCo", "domain": "empty.co"},
+        ]
+        signals = {
+            ("greenhouse", "stripe"): {
+                "open_jobs": "45",
+                "hiring_countries": "US|IN|GB",
+                "has_remote": "true",
+                "departments": "Engineering|Data",
+            },
+            ("keka", "keka"): {
+                "open_jobs": "12",
+                "hiring_countries": "IN",
+                "has_remote": "false",
+                "departments": "Engineering|QA",
+            },
+            ("lever", "emptyco"): {
+                "open_jobs": "0",
+                "hiring_countries": "",
+                "has_remote": "false",
+                "departments": "",
+            },
+        }
+        kept = find_companies._filter_rows(
+            rows,
+            signals=signals,
+            country_filters=["IN"],
+            min_jobs=1,
+            has_remote=True,
+            dept_filters=["data"],
+            max_countries=3,
+        )
+        self.assertEqual([(r["platform"], r["slug"]) for r in kept], [("greenhouse", "stripe")])
+        self.assertEqual(kept[0]["open_jobs"], "45")
+        self.assertEqual(
+            [r["slug"] for r in find_companies._filter_rows(rows, signals=signals, country_filters=["IN"], max_countries=1)],
+            ["keka"],
+        )
+        self.assertEqual(
+            find_companies._filter_rows(rows, signals=signals, country_filters=["IN"], has_remote=True, max_countries=2),
+            [],
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            sig_csv = tmp / "signals.csv"
+            sig_csv.write_text(
+                "platform,slug,open_jobs,hiring_countries,has_remote,departments,last_checked\n"
+                "greenhouse,stripe,25,US|IN,true,Engineering,2026-12-14\n"
+                "greenhouse,airbnb,0,US,false,Engineering,2026-12-14\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--signals",
+                    str(sig_csv),
+                    "--country",
+                    "IN",
+                    "--min-jobs",
+                    "1",
+                    "--has-descriptions",
+                    "--with-signals",
+                    "--format",
+                    "csv",
+                ],
+                cwd="/tmp",
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            out_rows = list(csv.DictReader(proc.stdout.splitlines()))
+            self.assertEqual(len(out_rows), 1)
+            self.assertEqual(out_rows[0]["slug"], "stripe")
+            self.assertEqual(out_rows[0]["hiring_countries"], "US|IN")
+
 
 if __name__ == "__main__":
     unittest.main()

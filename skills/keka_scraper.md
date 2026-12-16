@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Keka and its board slug is in [`../ats/keka.csv`](../ats/keka.csv). The CSV has **534** boards for this ATS.
+Use this when a company is on Keka and its board slug is in [`../ats/keka.csv`](../ats/keka.csv). The CSV has **605** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Keka and its board slug is in [`../ats/keka.csv`](
 | Board URL | https://{slug}.keka.com/careers |
 | Slug format | company subdomain used in `<slug>.keka.com/careers` |
 | Example slug | `21kschool` (21K School) |
-| Boards in pack | 534 |
+| Boards in pack | 605 |
 
 ## Endpoint / request
 
