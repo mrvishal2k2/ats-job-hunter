@@ -179,6 +179,16 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 
 ---
 
+## Related Projects
+
+- **[freehire.me](https://freehire.me/) ([`strelov1/freehire`](https://github.com/strelov1/freehire))** — Hosted global index and full-stack app (Go, PostgreSQL, Meilisearch, Redis); hosted reads are rate-limited (300 req/min free, non-commercial), with paid Pro/API tiers ($9–$129/mo) and daily apply caps.
+- **[`speedyapply/JobSpy`](https://github.com/speedyapply/JobSpy)** — Scrapes job aggregators (LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs) rather than direct company ATS feeds.
+- **[`kalil0321/ats-scrapers`](https://github.com/kalil0321/ats-scrapers)** — Python scraper library covering 50+ ATSes (including SuccessFactors, Oracle, ADP) without a curated board index or agent workflow.
+- **[`elliottdehn/open-jobs`](https://github.com/elliottdehn/open-jobs) & [`storesignalhq/ats-job-boards`](https://huggingface.co/datasets/storesignalhq/ats-job-boards)** — Pre-indexed bulk datasets rather than live, on-demand board scraping.
+- **`ats-job-hunter` (this repo)** — Zero-infra, local-first `SKILL.md` + CLI (`requests` + `beautifulsoup4`) querying 110,399 live employer ATS boards directly with no Docker stack, paywall, or central API rate limit.
+
+---
+
 ## Contributing, Testing & Security
 
 - Run the offline test suite (no network calls required):
