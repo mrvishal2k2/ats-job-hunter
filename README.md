@@ -19,11 +19,14 @@ No logins, no captchas, and no third-party job aggregators — every scraper que
 
 ### 1. Zero-Setup: Let Your AI Install & Run It (Fastest)
 
-Paste the repo link into **Claude Code**, **Codex**, **Command Code**, **Cursor**, or any coding agent:
+Paste the repo link into any terminal coding agent (**OpenCode**, **Command Code**, **Claude Code**, **Codex**, **Cursor**, etc.):
 
 > **Prompt:** *"Install `https://github.com/Mrvishal2k2/ats-job-hunter` following its `AGENTS.md` and `SKILL.md`, set up Python dependencies cleanly, and interview me to start my job search."*
 
 Your agent reads `AGENTS.md` / `CLAUDE.md` to clone/symlink the skill, handle Python dependencies safely (venv-friendly), and start Stage 1 of `SKILL.md`.
+
+- **Don't want an expensive AI subscription?** Use **[OpenCode](https://opencode.ai)** (offers free-tier models including DeepSeek via OpenCode Zen) or **[Command Code](https://commandcode.ai)** (offers a **$1/month plan** with strong open-weight models and native `SKILL.md` support), then ask it to install and run this repo.
+- **Prefer a web UI instead of a terminal agent?** This is a local power-user AI & CLI tool; if terminal workflows aren't for you, see [Related Projects](#related-projects) (such as [freehire.me](https://freehire.me/)).
 
 ### 2. Manual Clone & Install
 
@@ -41,6 +44,9 @@ ln -s "$PWD" ~/.commandcode/skills/ats-job-hunter
 
 # Claude Code
 ln -s "$PWD" ~/.claude/skills/ats-job-hunter
+
+# OpenCode
+ln -s "$PWD" ~/.config/opencode/skills/ats-job-hunter
 
 # Codex / generic agents
 ln -s "$PWD" ~/.codex/skills/ats-job-hunter

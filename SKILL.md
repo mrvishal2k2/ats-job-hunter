@@ -15,7 +15,7 @@ This skill supports **two modes**:
 
 ## Pre-flight & skill path resolution
 
-- Resolve `SKILL_DIR` to the directory containing this `SKILL.md` (whether cloned locally or installed globally in `~/.commandcode/skills/ats-job-hunter`, `~/.claude/skills/ats-job-hunter`, or `~/.codex/skills/ats-job-hunter`). Run pack scripts via `python3 "$SKILL_DIR/scripts/..."` so everything works from any working directory while keeping user state (`.job_hunt/`) inside the user's current workspace.
+- Resolve `SKILL_DIR` to the directory containing this `SKILL.md` (whether cloned locally or installed globally in `~/.commandcode/skills/ats-job-hunter`, `~/.claude/skills/ats-job-hunter`, `~/.codex/skills/ats-job-hunter`, or `~/.config/opencode/skills/ats-job-hunter`). Run pack scripts via `python3 "$SKILL_DIR/scripts/..."` so everything works from any working directory while keeping user state (`.job_hunt/`) inside the user's current workspace.
 - `find_companies.py` and `run_batch.py` resolve `source/`, `ats/`, and `data/` relative to `__file__`, so they work from any working directory when invoked by path.
 - Verify Python dependencies once before scraping: `python3 -c "import requests, bs4"`. If either is missing, prompt the user (or run with approval) `pip install -r "$SKILL_DIR/requirements.txt"`.
 
