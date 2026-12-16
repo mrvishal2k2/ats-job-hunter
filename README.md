@@ -25,8 +25,7 @@ Paste the repo link into any terminal coding agent (**OpenCode**, **Command Code
 
 Your agent reads `AGENTS.md` / `CLAUDE.md` to clone/symlink the skill, handle Python dependencies safely (venv-friendly), and start Stage 1 of `SKILL.md`.
 
-- **Don't want an expensive AI subscription?** Use **[OpenCode](https://opencode.ai)** (offers free-tier models including DeepSeek via OpenCode Zen) or **[Command Code](https://commandcode.ai)** (offers a **$1/month plan** with strong open-weight models and native `SKILL.md` support), then ask it to install and run this repo.
-- **Prefer a web UI instead of a terminal agent?** This is a local power-user AI & CLI tool; if terminal workflows aren't for you, see [Related Projects](#related-projects) (such as [freehire.me](https://freehire.me/)).
+> **Don't use a paid AI coding tool yet?** See [`NOT_A_NERD.md`](NOT_A_NERD.md) for free ($0) and $1/month AI options to get started fast.
 
 ### 2. Manual Clone & Install
 

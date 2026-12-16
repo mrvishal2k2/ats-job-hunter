@@ -159,6 +159,7 @@ Each ATS also has its own standalone Python scraper and detailed reference doc. 
   SKILL.md                         <- this file: conversational workflow + pack index
   AGENTS.md                        <- agent install, runtime guardrails & contributor rules
   CLAUDE.md                        <- Claude Code pointer to AGENTS.md & SKILL.md
+  NOT_A_NERD.md                    <- free/$1 AI quick-start guide (no CLI commands)
   README.md                        <- public overview, installation, and examples
   LICENSE                          <- Apache License 2.0
   pyproject.toml                   <- Python package metadata & dependencies
