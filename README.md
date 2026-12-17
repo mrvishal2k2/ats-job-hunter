@@ -1,6 +1,8 @@
 # ATS Job Hunter
 
-An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **110,399 public employer career boards across 24 Applicant Tracking Systems (ATS)**.
+An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **110,399 indexed public employer career boards across 24 Applicant Tracking Systems (ATS)**.
+
+About **80,508** of those boards had at least one open job when hiring signals were last checked (15–16 December 2026). A listed board can be valid and still have zero openings.
 
 No logins, no captchas, and no third-party job aggregators — every scraper queries public employer career-site feeds directly.
 
@@ -32,6 +34,8 @@ Your agent reads `AGENTS.md` / `CLAUDE.md` to clone/symlink the skill, handle Py
 ```bash
 git clone https://github.com/Mrvishal2k2/ats-job-hunter.git
 cd ats-job-hunter
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -196,7 +200,7 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 - **[`speedyapply/JobSpy`](https://github.com/speedyapply/JobSpy)** — Scrapes job aggregators (LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs) rather than direct company ATS feeds.
 - **[`kalil0321/ats-scrapers`](https://github.com/kalil0321/ats-scrapers)** — Python scraper library covering 50+ ATSes (including SuccessFactors, Oracle, ADP) without a curated board index or agent workflow.
 - **[`elliottdehn/open-jobs`](https://github.com/elliottdehn/open-jobs) & [`storesignalhq/ats-job-boards`](https://huggingface.co/datasets/storesignalhq/ats-job-boards)** — Pre-indexed bulk datasets rather than live, on-demand board scraping.
-- **`ats-job-hunter` (this repo)** — Zero-infra, local-first `SKILL.md` + CLI (`requests` + `beautifulsoup4`) querying 110,399 live employer ATS boards directly with no Docker stack, paywall, or central API rate limit.
+- **`ats-job-hunter` (this repo)** — Zero-infra, local-first `SKILL.md` + CLI (`requests` + `beautifulsoup4`) querying 110,399 indexed public employer ATS boards directly with no Docker stack, paywall, or central API rate limit.
 
 ---
 

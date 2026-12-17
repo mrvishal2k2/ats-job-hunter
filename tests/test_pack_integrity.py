@@ -47,7 +47,9 @@ class PackIntegrityTests(unittest.TestCase):
         total = manifest["total_boards"]
         readme = (PACK_ROOT / "README.md").read_text(encoding="utf-8")
 
-        self.assertIn(f"**{total:,} public employer career boards", readme)
+        self.assertIn(f"**{total:,} indexed public employer career boards", readme)
+        self.assertIn("About **80,508** of those boards had at least one open job", readme)
+        self.assertIn("python3 -m venv .venv", readme)
         self.assertNotIn("117,137", readme)
 
         for entry in manifest["platforms"]:

@@ -9,8 +9,9 @@
 Install any terminal AI agent that supports skills:
 
 - **Free ([OpenCode](https://opencode.ai)):** Includes free-tier models (such as DeepSeek and other capable models via OpenCode Zen) so you can run the full workflow at **$0**.
+- **Free ([Google Antigravity](https://antigravity.google)):** Free with a personal Google account. Includes the app and CLI, with a weekly usage limit, on Gemini 4 Hydrogen. Higher limits and more models need a paid Google AI plan.
 - **$1/month ([Command Code](https://commandcode.ai)):** Offers an entry-level **$1 plan** with open-weight coding models and native `SKILL.md` support.
-- Already use **Claude Code**, **Codex**, **Cursor**, or **Antigravity**? Any of those work too.
+- Already use **Claude Code**, **Codex**, or **Cursor**? Those work too. The free ChatGPT plan only includes a small Codex trial in the desktop app. The Codex terminal CLI needs ChatGPT Plus.
 
 ---
 
