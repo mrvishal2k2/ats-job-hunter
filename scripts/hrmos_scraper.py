@@ -1,0 +1,269 @@
+"""Standalone HRMOS scraper.
+
+Extracted from the vendored ``source/fetchers.py`` so this skill pack works
+without importing the repository package. The normalized output matches the
+``Job`` dataclass in ``source/schema.py``.
+
+Examples:
+    python hrmos_scraper.py <slug>
+    python hrmos_scraper.py <slug> --details --out hrmos_jobs.jsonl
+    python hrmos_scraper.py --input-csv "$SKILL_DIR/ats/hrmos.csv" --max-boards 5
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import html
+import json
+import re
+import sys
+import time
+import xml.etree.ElementTree as ET
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+@dataclass
+class Job:
+    platform: str
+    company_slug: str
+    company_name: str | None
+    job_id: str
+    title: str
+    department: str | None = None
+    locations: list[str] = field(default_factory=list)
+    is_remote: bool | None = False
+    employment_type: str | None = None
+    apply_url: str = ""
+    posted_at: str | None = None
+    description: str | None = None
+    scraped_at: str = ""
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+JOB_FIELDS = [
+    "platform",
+    "company_slug",
+    "company_name",
+    "job_id",
+    "title",
+    "department",
+    "locations",
+    "is_remote",
+    "employment_type",
+    "apply_url",
+    "posted_at",
+    "description",
+    "scraped_at",
+]
+
+PLATFORM = "hrmos"
+
+UA = {"User-Agent": "ats-jobs-scraper/1.0 (public ATS job feeds)"}
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+def _html_to_text(html_text: str | None) -> str | None:
+    if not html_text:
+        return None
+    text = re.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>", " ", html_text, flags=re.I)
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    text = re.sub(r"</(p|div|li|h[1-6]|tr)>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text).replace("\xa0", " ")
+    lines = [ln.strip() for ln in text.splitlines()]
+    text = "\n".join(ln for ln in lines if ln)
+    return text[:100_000] if text else None
+
+HRMOS_LI_SPLIT_RE = re.compile(r'<li[^>]+class="[^"]*pg-list-cassette[^"]*"[^>]*>', re.I)
+
+HRMOS_LINK_RE = re.compile(r'<a[^>]+href=["\']([^"\']*/jobs/(\d+)[^"\']*)["\']', re.I)
+
+HRMOS_TITLE_RE = re.compile(r"<h2[^>]*>([\s\S]*?)</h2>", re.I)
+
+HRMOS_BODY_RE = re.compile(r'class="[^"]*pg-list-cassette-body[^"]*"[^>]*>([\s\S]*?)</span>', re.I)
+
+HRMOS_TAGS_RE = re.compile(r'<ul[^>]+class="[^"]*sg-tags[^"]*"[^>]*>([\s\S]*?)</ul>', re.I)
+
+HRMOS_TAG_LI_RE = re.compile(r"<li[^>]*>([\s\S]*?)</li>", re.I)
+
+def fetch_hrmos(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
+    clean_slug = slug.strip().strip("/")
+    url = f"https://hrmos.co/pages/{clean_slug}/jobs"
+    r = session.get(url, headers={**UA, "User-Agent": "Mozilla/5.0"}, timeout=30)
+    if r.status_code in (400, 404):
+        return None
+    r.raise_for_status()
+    want_desc = fetch_details or with_descriptions
+    page_company = None
+    og = re.search(r'property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', r.text, re.I)
+    if not og:
+        og = re.search(r'content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']', r.text, re.I)
+    if og:
+        page_company = html.unescape(og.group(1)).strip() or None
+    jobs: list[Job] = []
+    seen: set[str] = set()
+    for card in HRMOS_LI_SPLIT_RE.split(r.text)[1:]:
+        lm = HRMOS_LINK_RE.search(card)
+        if not lm:
+            continue
+        href, job_id = html.unescape(lm.group(1)), lm.group(2)
+        if job_id in seen:
+            continue
+        seen.add(job_id)
+        if href.startswith("/"):
+            href = f"https://hrmos.co{href}"
+        tm = HRMOS_TITLE_RE.search(card)
+        title = html.unescape(re.sub(r"<[^>]+>", " ", tm.group(1))).strip() if tm else ""
+        if not title:
+            continue
+        bm = HRMOS_BODY_RE.search(card)
+        desc = _html_to_text(bm.group(1)) if (want_desc and bm) else None
+        tags: list[str] = []
+        tgm = HRMOS_TAGS_RE.search(card)
+        if tgm:
+            for tli in HRMOS_TAG_LI_RE.findall(tgm.group(1)):
+                tv = html.unescape(re.sub(r"<[^>]+>", " ", tli)).strip()
+                if tv:
+                    tags.append(tv)
+        dept = tags[0] if len(tags) > 0 else None
+        company = page_company or (tags[1] if len(tags) > 1 else None)
+        emp = tags[3] if len(tags) > 3 else None
+        loc = tags[4] if len(tags) > 4 else None
+        locations = [loc] if loc else []
+        jobs.append(
+            Job(
+                platform="hrmos",
+                company_slug=clean_slug,
+                company_name=company,
+                job_id=job_id,
+                title=title,
+                department=dept,
+                locations=locations,
+                is_remote=("remote" in title.lower() or "リモート" in title or (desc is not None and "フルリモート" in desc)),
+                employment_type=emp,
+                apply_url=href,
+                posted_at=None,
+                description=desc,
+                scraped_at=_now(),
+            )
+        )
+    return jobs
+
+
+def _make_session() -> requests.Session:
+    session = requests.Session()
+    session.headers.update(UA)
+    return session
+
+
+def _read_slugs(path: str, column: str) -> list[str]:
+    slugs: list[str] = []
+    with open(path, newline="", encoding="utf-8-sig") as handle:
+        for row in csv.DictReader(handle):
+            slug = (row.get(column) or "").strip()
+            if slug:
+                slugs.append(slug)
+    return slugs
+
+
+def _flatten_row(job: Job) -> dict:
+    row = job.to_dict()
+    row["locations"] = " | ".join(row.get("locations") or [])
+    return row
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Scrape public HRMOS job boards into normalized JSONL/CSV."
+    )
+    parser.add_argument("slugs", nargs="*", help="one or more HRMOS board slugs")
+    parser.add_argument(
+        "--input-csv",
+        help="read slugs from a CSV instead of positional arguments (for example ../ats/hrmos.csv)",
+    )
+    parser.add_argument("--column", default="slug", help="CSV column containing the slug (default: slug)")
+    parser.add_argument("--out", default="-", help="output path; use - for stdout (default: -)")
+    parser.add_argument("--format", choices=("jsonl", "csv"), default="jsonl")
+    parser.add_argument(
+        "--details",
+        action="store_true",
+        help="hydrate descriptions and/or resolve multi-location postings where the platform supports it",
+    )
+    parser.add_argument("--max-boards", type=int, help="stop after N boards")
+    parser.add_argument(
+        "--max-jobs",
+        type=int,
+        help="cap jobs written per board (0 = unlimited; the board fetch still completes; use a small board for a quick test)",
+    )
+    args = parser.parse_args()
+
+    slugs = list(args.slugs)
+    if args.input_csv:
+        slugs.extend(_read_slugs(args.input_csv, args.column))
+    slugs = list(dict.fromkeys(slug.strip() for slug in slugs if slug.strip()))
+    if not slugs:
+        parser.error("provide at least one slug or --input-csv")
+    if args.max_boards:
+        slugs = slugs[: args.max_boards]
+
+    session = _make_session()
+    if args.out == "-":
+        out = sys.stdout
+    else:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out = out_path.open("w", encoding="utf-8", newline="")
+    writer = None
+    if args.format == "csv":
+        writer = csv.DictWriter(out, fieldnames=JOB_FIELDS, lineterminator="\n")
+        writer.writeheader()
+
+    boards_ok = 0
+    boards_failed = 0
+    total_jobs = 0
+    try:
+        for index, slug in enumerate(slugs, 1):
+            print(f"[{index}/{len(slugs)}] {slug}", file=sys.stderr, flush=True)
+            try:
+                jobs = fetch_hrmos(
+                    slug,
+                    session,
+                    fetch_details=args.details,
+                    with_descriptions=args.details,
+                )
+            except Exception as exc:  # network/parse failures should not kill a batch
+                boards_failed += 1
+                print(f"[error] {slug}: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+                continue
+            if jobs is None:
+                boards_failed += 1
+                print(f"[miss] {slug}: board not found", file=sys.stderr, flush=True)
+                continue
+            if args.max_jobs:
+                jobs = jobs[: args.max_jobs]
+            for job in jobs:
+                if writer is not None:
+                    writer.writerow(_flatten_row(job))
+                else:
+                    out.write(json.dumps(job.to_dict(), ensure_ascii=False) + "\n")
+            total_jobs += len(jobs)
+            boards_ok += 1
+            print(f"[ok] {slug}: {len(jobs)} jobs (total {total_jobs})", file=sys.stderr, flush=True)
+    finally:
+        if out is not sys.stdout:
+            out.close()
+
+    print(
+        f"[done] boards={boards_ok} ok, {boards_failed} failed/missing, jobs={total_jobs}",
+        file=sys.stderr,
+    )
+    return 0 if boards_ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

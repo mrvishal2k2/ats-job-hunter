@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Dayforce and its board slug is in [`../ats/dayforce.csv`](../ats/dayforce.csv). The CSV has **1,518** boards for this ATS.
+Use this when a company is on Dayforce and its board slug is in [`../ats/dayforce.csv`](../ats/dayforce.csv). The CSV has **1,728** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Dayforce and its board slug is in [`../ats/dayforc
 | Board URL | https://jobs.dayforcehcm.com/{tenant}/{board} |
 | Slug format | `tenant` or `tenant/board` (board defaults to `CANDIDATEPORTAL`) |
 | Example slug | `4refuel/CANDIDATEPORTAL` (4Refuel Canada) |
-| Boards in pack | 1,518 |
+| Boards in pack | 1,728 |
 
 ## Endpoint / request
 

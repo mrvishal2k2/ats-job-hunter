@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Join.com and its board slug is in [`../ats/join.csv`](../ats/join.csv). The CSV has **24,792** boards for this ATS.
+Use this when a company is on Join.com and its board slug is in [`../ats/join.csv`](../ats/join.csv). The CSV has **24,810** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Join.com and its board slug is in [`../ats/join.cs
 | Board URL | https://join.com/companies/{slug} |
 | Slug format | company slug used in `join.com/companies/<slug>` |
 | Example slug | `alagoai` (alago) |
-| Boards in pack | 24,792 |
+| Boards in pack | 24,810 |
 
 ## Endpoint / request
 
@@ -46,7 +46,7 @@ Join renders its job list server-side into a JSON island (`#island-page-data`); 
 
 Not in the list feed. Pass `--details` to open each job page and read its schema.org `JobPosting.description` JSON-LD block (HTML converted to text).
 
-`--details` behavior: `--details` fetches each job page and extracts the JSON-LD description; it sleeps 50 ms between calls.
+`--details` behavior: `--details` fetches each job page and extracts the JSON-LD description (and `datePosted` via `run_batch.py --hydrate-details`); it sleeps 50 ms between calls.
 
 ## Posted date
 

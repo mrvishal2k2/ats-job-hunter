@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Workable and its board slug is in [`../ats/workable.csv`](../ats/workable.csv). The CSV has **2,923** boards for this ATS.
+Use this when a company is on Workable and its board slug is in [`../ats/workable.csv`](../ats/workable.csv). The CSV has **3,254** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Workable and its board slug is in [`../ats/workabl
 | Board URL | https://apply.workable.com/{slug} |
 | Slug format | Workable account subdomain used in `apply.workable.com/<slug>` |
 | Example slug | `1000heads` (1000heads) |
-| Boards in pack | 2,923 |
+| Boards in pack | 3,254 |
 
 ## Endpoint / request
 

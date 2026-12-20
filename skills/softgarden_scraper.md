@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on softgarden and its board slug is in [`../ats/softgarden.csv`](../ats/softgarden.csv). The CSV has **1,252** boards for this ATS.
+Use this when a company is on softgarden and its board slug is in [`../ats/softgarden.csv`](../ats/softgarden.csv). The CSV has **1,262** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on softgarden and its board slug is in [`../ats/softg
 | Board URL | https://{slug}.career.softgarden.de |
 | Slug format | company subdomain used in `<slug>.career.softgarden.de` |
 | Example slug | `2m-gruppe` (2M Gruppe GmbH) |
-| Boards in pack | 1,252 |
+| Boards in pack | 1,262 |
 
 ## Endpoint / request
 

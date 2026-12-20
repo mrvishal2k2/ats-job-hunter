@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Personio and its board slug is in [`../ats/personio.csv`](../ats/personio.csv). The CSV has **3,644** boards for this ATS.
+Use this when a company is on Personio and its board slug is in [`../ats/personio.csv`](../ats/personio.csv). The CSV has **5,876** boards for this ATS.
 
 ## Board identity
 
@@ -14,13 +14,14 @@ Use this when a company is on Personio and its board slug is in [`../ats/personi
 | Board URL | https://{slug}.jobs.personio.de |
 | Slug format | company subdomain used in `<slug>.jobs.personio.de` |
 | Example slug | `effzeh` (1. FC Köln) |
-| Boards in pack | 3,644 |
+| Boards in pack | 5,876 |
 
 ## Endpoint / request
 
 - `GET https://{slug}.jobs.personio.de/xml`
+- `GET https://{slug}.jobs.personio.de/search.json` (fallback when `/xml` returns `404` or redirects)
 
-One unauthenticated GET with redirects disabled so marketing redirects count as `board not found`.
+One unauthenticated GET against `/xml` (falling back to `/search.json` when XML feed is disabled) with redirects disabled so marketing redirects count as `board not found`.
 
 ## Pagination
 
@@ -51,7 +52,8 @@ Yes, `jobDescriptions/jobDescription` sections (`name` + HTML-to-text `value`), 
 
 ## Quirks / failure modes
 
-- Personio redirects non-customers to its marketing site; `301`/`302`/`303`/`307`/`308` (`allow_redirects=False`) and `404` return `None` (`[miss]`).
+- Personio redirects non-customers to its marketing site; `301`/`302`/`303`/`307`/`308` (`allow_redirects=False`) and `404` on both `/xml` and `/search.json` return `None` (`[miss]`).
+- Falls back to `/search.json` when a tenant disables the public XML feed (`/search.json` omits `posted_at` and `description`).
 - `apply_url` uses `position/applyUrl` when present, or constructs `https://{slug}.jobs.personio.de/job/{id}`.
 - `company_name` is the `subcompany` element (`null` if absent), not always the parent brand.
 

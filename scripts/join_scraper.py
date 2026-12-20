@@ -112,19 +112,28 @@ def _join_location(item: dict) -> str | None:
         return location
     return None
 
-def _join_description(slug: str, id_param: str, session: requests.Session) -> str | None:
+def _join_detail(slug: str, id_param: str, session: requests.Session) -> tuple[str | None, str | None]:
     r = session.get(
         f"https://join.com/companies/{slug}/jobs/{id_param}",
         headers=UA,
         timeout=30,
     )
     if r.status_code != 200:
-        return None
+        return None, None
+    desc: str | None = None
+    posted_at: str | None = None
     for posting in _jsonld_job_postings(r.text):
-        description = posting.get("description")
-        if description:
-            return _html_to_text(description)
-    return None
+        if desc is None and posting.get("description"):
+            desc = _html_to_text(posting.get("description"))
+        if posted_at is None and posting.get("datePosted"):
+            posted_at = str(posting.get("datePosted")).strip() or None
+        if desc is not None and posted_at is not None:
+            break
+    return desc, posted_at
+
+def _join_description(slug: str, id_param: str, session: requests.Session) -> str | None:
+    desc, _posted_at = _join_detail(slug, id_param, session)
+    return desc
 
 def fetch_join(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
     jobs: list[Job] = []

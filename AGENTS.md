@@ -33,7 +33,7 @@ If the user shared `https://github.com/Mrvishal2k2/ats-job-hunter` and asked you
 
 Read `SKILL.md` completely before scraping or ranking jobs. Key rules that prevent common mistakes:
 
-- **Never bulk-scrape the entire catalog:** Scraping all `110,399` boards takes hours and breaks context limits. Always follow the 4-stage funnel (`Intake -> Shortlist 40–100 targets -> Two-pass scrape -> Rank`).
+- **Never bulk-scrape the entire catalog:** Scraping all `182,373` boards takes hours and breaks context limits. Always follow the 4-stage funnel (`Intake -> Shortlist 40–100 targets -> Two-pass scrape -> Rank`).
 - **Use `data/board_signals.csv` intentionally:** Pass `--country`, `--min-jobs 1`, `--has-descriptions`, `--max-countries`, and `--with-signals` to `scripts/find_companies.py` for regional discovery; omit `--country` when looking up named dream companies so targets with temporarily zero open roles are not hidden.
 - **Prune false positives and confirm before scraping:** Always review `--query` substring/homonym collisions (e.g., unrelated brands sharing part of a name), show the curated list + platform breakdown to the user, and wait for confirmation before running `scripts/run_batch.py`.
 - **Audit hard constraints conservatively:** Title/description flags in `run_batch.py` are OR pre-filters, not verified passes. Inspect hydrated full descriptions against YOE, required stack, hybrid/onsite policy, sponsorship, and pay floor. Put roles with missing salary or ambiguous work mode into a separate **Needs verification** bucket rather than marking them confirmed matches.

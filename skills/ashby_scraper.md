@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Ashby and its board slug is in [`../ats/ashby.csv`](../ats/ashby.csv). The CSV has **4,356** boards for this ATS.
+Use this when a company is on Ashby and its board slug is in [`../ats/ashby.csv`](../ats/ashby.csv). The CSV has **4,360** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Ashby and its board slug is in [`../ats/ashby.csv`
 | Board URL | https://jobs.ashbyhq.com/{slug} |
 | Slug format | job board name used in `jobs.ashbyhq.com/<slug>` |
 | Example slug | `openai` (OpenAI) |
-| Boards in pack | 4,356 |
+| Boards in pack | 4,360 |
 
 ## Endpoint / request
 
@@ -34,7 +34,7 @@ None. The posting API returns the full board.
 | `jobs[].title` | `title` |  |
 | `jobs[].location` + `secondaryLocations[].location` | `locations` | primary first |
 | `jobs[].department` | `department` |  |
-| `jobs[].isRemote` / `workplaceType` | `is_remote` |  |
+| `jobs[].isRemote` / `workplaceType` / `title` / `locations` | `is_remote` |  |
 | `jobs[].employmentType` | `employment_type` | `FullTime` -> `Full-time`, `PartTime` -> `Part-time` |
 | `applyUrl` / `jobUrl` | `apply_url` |  |
 | `publishedAt` | `posted_at` |  |

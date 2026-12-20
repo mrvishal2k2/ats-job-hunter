@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Breezy HR and its board slug is in [`../ats/breezy.csv`](../ats/breezy.csv). The CSV has **3,293** boards for this ATS.
+Use this when a company is on Breezy HR and its board slug is in [`../ats/breezy.csv`](../ats/breezy.csv). The CSV has **3,304** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Breezy HR and its board slug is in [`../ats/breezy
 | Board URL | https://{slug}.breezy.hr |
 | Slug format | company subdomain used in `<slug>.breezy.hr` |
 | Example slug | `sidelineswap` (SidelineSwap) |
-| Boards in pack | 3,293 |
+| Boards in pack | 3,304 |
 
 ## Endpoint / request
 

@@ -124,12 +124,35 @@ def fetch_bamboohr(slug: str, session: requests.Session, fetch_details: bool = F
                 is_remote=bool(opening.get("isRemote") or j.get("isRemote")),
                 employment_type=etype,
                 apply_url=f"https://{slug}.bamboohr.com/careers/{job_id}",
-                posted_at=posted,
+                posted_at=_normalize_date_iso(posted),
                 description=opening.get("description"),
                 scraped_at=_now(),
             )
         )
     return jobs
+
+def _normalize_date_iso(raw: object) -> str | None:
+    if not raw:
+        return None
+    val = str(raw).strip()
+    if not val:
+        return None
+    m_iso = re.match(r"^(\d{4}-\d{2}-\d{2})", val)
+    if m_iso:
+        return m_iso.group(1)
+    m_dmy = re.match(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})$", val)
+    if m_dmy:
+        day, month, year = (int(x) for x in m_dmy.groups())
+        try:
+            return datetime(year, month, day).date().isoformat()
+        except ValueError:
+            return None
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%d %b %Y", "%d %B %Y"):
+        try:
+            return datetime.strptime(val, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return val
 
 
 def _make_session() -> requests.Session:

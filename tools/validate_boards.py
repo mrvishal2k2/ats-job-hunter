@@ -71,9 +71,9 @@ SUBDOMAIN_PLATFORMS = {
 }
 
 # Actually split by how slug is used
-PATH_TOKEN_PLATFORMS = {"ashby", "gem", "greenhouse", "herp", "jobvite", "join", "lever", "rippling", "smartrecruiters", "workable"}
-SUBDOMAIN_TOKEN_PLATFORMS = {"bamboohr", "breezy", "jazzhr", "keka", "personio", "pinpoint", "recruitee", "recruiterbox", "softgarden", "teamtailor"}
-SPECIAL_PLATFORMS = {"workday", "dayforce", "icims", "cornerstone"}
+PATH_TOKEN_PLATFORMS = {"ashby", "clearcompany", "gem", "greenhouse", "herp", "hireology", "hrmos", "jobvite", "join", "lever", "manatal", "rippling", "smartrecruiters", "workable"}
+SUBDOMAIN_TOKEN_PLATFORMS = {"applicantpro", "bamboohr", "beisen", "breezy", "careerplug", "catsone", "gupy", "isolved", "jazzhr", "keka", "onlyfy", "onapply", "personio", "pinpoint", "recruitee", "recruiterbox", "softgarden", "teamtailor"}
+SPECIAL_PLATFORMS = {"workday", "dayforce", "icims", "cornerstone", "paylocity", "adp", "ukg", "zohorecruit", "hiringthing", "oracle", "paycom", "successfactors", "bizneo", "talentio"}
 
 RESERVED = {
     "www", "api", "app", "test", "demo", "example", "jobs", "careers", "career",
@@ -107,6 +107,28 @@ EXAMPLE_SLUGS = {
     "teamtailor": "nordddb",
     "workable": "1000heads",
     "workday": "wasatchproperty.wd1.summit",
+    "careerplug": "1-800-water-damage",
+    "paylocity": "96be65ce-a51e-4c4e-8db5-091703033567",
+    "hireology": "1sthonda",
+    "gupy": "estagiomercantil",
+    "adp": "323017e4-7f2e-49e2-bca0-e798b69a8e90/19000101_000001",
+    "ukg": "https://recruiting.ultipro.com/GUI1004GGINC/JobBoard/d3daaef0-d516-46f9-9f8e-1856286257d6",
+    "manatal": "10-percent-recruiting",
+    "zohorecruit": "https://2basetechnologies.zohorecruit.in/jobs/Careers",
+    "hiringthing": "https://subway-bronson.prismhr-hire.com",
+    "hrmos": "1218800560317673472",
+    "oracle": "ebwg.fa.us2.oraclecloud.com|CX",
+    "clearcompany": "1800accountant",
+    "paycom": "0013bfed4f70d85bb26d0961bcf5695e",
+    "isolved": "andpizza",
+    "applicantpro": "1stmidamerica",
+    "successfactors": "jobs.adamed.com",
+    "catsone": "1800gotjunkbluespiritjobs",
+    "onlyfy": "1zu1",
+    "bizneo": "https://3di-biogas.careers.ats.bizneo.cloud/jobs",
+    "beisen": "chery",
+    "talentio": "https://open.talentio.com/r/1/c/10x/homes/3786",
+    "onapply": "heimberger",
 }
 
 BOGUS_SLUG = "zzq-nonexistent-8f3k29"
@@ -223,7 +245,7 @@ def offline_flags(row: dict) -> List[Flag]:
 
     # full URL where not allowed
     if slug.lower().startswith("http://") or slug.lower().startswith("https://"):
-        if platform not in ("icims", "cornerstone"):
+        if platform not in ("icims", "cornerstone", "ukg", "zohorecruit", "hiringthing", "teamtailor", "successfactors", "bizneo", "talentio"):
             add("unexpected_full_url", "high", f"full URL used as slug for platform that expects a token: {slug!r}")
         else:
             # validate URL host
@@ -234,6 +256,33 @@ def offline_flags(row: dict) -> List[Flag]:
                     add("icims_url_wrong_host", "high", f"iCIMS URL host is not *.icims.com: {host!r}")
                 if platform == "cornerstone" and not host.endswith(".csod.com"):
                     add("cornerstone_url_wrong_host", "high", f"Cornerstone URL host is not *.csod.com: {host!r}")
+                if platform == "ukg" and not re.match(r"^recruiting[a-z0-9-]*\.ultipro\.(?:com|ca)$", host):
+                    add("ukg_url_wrong_host", "high", f"UKG URL host is not recruiting*.ultipro.com/.ca: {host!r}")
+                if platform == "zohorecruit" and ".zohorecruit." not in host:
+                    add("zohorecruit_url_wrong_host", "high", f"Zoho Recruit URL host is not *.zohorecruit.*: {host!r}")
+                if platform == "teamtailor" and "teamtailor.com" not in host and "." not in host:
+                    add("teamtailor_url_wrong_host", "high", f"Teamtailor URL host is invalid: {host!r}")
+                if platform == "successfactors" and not host:
+                    add("successfactors_url_wrong_host", "high", f"SuccessFactors URL host is empty: {host!r}")
+                if platform == "bizneo" and not host:
+                    add("bizneo_url_wrong_host", "high", f"Bizneo URL host is empty: {host!r}")
+                if platform == "talentio" and "talentio.com" not in host:
+                    add("talentio_url_wrong_host", "high", f"Talentio URL host is not *.talentio.com: {host!r}")
+                if platform == "hiringthing" and not any(
+                    host.endswith("." + d)
+                    for d in (
+                        "prismhr-hire.com",
+                        "hiringthing.com",
+                        "oasisrecruit.com",
+                        "verahr-hiring.com",
+                        "gnahiring.com",
+                        "primepay-recruit.com",
+                        "hireonthego.com",
+                        "apply-now.us",
+                        "exponentats.com",
+                    )
+                ):
+                    add("hiringthing_url_wrong_host", "high", f"HiringThing URL host is not a known HiringThing domain: {host!r}")
             except Exception as e:
                 add("invalid_url_slug", "high", f"URL parse failed: {e}")
         return flags  # URL slugs: skip token rules
@@ -305,6 +354,46 @@ def offline_flags(row: dict) -> List[Flag]:
             add("cornerstone_bad_slug_chars", "high", f"Cornerstone slug not a valid subdomain label and not a URL: {slug!r}")
         if slug.lower() in RESERVED:
             add("reserved_word_slug", "medium", f"slug is reserved word: {slug!r}")
+        return flags
+
+    if platform == "paylocity":
+        if not re.match(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", slug, re.I):
+            add("paylocity_bad_guid", "high", f"Paylocity slug is not a GUID: {slug!r}")
+        return flags
+
+    if platform == "adp":
+        parts = slug.split("/")
+        if len(parts) != 2 or not re.match(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", parts[0], re.I) or not re.match(r"^[A-Za-z0-9_-]{3,40}$", parts[1]):
+            add("adp_bad_slug", "high", f"ADP slug must be cid/ccId: {slug!r}")
+        return flags
+
+    if platform == "ukg":
+        add("ukg_not_url", "high", f"UKG slug must be a full recruiting*.ultipro.com JobBoard URL: {slug!r}")
+        return flags
+    if platform == "oracle":
+        if "|" not in slug or not slug.split("|", 1)[0].lower().endswith(".oraclecloud.com"):
+            add("oracle_bad_slug", "high", f"Oracle slug must be <host.oraclecloud.com>|<siteNumber>: {slug!r}")
+        return flags
+
+    if platform == "paycom":
+        if not re.match(r"^[0-9a-f]{32}$", slug, re.I):
+            add("paycom_bad_key", "high", f"Paycom slug is not a 32-character client key: {slug!r}")
+        return flags
+
+    if platform == "successfactors":
+        host = slug.lower().removeprefix("https://").removeprefix("http://").split("/", 1)[0]
+        if not host or ("." not in host and not re.match(r"^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$", host)):
+            add("successfactors_bad_slug", "high", f"SuccessFactors slug must be a careers host or jobs2web token: {slug!r}")
+        return flags
+
+    if platform == "bizneo":
+        add("bizneo_not_url", "high", f"Bizneo slug must be a full career-site jobs URL: {slug!r}")
+        return flags
+
+    if platform == "teamtailor" and "." in slug:
+        host = slug.lower().removeprefix("https://").removeprefix("http://").split("/", 1)[0]
+        if not host or "." not in host:
+            add("teamtailor_bad_custom_host", "high", f"Teamtailor custom-domain slug is invalid: {slug!r}")
         return flags
 
     # Generic token platforms (path or subdomain)
@@ -424,26 +513,34 @@ def probe_greenhouse(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_lever(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://api.lever.co/v0/postings/{quote(unquote(slug), safe='')}/?mode=json"
-    # note: real endpoint is /v0/postings/{slug}?mode=json (no trailing slash before ?)
-    url = f"https://api.lever.co/v0/postings/{quote(unquote(slug), safe='')}?mode=json"
+    token = slug.strip().rstrip("/")
+    if "lever.co/" in token:
+        token = token.split("lever.co/", 1)[1].split("/", 1)[0]
+    url = f"https://api.lever.co/v0/postings/{quote(unquote(token), safe='')}?mode=json"
     def do():
-        r = _http_get(session, url)
+        active_url = url
+        r = _http_get(session, active_url)
         if r.status_code == 404:
-            return ProbeResult("lever", slug, "dead", f"HTTP 404 on {url}", 404)
+            eu = f"https://api.eu.lever.co/v0/postings/{quote(unquote(token), safe='')}?mode=json"
+            r_eu = _http_get(session, eu)
+            if r_eu.status_code == 200:
+                r = r_eu
+                active_url = eu
+            else:
+                return ProbeResult("lever", slug, "dead", f"HTTP 404 on {active_url}", 404)
         if r.status_code >= 500:
-            return ProbeResult("lever", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+            return ProbeResult("lever", slug, "dead", f"HTTP {r.status_code} on {active_url}", r.status_code)
         if r.status_code != 200:
-            return ProbeResult("lever", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+            return ProbeResult("lever", slug, "unverifiable", f"HTTP {r.status_code} on {active_url}", r.status_code)
         try:
             data = r.json()
         except Exception:
-            return ProbeResult("lever", slug, "unverifiable", f"non-JSON 200 on {url}", 200)
+            return ProbeResult("lever", slug, "unverifiable", f"non-JSON 200 on {active_url}", 200)
         if isinstance(data, list):
             if len(data) == 0:
-                return ProbeResult("lever", slug, "empty", f"200 with 0 postings on {url}", 200)
-            return ProbeResult("lever", slug, "alive", f"200 with {len(data)} postings on {url}", 200)
-        return ProbeResult("lever", slug, "unverifiable", f"200 but unexpected JSON shape on {url}", 200)
+                return ProbeResult("lever", slug, "empty", f"200 with 0 postings on {active_url}", 200)
+            return ProbeResult("lever", slug, "alive", f"200 with {len(data)} postings on {active_url}", 200)
+        return ProbeResult("lever", slug, "unverifiable", f"200 but unexpected JSON shape on {active_url}", 200)
     return _with_host_limit("api.lever.co", do)
 
 
@@ -697,8 +794,14 @@ def probe_bamboohr(session: requests.Session, slug: str) -> ProbeResult:
 
 
 def probe_teamtailor(session: requests.Session, slug: str) -> ProbeResult:
-    url = f"https://{slug}.teamtailor.com/jobs.rss"
-    host = f"{slug.lower()}.teamtailor.com"
+    raw = slug.strip().rstrip("/")
+    if raw.startswith("http://") or raw.startswith("https://") or "." in raw:
+        base = raw if raw.startswith("http") else f"https://{raw}"
+        url = base if base.endswith("/jobs.rss") else f"{base.rstrip('/')}/jobs.rss"
+        host = (urlparse(url).hostname or raw).lower()
+    else:
+        url = f"https://{raw}.teamtailor.com/jobs.rss"
+        host = f"{raw.lower()}.teamtailor.com"
     def do():
         r = _http_get(session, url, headers={"Accept": "application/rss+xml, application/xml, text/xml, */*"})
         if r.status_code == 404:
@@ -1236,6 +1339,468 @@ def probe_herp(session: requests.Session, slug: str) -> ProbeResult:
     return _with_host_limit("herp.careers", do)
 
 
+def probe_careerplug(session: requests.Session, slug: str) -> ProbeResult:
+    host = f"{slug}.careerplug.com"
+    url = f"https://{host}/jobs"
+    def do():
+        r = _http_get(session, url, headers={"Accept": "text/html,*/*"}, allow_redirects=False)
+        if r.status_code in (202, 404):
+            return ProbeResult("careerplug", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code in (301, 302, 303, 307, 308):
+            loc = (r.headers.get("Location") or "").lower()
+            if "sign_in" in loc or "app.careerplug.com" in loc:
+                return ProbeResult("careerplug", slug, "dead", f"redirect to sign-in on {url}", r.status_code)
+            r = _http_get(session, url, headers={"Accept": "text/html,*/*"}, allow_redirects=True)
+            if r.status_code in (202, 404) or "sign_in" in (r.url or "").lower() or "app.careerplug.com" in (r.url or "").lower():
+                return ProbeResult("careerplug", slug, "dead", f"inactive redirect/status on {url}", r.status_code)
+        if r.status_code >= 500:
+            return ProbeResult("careerplug", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("careerplug", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        text = r.text or ""
+        if '"@type":"JobPosting"' in text or '"@type": "JobPosting"' in text:
+            return ProbeResult("careerplug", slug, "alive", f"200 with CareerPlug JobPosting JSON-LD on {url}", 200)
+        if "careerplug" in text.lower():
+            return ProbeResult("careerplug", slug, "empty", f"200 CareerPlug board with no open jobs on {url}", 200)
+        return ProbeResult("careerplug", slug, "unverifiable", f"200 without CareerPlug markers on {url}", 200)
+    return _with_host_limit(host.lower(), do)
+
+
+def probe_paylocity(session: requests.Session, slug: str) -> ProbeResult:
+    url = f"https://recruiting.paylocity.com/Recruiting/Jobs/All/{quote(unquote(slug), safe='')}"
+    def do():
+        r = _http_get(session, url, headers={"Accept": "text/html,*/*"}, allow_redirects=True)
+        if r.status_code == 404 or "JobNotFound" in (r.url or ""):
+            return ProbeResult("paylocity", slug, "dead", f"not found on {url}", r.status_code)
+        if r.status_code >= 500:
+            return ProbeResult("paylocity", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("paylocity", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        m = re.search(r"window\.pageData\s*=\s*(\{.*?\});", r.text or "", re.S)
+        if not m:
+            return ProbeResult("paylocity", slug, "dead", f"200 without window.pageData on {url}", 200)
+        try:
+            data = json.loads(m.group(1))
+        except ValueError:
+            return ProbeResult("paylocity", slug, "unverifiable", f"invalid pageData JSON on {url}", 200)
+        jobs = [j for j in (data.get("Jobs") or []) if isinstance(j, dict) and not j.get("IsInternal")]
+        return ProbeResult("paylocity", slug, "alive" if jobs else "empty", f"200 with {len(jobs)} public jobs", 200)
+    return _with_host_limit("recruiting.paylocity.com", do)
+
+
+def probe_hireology(session: requests.Session, slug: str) -> ProbeResult:
+    url = f"https://careers.hireology.com/{quote(unquote(slug), safe='')}/"
+    def do():
+        r = _http_get(session, url, headers={"Accept": "text/html,*/*"}, allow_redirects=True)
+        if r.status_code == 404:
+            return ProbeResult("hireology", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code >= 500:
+            return ProbeResult("hireology", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("hireology", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        n = (r.text or "").count('data-qa-id="job-card"')
+        if n > 0:
+            return ProbeResult("hireology", slug, "alive", f"200 with {n} Hireology job cards", 200)
+        if "hireology" in (r.text or "").lower():
+            return ProbeResult("hireology", slug, "empty", f"200 Hireology page with no job cards", 200)
+        return ProbeResult("hireology", slug, "unverifiable", f"200 without Hireology markers", 200)
+    return _with_host_limit("careers.hireology.com", do)
+
+
+def probe_gupy(session: requests.Session, slug: str) -> ProbeResult:
+    host = f"{slug}.gupy.io"
+    url = f"https://{host}/"
+    def do():
+        r = _http_get(session, url, headers={"Accept": "text/html,*/*"}, allow_redirects=True)
+        if r.status_code == 404:
+            return ProbeResult("gupy", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code >= 500:
+            return ProbeResult("gupy", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("gupy", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        m = re.search(r'<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)</script>', r.text or "", re.I)
+        if not m:
+            return ProbeResult("gupy", slug, "dead", f"200 without __NEXT_DATA__ on {url}", 200)
+        try:
+            nd = json.loads(m.group(1))
+            jobs = (((nd.get("props") or {}).get("pageProps")) or {}).get("jobs") or []
+        except ValueError:
+            return ProbeResult("gupy", slug, "unverifiable", f"invalid __NEXT_DATA__ JSON on {url}", 200)
+        return ProbeResult("gupy", slug, "alive" if jobs else "empty", f"200 with {len(jobs)} jobs", 200)
+    return _with_host_limit(host.lower(), do)
+
+
+def probe_adp(session: requests.Session, slug: str) -> ProbeResult:
+    if "/" not in slug:
+        return ProbeResult("adp", slug, "dead", f"invalid ADP slug (expected cid/ccId): {slug!r}")
+    cid, cc_id = slug.split("/", 1)
+    url = (
+        "https://workforcenow.adp.com/mascsr/default/careercenter/public/events/"
+        f"staffing/v1/job-requisitions?cid={quote(unquote(cid), safe='')}&ccId={quote(unquote(cc_id), safe='')}&lang=en_US&$top=1&$skip=0"
+    )
+    def do():
+        r = _http_get(session, url, headers={"Accept": "application/json"})
+        if r.status_code in (400, 404):
+            return ProbeResult("adp", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code >= 500:
+            return ProbeResult("adp", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("adp", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        try:
+            data = r.json() or {}
+        except ValueError:
+            return ProbeResult("adp", slug, "unverifiable", f"non-JSON 200 on {url}", 200)
+        reqs = data.get("jobRequisitions") or []
+        total = (data.get("meta") or {}).get("totalNumber")
+        count = total if isinstance(total, int) else len(reqs)
+        return ProbeResult("adp", slug, "alive" if count > 0 else "empty", f"200 with {count} requisitions", 200)
+    return _with_host_limit("workforcenow.adp.com", do)
+
+
+def probe_ukg(session: requests.Session, slug: str) -> ProbeResult:
+    u = urlparse(slug.rstrip("/"))
+    host = (u.hostname or "").lower()
+    if not u.scheme or not re.match(r"^recruiting[a-z0-9-]*\.ultipro\.com$", host):
+        return ProbeResult("ukg", slug, "dead", f"invalid UKG JobBoard URL: {slug!r}")
+    url = f"{slug.rstrip('/')}/JobBoardView/LoadSearchResults"
+    def do():
+        with _global_sem:
+            time.sleep(random.uniform(SLEEP_MIN, SLEEP_MAX))
+            r = session.post(
+                url,
+                json={"opportunitySearch": {"Top": 1, "Skip": 0}},
+                headers={"User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json"},
+                timeout=TIMEOUT,
+            )
+        if r.status_code == 404:
+            return ProbeResult("ukg", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code >= 500:
+            return ProbeResult("ukg", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("ukg", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        try:
+            data = r.json() or {}
+        except ValueError:
+            return ProbeResult("ukg", slug, "unverifiable", f"non-JSON 200 on {url}", 200)
+        total = data.get("totalCount")
+        opps = data.get("opportunities") or []
+        count = total if isinstance(total, int) else len(opps)
+        return ProbeResult("ukg", slug, "alive" if count > 0 else "empty", f"200 with {count} opportunities", 200)
+    return _with_host_limit(host, do)
+
+
+def probe_manatal(session: requests.Session, slug: str) -> ProbeResult:
+    url = f"https://www.careers-page.com/api/v1.0/c/{quote(unquote(slug), safe='')}/jobs/?page=1&page_size=1"
+    def do():
+        r = _http_get(session, url, headers={"Accept": "application/json"})
+        if r.status_code == 404:
+            return ProbeResult("manatal", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code >= 500:
+            return ProbeResult("manatal", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("manatal", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        try:
+            data = r.json() or {}
+        except ValueError:
+            return ProbeResult("manatal", slug, "unverifiable", f"non-JSON 200 on {url}", 200)
+        count = data.get("count")
+        results = data.get("results") or []
+        n = count if isinstance(count, int) else len(results)
+        return ProbeResult("manatal", slug, "alive" if n > 0 else "empty", f"200 with {n} jobs", 200)
+    return _with_host_limit("www.careers-page.com", do)
+
+
+def probe_zohorecruit(session: requests.Session, slug: str) -> ProbeResult:
+    base = slug.strip().rstrip("/")
+    if not base.startswith("http"):
+        base = f"https://{base}"
+    if "/jobs/" not in base:
+        base = f"{base}/jobs/Careers"
+    host = (urlparse(base).hostname or base).lower()
+    def do():
+        r = session.get(base, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        if r.status_code in (400, 404, 410):
+            return ProbeResult("zohorecruit", slug, "dead", f"HTTP {r.status_code} on {base}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("zohorecruit", slug, "unverifiable", f"HTTP {r.status_code} on {base}", r.status_code)
+        if "Posting_Title" not in r.text:
+            return ProbeResult("zohorecruit", slug, "dead", f"no Posting_Title JSON on {base}", 200)
+        n = r.text.count("Posting_Title")
+        return ProbeResult("zohorecruit", slug, "alive" if n > 0 else "empty", f"200 with {n} Zoho Recruit postings", 200)
+    return _with_host_limit(host, do)
+
+
+def probe_hiringthing(session: requests.Session, slug: str) -> ProbeResult:
+    base = slug.strip().rstrip("/")
+    if not base.startswith("http"):
+        base = f"https://{base}"
+    host = (urlparse(base).hostname or base).lower()
+    def do():
+        r = session.get(f"{base}/api/rss", timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        if r.status_code == 404 or "login." in (r.url or "").lower():
+            return ProbeResult("hiringthing", slug, "dead", f"dead/login redirect on {base}/api/rss", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("hiringthing", slug, "unverifiable", f"HTTP {r.status_code} on {base}/api/rss", r.status_code)
+        if "<rss" not in r.text[:400].lower():
+            return ProbeResult("hiringthing", slug, "dead", f"non-RSS response on {base}/api/rss", 200)
+        n = r.text.count("<item>")
+        return ProbeResult("hiringthing", slug, "alive" if n > 0 else "empty", f"200 RSS with {n} items", 200)
+    return _with_host_limit(host, do)
+
+
+def probe_hrmos(session: requests.Session, slug: str) -> ProbeResult:
+    clean = slug.strip().strip("/")
+    url = f"https://hrmos.co/pages/{clean}/jobs"
+    def do():
+        r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code in (400, 404):
+            return ProbeResult("hrmos", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("hrmos", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        n = r.text.count("pg-list-cassette")
+        return ProbeResult("hrmos", slug, "alive" if n > 0 else "empty", f"200 with {n} HRMOS cards", 200)
+    return _with_host_limit("hrmos.co", do)
+
+
+def probe_oracle(session: requests.Session, slug: str) -> ProbeResult:
+    if "|" not in slug:
+        return ProbeResult("oracle", slug, "dead", f"invalid Oracle slug: {slug!r}")
+    host, site = (p.strip() for p in slug.split("|", 1))
+    host = re.sub(r"^https?://", "", host).rstrip("/")
+    url = (
+        f"https://{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
+        f"?onlyData=true&finder=findReqs;siteNumber={site},limit=1,offset=0"
+    )
+    def do():
+        r = session.get(url, timeout=TIMEOUT, headers={"Accept": "application/json"})
+        if r.status_code in (400, 404):
+            return ProbeResult("oracle", slug, "dead", f"HTTP {r.status_code} on {url}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("oracle", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        try:
+            data = r.json()
+        except ValueError:
+            return ProbeResult("oracle", slug, "unverifiable", f"non-JSON 200 on {url}", 200)
+        items = data.get("items") or []
+        total = (items[0] if items and isinstance(items[0], dict) else {}).get("TotalJobsCount") or 0
+        return ProbeResult("oracle", slug, "alive" if total > 0 else "empty", f"200 with {total} Oracle HCM jobs", 200)
+    return _with_host_limit(host.lower(), do)
+
+
+def probe_clearcompany(session: requests.Session, slug: str) -> ProbeResult:
+    clean = slug.strip().strip("/")
+    url = f"https://apply.clearcompany.com/{clean}"
+    def do():
+        r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 404:
+            return ProbeResult("clearcompany", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("clearcompany", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        m = re.search(r'data-site-id=["\']([0-9a-f-]{20,})["\']', r.text, re.I)
+        if not m:
+            return ProbeResult("clearcompany", slug, "dead", f"no data-site-id on {url}", 200)
+        rj = session.get(f"https://careers-api.clearcompany.com/v1/{m.group(1)}", timeout=TIMEOUT, headers={"Accept": "application/json"})
+        if rj.status_code != 200:
+            return ProbeResult("clearcompany", slug, "unverifiable", f"API HTTP {rj.status_code}", rj.status_code)
+        total = int((rj.json() or {}).get("totalCount") or 0)
+        return ProbeResult("clearcompany", slug, "alive" if total > 0 else "empty", f"200 with {total} ClearCompany jobs", 200)
+    return _with_host_limit("apply.clearcompany.com", do)
+
+
+def probe_paycom(session: requests.Session, slug: str) -> ProbeResult:
+    key = slug.strip().lower()
+    url = f"https://www.paycomonline.net/v4/ats/web.php/portal/{key}/career-page"
+    def do():
+        r = session.get(url, timeout=TIMEOUT, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+        if r.status_code in (400, 404) or "does not exist" in (r.text or "").lower():
+            return ProbeResult("paycom", slug, "dead", f"missing Paycom board {key}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult("paycom", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        if "json" not in (r.headers.get("content-type") or "").lower():
+            return ProbeResult("paycom", slug, "dead", f"non-JSON Paycom career page for {key}", 200)
+        try:
+            cfg = r.json()
+        except ValueError:
+            return ProbeResult("paycom", slug, "unverifiable", f"invalid Paycom JSON for {key}", 200)
+        jwt = (cfg.get("sessionJWT") or "").strip()
+        svc = ((cfg.get("libConfig") or {}).get("atsPortalMantleServiceUrl") or "").rstrip("/")
+        if not jwt or not svc:
+            return ProbeResult("paycom", slug, "dead", f"Paycom board {key} missing session config", 200)
+        rr = session.post(
+            f"{svc}/api/ats/job-posting-previews/search",
+            json={"skip": 0, "take": 10},
+            headers={"Accept": "application/json", "Content-Type": "application/json", "Authorization": f"Bearer {jwt}"},
+            timeout=TIMEOUT,
+        )
+        if rr.status_code != 200:
+            return ProbeResult("paycom", slug, "unverifiable", f"Paycom search HTTP {rr.status_code}", rr.status_code)
+        data = rr.json() or {}
+        n = int(data.get("jobPostingPreviewsCount") or len(data.get("jobPostingPreviews") or []))
+        return ProbeResult("paycom", slug, "alive" if n > 0 else "empty", f"200 with {n} Paycom jobs", 200)
+    return _with_host_limit("www.paycomonline.net", do)
+
+
+def _probe_isolved_family(platform: str, host_suffix: str, session: requests.Session, slug: str) -> ProbeResult:
+    token = slug.strip().strip("/")
+    url = f"https://{token}.{host_suffix}/jobs/"
+    def do():
+        r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        if r.status_code == 404 or "notset.php" in (r.url or "").lower() or "typed the url for this website incorrectly" in (r.text or "").lower():
+            return ProbeResult(platform, slug, "dead", f"missing {platform} board {token}", r.status_code)
+        if r.status_code != 200:
+            return ProbeResult(platform, slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        ids = re.findall(r"/images/\d+/(\d+)/", r.text)
+        if not ids:
+            return ProbeResult(platform, slug, "dead", f"no domain id on {url}", 200)
+        rj = session.get(f"https://{token}.{host_suffix}/core/jobs/{ids[0]}", params={"getParams": "{}"}, timeout=TIMEOUT, headers={"Accept": "application/json"})
+        if rj.status_code != 200:
+            return ProbeResult(platform, slug, "unverifiable", f"jobs API HTTP {rj.status_code}", rj.status_code)
+        try:
+            jobs = ((rj.json().get("data") or {}).get("jobs") or [])
+        except ValueError:
+            return ProbeResult(platform, slug, "unverifiable", f"non-JSON jobs API for {token}", 200)
+        return ProbeResult(platform, slug, "alive" if jobs else "empty", f"200 with {len(jobs)} {platform} jobs", 200)
+    return _with_host_limit(f"{token.lower()}.{host_suffix}", do)
+
+
+def probe_isolved(session: requests.Session, slug: str) -> ProbeResult:
+    return _probe_isolved_family("isolved", "isolvedhire.com", session, slug)
+
+
+def probe_applicantpro(session: requests.Session, slug: str) -> ProbeResult:
+    return _probe_isolved_family("applicantpro", "applicantpro.com", session, slug)
+
+
+def probe_successfactors(session: requests.Session, slug: str) -> ProbeResult:
+    host = slug.strip().rstrip("/")
+    host = re.sub(r"^https?://", "", host, flags=re.I).split("/", 1)[0].lower()
+    if host and "." not in host:
+        host = f"{host}.jobs2web.com"
+    url = f"https://{host}/rss.xml"
+    def do():
+        try:
+            r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        except requests.RequestException as exc:
+            return ProbeResult("successfactors", slug, "unverifiable", f"{type(exc).__name__} on {url}", None)
+        if r.status_code == 404:
+            return ProbeResult("successfactors", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("successfactors", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        if "<rss" not in (r.text or "")[:400].lower():
+            return ProbeResult("successfactors", slug, "dead", f"non-RSS response on {url}", 200)
+        n = r.text.count("<item>")
+        return ProbeResult("successfactors", slug, "alive" if n > 0 else "empty", f"200 RSS with {n} items", 200)
+    return _with_host_limit(host, do)
+
+
+def probe_catsone(session: requests.Session, slug: str) -> ProbeResult:
+    token = slug.strip().strip("/")
+    url = f"https://{token}.catsone.com/careers/"
+    def do():
+        r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        if r.status_code == 404:
+            return ProbeResult("catsone", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("catsone", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        n = len(re.findall(r"/jobs/\d+", r.text))
+        return ProbeResult("catsone", slug, "alive" if n > 0 else "empty", f"200 with {n} CATS job links", 200)
+    return _with_host_limit(f"{token.lower()}.catsone.com", do)
+
+
+def probe_beisen(session: requests.Session, slug: str) -> ProbeResult:
+    token = slug.strip().strip("/")
+    url = f"https://{token}.zhiye.com/api/Jobad/GetJobAdPageList"
+    def do():
+        try:
+            r = session.post(url, json={"pageIndex": 0, "pageSize": 1}, timeout=TIMEOUT, headers={"Accept": "application/json", "Content-Type": "application/json"})
+        except requests.RequestException as exc:
+            return ProbeResult("beisen", slug, "unverifiable", f"{type(exc).__name__} on {url}", None)
+        if r.status_code == 404:
+            return ProbeResult("beisen", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("beisen", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        if "json" not in (r.headers.get("content-type") or "").lower():
+            return ProbeResult("beisen", slug, "dead", f"non-JSON 200 on {url}", 200)
+        try:
+            data = r.json()
+        except ValueError:
+            return ProbeResult("beisen", slug, "unverifiable", f"non-JSON on {url}", 200)
+        n = int(data.get("Count") or 0)
+        return ProbeResult("beisen", slug, "alive" if n > 0 else "empty", f"200 with {n} Beisen jobs", 200)
+    return _with_host_limit(f"{token.lower()}.zhiye.com", do)
+
+
+def probe_talentio(session: requests.Session, slug: str) -> ProbeResult:
+    url = slug.strip()
+    if not url.startswith("http"):
+        url = f"https://open.talentio.com/r/1/c/{url}"
+    host = (urlparse(url).hostname or "open.talentio.com").lower()
+    def do():
+        try:
+            r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        except requests.RequestException as exc:
+            return ProbeResult("talentio", slug, "unverifiable", f"{type(exc).__name__} on {url}", None)
+        if r.status_code == 404:
+            return ProbeResult("talentio", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("talentio", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        n = r.text.count("/pages/")
+        return ProbeResult("talentio", slug, "alive" if n > 0 else "empty", f"200 with {n} Talentio page links", 200)
+    return _with_host_limit(host, do)
+
+
+def probe_onapply(session: requests.Session, slug: str) -> ProbeResult:
+    token = slug.strip().strip("/")
+    url = token if token.startswith("http") else f"https://{token}.onapply.de"
+    host = (urlparse(url).hostname or token).lower()
+    def do():
+        try:
+            r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        except requests.RequestException as exc:
+            return ProbeResult("onapply", slug, "unverifiable", f"{type(exc).__name__} on {url}", None)
+        if r.status_code == 404:
+            return ProbeResult("onapply", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("onapply", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        n = len(re.findall(r"/details/\d+\.html", r.text))
+        return ProbeResult("onapply", slug, "alive" if n > 0 else "empty", f"200 with {n} OnApply jobs", 200)
+    return _with_host_limit(host, do)
+
+
+def probe_bizneo(session: requests.Session, slug: str) -> ProbeResult:
+    raw = slug.strip().rstrip("/")
+    if not raw.startswith("http"):
+        raw = f"https://{raw}"
+    url = raw if raw.endswith("/jobs") else f"{raw}/jobs"
+    host = (urlparse(url).hostname or raw).lower()
+    def do():
+        try:
+            r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        except requests.RequestException as exc:
+            return ProbeResult("bizneo", slug, "unverifiable", f"{type(exc).__name__} on {url}", None)
+        if r.status_code == 404:
+            return ProbeResult("bizneo", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("bizneo", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        n = len(re.findall(r"/jobs/[^\"']+", r.text))
+        return ProbeResult("bizneo", slug, "alive" if n > 0 else "empty", f"200 with {n} Bizneo job links", 200)
+    return _with_host_limit(host, do)
+
+
+def probe_onlyfy(session: requests.Session, slug: str) -> ProbeResult:
+    token = slug.strip().strip("/")
+    url = f"https://{token}.onlyfy.jobs/en"
+    def do():
+        r = session.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        if r.status_code == 404:
+            return ProbeResult("onlyfy", slug, "dead", f"HTTP 404 on {url}", 404)
+        if r.status_code != 200:
+            return ProbeResult("onlyfy", slug, "unverifiable", f"HTTP {r.status_code} on {url}", r.status_code)
+        n = len(re.findall(r"/job/[a-z0-9]+", r.text, re.I))
+        return ProbeResult("onlyfy", slug, "alive" if n > 0 else "empty", f"200 with {n} Onlyfy jobs", 200)
+    return _with_host_limit(f"{token.lower()}.onlyfy.jobs", do)
+
+
 PROBES: Dict[str, Callable[[requests.Session, str], ProbeResult]] = {
     "greenhouse": probe_greenhouse,
     "lever": probe_lever,
@@ -1261,6 +1826,28 @@ PROBES: Dict[str, Callable[[requests.Session, str], ProbeResult]] = {
     "cornerstone": probe_cornerstone,
     "jobvite": probe_jobvite,
     "herp": probe_herp,
+    "careerplug": probe_careerplug,
+    "paylocity": probe_paylocity,
+    "hireology": probe_hireology,
+    "gupy": probe_gupy,
+    "adp": probe_adp,
+    "ukg": probe_ukg,
+    "manatal": probe_manatal,
+    "zohorecruit": probe_zohorecruit,
+    "hiringthing": probe_hiringthing,
+    "hrmos": probe_hrmos,
+    "oracle": probe_oracle,
+    "clearcompany": probe_clearcompany,
+    "paycom": probe_paycom,
+    "isolved": probe_isolved,
+    "applicantpro": probe_applicantpro,
+    "successfactors": probe_successfactors,
+    "catsone": probe_catsone,
+    "onlyfy": probe_onlyfy,
+    "bizneo": probe_bizneo,
+    "beisen": probe_beisen,
+    "talentio": probe_talentio,
+    "onapply": probe_onapply,
 }
 
 

@@ -75,7 +75,54 @@ def fetch_personio(slug: str, session: requests.Session, fetch_details: bool = F
         allow_redirects=False,
     )
     if r.status_code in (301, 302, 303, 307, 308, 404):
-        return None
+        # Many active Personio boards disable /xml while keeping /search.json live.
+        rj = session.get(
+            f"https://{slug}.jobs.personio.de/search.json",
+            headers=UA,
+            timeout=30,
+            allow_redirects=False,
+        )
+        if rj.status_code in (301, 302, 303, 307, 308, 404):
+            return None
+        rj.raise_for_status()
+        try:
+            items = rj.json()
+        except ValueError:
+            return None
+        if not isinstance(items, list):
+            return None
+        jobs: list[Job] = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            job_id = str(item.get("id") or "")
+            raw_offices = item.get("offices") if isinstance(item.get("offices"), list) else []
+            if not raw_offices and item.get("office"):
+                raw_offices = [item["office"]]
+            locations = [
+                part.strip()
+                for office in raw_offices
+                for part in str(office).split(",")
+                if part.strip()
+            ]
+            jobs.append(
+                Job(
+                    platform="personio",
+                    company_slug=slug,
+                    company_name=(item.get("subcompany") or "").strip() or None,
+                    job_id=job_id,
+                    title=(item.get("name") or "").strip(),
+                    department=(item.get("department") or item.get("category") or "").strip() or None,
+                    locations=locations,
+                    is_remote=any("remote" in l.lower() for l in locations),
+                    employment_type=(item.get("employment_type") or "").strip() or None,
+                    apply_url=f"https://{slug}.jobs.personio.de/job/{job_id}" if job_id else "",
+                    posted_at=None,
+                    description=_html_to_text(item.get("description")) if item.get("description") else None,
+                    scraped_at=_now(),
+                )
+            )
+        return jobs
     r.raise_for_status()
     root = ET.fromstring(r.content)
     jobs = []

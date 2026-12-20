@@ -11,12 +11,22 @@ DESCRIPTION_PLATFORMS: frozenset[str] = frozenset(
     {
         "ashby",
         "bamboohr",
+        "beisen",
+        "careerplug",
+        "clearcompany",
         "cornerstone",
         "dayforce",
         "greenhouse",
+        "hiringthing",
+        "hrmos",
         "join",
         "keka",
         "lever",
+        "manatal",
+        "oracle",
+        "paycom",
+        "paylocity",
+        "successfactors",
         "personio",
         "pinpoint",
         "recruitee",
@@ -24,8 +34,10 @@ DESCRIPTION_PLATFORMS: frozenset[str] = frozenset(
         "smartrecruiters",
         "softgarden",
         "teamtailor",
+        "ukg",
         "workable",
         "workday",
+        "zohorecruit",
     }
 )
 
@@ -69,6 +81,49 @@ ATS_HOST_SUFFIXES: tuple[str, ...] = (
     "gem.com",
     "herp.cloud",
     "herp.jp",
+    "herp.careers",
+    "careerplug.com",
+    "paylocity.com",
+    "hireology.com",
+    "gupy.io",
+    "adp.com",
+    "ultipro.com",
+    "ukg.com",
+    "careers-page.com",
+    "manatal.com",
+    "recruiteecdn.com",
+    "zohorecruit.com",
+    "zohorecruit.in",
+    "zohorecruit.eu",
+    "zohorecruit.com.au",
+    "zohorecruit.jp",
+    "zohorecruit.sa",
+    "zohorecruit.ca",
+    "prismhr-hire.com",
+    "hiringthing.com",
+    "oasisrecruit.com",
+    "verahr-hiring.com",
+    "gnahiring.com",
+    "primepay-recruit.com",
+    "hireonthego.com",
+    "apply-now.us",
+    "exponentats.com",
+    "hrmos.co",
+    "oraclecloud.com",
+    "clearcompany.com",
+    "paycomonline.net",
+    "paycom.com",
+    "isolvedhire.com",
+    "applicantpro.com",
+    "jobs2web.com",
+    "catsone.com",
+    "onlyfy.jobs",
+    "bizneo.cloud",
+    "bizneo.com",
+    "zhiye.com",
+    "talentio.com",
+    "onapply.de",
+    "beisen.com",
     "linkedin.com",
     "indeed.com",
     "glassdoor.com",
@@ -118,6 +173,89 @@ ATS_HOST_SUFFIXES: tuple[str, ...] = (
     "wp.com",
     "vimeo.com",
     "tiktok.com",
+    "vercel.app",
+    "netlify.app",
+    "pages.dev",
+    "herokuapp.com",
+    "github.io",
+    "webflow.io",
+    "framer.website",
+    "notion.site",
+    "zohocdn.com",
+    "zoho.com",
+    "zoho.eu",
+    "zoho.in",
+    "typekit.net",
+    "applicant-tracking.com",
+    "onlyfy.dev",
+    "onlyfy.com",
+    "onlyfy.net",
+    "prescreen.io",
+    "ultipro.ca",
+    "ultiproservices.com",
+    "bstatics.com",
+    "arcgis.com",
+    "mozilla.org",
+    "appspot.com",
+    "srcspot.com",
+    "appdocs.com",
+    "hotjar.com",
+    "newrelic.com",
+    "sentry-cdn.com",
+    "facebook.net",
+    "google-analytics.com",
+    "grafana.net",
+    "windows.net",
+    "website-files.com",
+    "googlecode.com",
+    "datadoghq-browser-agent.com",
+    "jinjer.co.jp",
+    "box.com",
+    "miit.gov.cn",
+    "ripplingcdn.com",
+    "recruitics.com",
+    "note.com",
+    "wantedly.com",
+    "enable-javascript.com",
+    "postimg.cc",
+    "phenompeople.com",
+    "careerpuck.com",
+    "wikimedia.org",
+    "wa.me",
+    "whatsapp.com",
+    "speakerdeck.com",
+    "talentbrew.com",
+    "ibb.co",
+    "imgur.com",
+    "zurl.to",
+    "i-myrefer.jp",
+    "licdn.com",
+    "ctfassets.net",
+    "amplience.net",
+    "acrobat.adobe.com",
+    "prtimes.jp",
+    "calendly.com",
+    "forms.gle",
+    "m.me",
+    "bit.ly",
+    "tinyurl.com",
+    "notion.so",
+    "zoom.us",
+    "googleusercontent.com",
+    "imagekit.io",
+    "image2url.com",
+    "jibecdn.com",
+    "q4cdn.com",
+    "ldscdn.org",
+    "digitaloceanspaces.com",
+    "squarespace-cdn.com",
+    "wixstatic.com",
+    "wpengine.com",
+    "sharepoint.com",
+    "my.salesforce.com",
+    "youtube-nocookie.com",
+    "pinterest.com",
+    "content-images.computershare.com",
 )
 
 _CAREER_SUBDOMAINS: frozenset[str] = frozenset(
@@ -343,13 +481,13 @@ _US_UNAMBIGUOUS_STATE_ABBR_RE = re.compile(
 _CITY_TO_COUNTRY: list[tuple[str, re.Pattern[str]]] = [
     ("IN", re.compile(r"\b(?:bengaluru|bangalore|hyderabad|pune|mumbai|gurugram|gurgaon|noida|chennai|kolkata|new delhi|ahmedabad|kochi|jaipur|chandigarh|indore|coimbatore|thiruvananthapuram|trivandrum|bhubaneswar)\b", re.I)),
     ("US", re.compile(r"\b(?:san francisco|new york|nyc|seattle|austin|boston|chicago|los angeles|san jose|san diego|palo alto|mountain view|sunnyvale|santa clara|menlo park|redwood city|denver|atlanta|boulder|indianapolis|miami|dallas|houston|philadelphia|phoenix|portland|salt lake city|raleigh|durham|minneapolis|detroit|pittsburgh|washington,?\s*d\.?c\.?)\b", re.I)),
-    ("GB", re.compile(r"\b(?:manchester|edinburgh|bristol|birmingham|leeds|glasgow|belfast|cardiff)\b", re.I)),
+    ("GB", re.compile(r"\b(?:edinburgh|bristol|leeds|glasgow|belfast|cardiff)\b", re.I)),
     ("DE", re.compile(r"\b(?:berlin|munich|münchen|munchen|hamburg|frankfurt|köln|koln|cologne|stuttgart|düsseldorf|dusseldorf|leipzig|karlsruhe)\b", re.I)),
-    ("CA", re.compile(r"\b(?:toronto|vancouver|montreal|montréal|waterloo|ottawa|calgary|edmonton|kitchener)\b", re.I)),
+    ("CA", re.compile(r"\b(?:toronto|montreal|montréal|waterloo|ottawa|calgary|edmonton|kitchener)\b", re.I)),
     ("JP", re.compile(r"\b(?:tokyo|osaka|kyoto|yokohama|fukuoka|sapporo)\b", re.I)),
-    ("IE", re.compile(r"\b(?:dublin|cork|galway)\b", re.I)),
+    ("IE", re.compile(r"\b(?:cork|galway)\b", re.I)),
     ("NL", re.compile(r"\b(?:amsterdam|rotterdam|utrecht|eindhoven|the hague)\b", re.I)),
-    ("AU", re.compile(r"\b(?:sydney|melbourne|brisbane|perth|adelaide|canberra)\b", re.I)),
+    ("AU", re.compile(r"\b(?:sydney|brisbane|perth|adelaide|canberra)\b", re.I)),
     ("CH", re.compile(r"\b(?:zurich|zürich|geneva|genève|basel|lausanne|bern)\b", re.I)),
     ("IL", re.compile(r"\b(?:tel aviv|jerusalem|haifa|herzliya)\b", re.I)),
     ("PL", re.compile(r"\b(?:warsaw|warszawa|krakow|kraków|wroclaw|wrocław|gdansk|gdańsk|poznan|poznań)\b", re.I)),
@@ -382,7 +520,70 @@ _CITY_TO_COUNTRY: list[tuple[str, re.Pattern[str]]] = [
 
 _LONDON_RE = re.compile(r"\blondon\b", re.I)
 _PARIS_RE = re.compile(r"\bparis\b", re.I)
+_DUBLIN_RE = re.compile(r"\bdublin\b", re.I)
+_MANCHESTER_RE = re.compile(r"\bmanchester\b", re.I)
+_BIRMINGHAM_RE = re.compile(r"\bbirmingham\b", re.I)
+_MELBOURNE_RE = re.compile(r"\bmelbourne\b", re.I)
+_VANCOUVER_RE = re.compile(r"\bvancouver\b", re.I)
 _CA_PROVINCE_RE = re.compile(r",\s*(?:ON|BC|QC|AB|MB|SK|NS|NB)\b")
+_IND_ISO3_RE = re.compile(r"(?:^|,\s*)IND(?:\s*,|$)")
+_US_EXPLICIT_SUFFIX_RE = re.compile(
+    r"(?:,\s*|\s+-\s+)(?:us|usa|u\.s\.a?\.?|united states(?: of america)?)\s*$",
+    re.I,
+)
+_US_IN_STATE_RE = re.compile(r",\s*IN,\s*(?:us|usa|u\.s\.a?\.?|united states(?: of america)?)\s*$", re.I)
+_MULTI_OFFICE_SPLIT_RE = re.compile(r"\s*[/;|]\s*")
+
+
+def _infer_countries_from_segment(seg: str) -> set[str]:
+    seg = seg.strip()
+    if not seg:
+        return set()
+    has_us_state = bool(
+        _US_STATES_FULL_RE.search(seg)
+        or _US_UNAMBIGUOUS_STATE_ABBR_RE.search(seg)
+        or _US_IN_STATE_RE.search(seg)
+    )
+    has_us_suffix = bool(_US_EXPLICIT_SUFFIX_RE.search(seg))
+    # Explicit single-country US addresses like "Brazil, IN, US", "Peru, NY, US",
+    # "New Delhi, NY, US", or "Dublin, OH, US" contain US towns named after
+    # foreign countries or cities; do not emit non-US codes for them.
+    if has_us_suffix and has_us_state:
+        return {"US"}
+
+    hits: set[str] = set()
+    for code, pat in _EXPLICIT_COUNTRY_PATTERNS:
+        if pat.search(seg):
+            hits.add(code)
+    if _IND_ISO3_RE.search(seg):
+        hits.add("IN")
+
+    if has_us_state or has_us_suffix:
+        hits.add("US")
+
+    is_ca = "CA" in hits or bool(_CA_PROVINCE_RE.search(seg))
+    is_us = "US" in hits
+
+    for code, pat in _CITY_TO_COUNTRY:
+        if pat.search(seg):
+            hits.add(code)
+
+    if _LONDON_RE.search(seg) and not (is_ca or is_us):
+        hits.add("GB")
+    if _PARIS_RE.search(seg) and not is_us:
+        hits.add("FR")
+    if _DUBLIN_RE.search(seg) and not is_us:
+        hits.add("IE")
+    if _MANCHESTER_RE.search(seg) and not is_us:
+        hits.add("GB")
+    if _BIRMINGHAM_RE.search(seg) and not is_us:
+        hits.add("GB")
+    if _MELBOURNE_RE.search(seg) and not is_us:
+        hits.add("AU")
+    if _VANCOUVER_RE.search(seg) and not is_us:
+        hits.add("CA")
+
+    return hits
 
 
 def infer_countries_from_location(loc: str) -> set[str]:
@@ -390,24 +591,8 @@ def infer_countries_from_location(loc: str) -> set[str]:
     if not loc:
         return set()
     hits: set[str] = set()
-    for code, pat in _EXPLICIT_COUNTRY_PATTERNS:
-        if pat.search(loc):
-            hits.add(code)
-
-    # Check city and US state patterns so multi-country strings (e.g. "SF / Bengaluru")
-    # and state-only strings (e.g. "Austin, TX") both get captured accurately.
-    if _US_STATES_FULL_RE.search(loc) or _US_UNAMBIGUOUS_STATE_ABBR_RE.search(loc):
-        hits.add("US")
-
-    for code, pat in _CITY_TO_COUNTRY:
-        if pat.search(loc):
-            hits.add(code)
-
-    if _LONDON_RE.search(loc) and not ("CA" in hits or _CA_PROVINCE_RE.search(loc)):
-        hits.add("GB")
-    if _PARIS_RE.search(loc) and "US" not in hits:
-        hits.add("FR")
-
+    for seg in _MULTI_OFFICE_SPLIT_RE.split(loc):
+        hits.update(_infer_countries_from_segment(seg))
     return hits
 
 

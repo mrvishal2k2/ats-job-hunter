@@ -27,6 +27,7 @@ import requests  # noqa: E402
 
 from source import fetchers  # noqa: E402
 from source.schema import Job  # noqa: E402
+from source.signals import DESCRIPTION_PLATFORMS  # noqa: E402
 
 JOB_FIELDS = [
     "platform",
@@ -45,20 +46,38 @@ JOB_FIELDS = [
 ]
 
 FETCHERS = {
+    "adp": fetchers.fetch_adp,
     "ashby": fetchers.fetch_ashby,
     "bamboohr": fetchers.fetch_bamboohr,
+    "beisen": fetchers.fetch_beisen,
+    "bizneo": fetchers.fetch_bizneo,
     "breezy": fetchers.fetch_breezy,
+    "careerplug": fetchers.fetch_careerplug,
+    "catsone": fetchers.fetch_catsone,
+    "clearcompany": fetchers.fetch_clearcompany,
     "cornerstone": fetchers.fetch_cornerstone,
     "dayforce": fetchers.fetch_dayforce,
     "gem": fetchers.fetch_gem,
     "greenhouse": fetchers.fetch_greenhouse,
+    "gupy": fetchers.fetch_gupy,
     "herp": fetchers.fetch_herp,
+    "hireology": fetchers.fetch_hireology,
+    "hiringthing": fetchers.fetch_hiringthing,
+    "hrmos": fetchers.fetch_hrmos,
     "icims": fetchers.fetch_icims,
+    "isolved": fetchers.fetch_isolved,
+    "applicantpro": fetchers.fetch_applicantpro,
     "jazzhr": fetchers.fetch_jazzhr,
     "jobvite": fetchers.fetch_jobvite,
     "join": fetchers.fetch_join,
     "keka": fetchers.fetch_keka,
     "lever": fetchers.fetch_lever,
+    "manatal": fetchers.fetch_manatal,
+    "onlyfy": fetchers.fetch_onlyfy,
+    "onapply": fetchers.fetch_onapply,
+    "oracle": fetchers.fetch_oracle,
+    "paycom": fetchers.fetch_paycom,
+    "paylocity": fetchers.fetch_paylocity,
     "personio": fetchers.fetch_personio,
     "pinpoint": fetchers.fetch_pinpoint,
     "recruitee": fetchers.fetch_recruitee,
@@ -66,24 +85,114 @@ FETCHERS = {
     "rippling": fetchers.fetch_rippling,
     "smartrecruiters": fetchers.fetch_smartrecruiters,
     "softgarden": fetchers.fetch_softgarden,
+    "successfactors": fetchers.fetch_successfactors,
+    "talentio": fetchers.fetch_talentio,
     "teamtailor": fetchers.fetch_teamtailor,
+    "ukg": fetchers.fetch_ukg,
     "workable": fetchers.fetch_workable,
     "workday": fetchers.fetch_workday,
+    "zohorecruit": fetchers.fetch_zohorecruit,
 }
+
+
+def _split_comma_patterns(raw: str) -> list[str]:
+    """Split on unescaped commas outside (...), [...], and {...}."""
+    parts: list[str] = []
+    buf: list[str] = []
+    paren = 0
+    bracket = 0
+    brace = 0
+    escaped = False
+    for ch in raw:
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            continue
+        if ch == "\\":
+            buf.append(ch)
+            escaped = True
+            continue
+        if ch == "[" and bracket == 0:
+            bracket = 1
+        elif ch == "]" and bracket == 1:
+            bracket = 0
+        elif bracket == 0:
+            if ch == "(":
+                paren += 1
+            elif ch == ")" and paren > 0:
+                paren -= 1
+            elif ch == "{":
+                brace += 1
+            elif ch == "}" and brace > 0:
+                brace -= 1
+            elif ch == "," and paren == 0 and brace == 0:
+                parts.append("".join(buf))
+                buf = []
+                continue
+        buf.append(ch)
+    parts.append("".join(buf))
+    return parts
 
 
 def _parse_patterns(raw_items: list[str]) -> list[re.Pattern[str]]:
     patterns: list[re.Pattern[str]] = []
     for item in raw_items:
-        for part in item.split(","):
+        for part in _split_comma_patterns(item):
             cleaned = part.strip()
             if not cleaned:
                 continue
             try:
                 patterns.append(re.compile(cleaned, re.I))
-            except re.error:
+            except re.error as exc:
+                print(
+                    f"[warn] invalid regex {cleaned!r} ({exc}); falling back to literal match",
+                    file=sys.stderr,
+                )
                 patterns.append(re.compile(re.escape(cleaned), re.I))
     return patterns
+
+
+def _load_target_names(targets_path: str | None) -> dict[tuple[str, str], str]:
+    names: dict[tuple[str, str], str] = {}
+    if not targets_path:
+        return names
+    path = Path(targets_path)
+    text = path.read_text(encoding="utf-8-sig")
+    stripped = text.lstrip()
+    is_jsonl = path.suffix.lower() == ".jsonl" or stripped.startswith("{")
+    if is_jsonl:
+        for line in text.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            plat = (row.get("platform") or "").strip().lower()
+            slug = (row.get("slug") or row.get("company_slug") or "").strip()
+            cname = (row.get("company_name") or "").strip()
+            if plat and slug and cname:
+                names[(plat, slug)] = cname
+    else:
+        for row in csv.DictReader(text.splitlines()):
+            plat = (row.get("platform") or "").strip().lower()
+            slug = (row.get("slug") or row.get("company_slug") or "").strip()
+            cname = (row.get("company_name") or "").strip()
+            if plat and slug and cname:
+                names[(plat, slug)] = cname
+    return names
+
+
+def _dedupe_locations(locations: list[str]) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    for loc in locations:
+        cleaned = str(loc or "").strip()
+        if not cleaned:
+            continue
+        key = cleaned.lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(cleaned)
+    return out
 
 
 def _parse_targets(targets_path: str | None, inline_targets: list[str]) -> list[tuple[str, str]]:
@@ -190,6 +299,18 @@ def _parse_posted_date(posted_at: str | None) -> date | None:
             return date(year, month, day)
         except ValueError:
             return None
+    m_dmy = re.match(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})$", val)
+    if m_dmy:
+        day, month, year = (int(part) for part in m_dmy.groups())
+        try:
+            return date(year, month, day)
+        except ValueError:
+            return None
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%d %b %Y", "%d %B %Y"):
+        try:
+            return datetime.strptime(val, fmt).date()
+        except ValueError:
+            continue
     return None
 
 
@@ -354,7 +475,10 @@ def _hydrate_job(
         return True
     if plat == "join" and job.apply_url:
         id_param = job.apply_url.rstrip("/").rsplit("/", 1)[-1]
-        job.description = fetchers._join_description(target_slug, id_param, session)
+        desc, posted_at = fetchers._join_detail(target_slug, id_param, session)
+        job.description = desc
+        if not job.posted_at and posted_at:
+            job.posted_at = posted_at
         return True
     return False
 
@@ -435,6 +559,22 @@ def main() -> int:
         help="drop jobs whose title/description matches any pattern after hydration (repeatable or comma-separated)",
     )
     parser.add_argument(
+        "--keep-missing-desc",
+        action="store_true",
+        help="when --include-desc is set, retain jobs whose description is null (for manual verification) instead of dropping them",
+    )
+    parser.add_argument(
+        "--workday-search",
+        default="",
+        help="optional searchText passed to Workday boards (speeds up large enterprise tenants)",
+    )
+    parser.add_argument(
+        "--workday-country",
+        action="append",
+        default=[],
+        help="optional country name(s) (e.g. India, 'United States') resolved via Workday facets before paginating (repeatable or comma-separated)",
+    )
+    parser.add_argument(
         "--plain-text",
         dest="plain_text",
         action="store_true",
@@ -473,6 +613,7 @@ def main() -> int:
         parser.error("provide --targets and/or at least one --target <platform>:<slug>")
     if args.max_boards and args.max_boards > 0:
         targets = targets[: args.max_boards]
+    target_names = _load_target_names(args.targets)
 
     include_title = _parse_patterns(args.include_title)
     exclude_title = _parse_patterns(args.exclude_title)
@@ -480,6 +621,12 @@ def main() -> int:
     exclude_location = _parse_patterns(args.exclude_location)
     include_desc = _parse_patterns(args.include_desc)
     exclude_desc = _parse_patterns(args.exclude_desc)
+    workday_countries = [
+        part.strip()
+        for raw in args.workday_country
+        for part in _split_comma_patterns(raw)
+        if part.strip()
+    ]
     seen_path = Path(args.seen_file) if args.seen_file else None
     seen_keys = _load_seen(seen_path)
     today_utc = datetime.now(timezone.utc).date()
@@ -500,16 +647,69 @@ def main() -> int:
         # which hides multi-office/remote locations. When location or description
         # filtering needs that metadata, request content=true (one list request)
         # instead of N+1 detail calls.
-        want_content = platform == "greenhouse" and bool(
-            location_pats or exclude_location or include_desc or exclude_desc
-        )
-        try:
-            jobs = fetcher(
-                target_slug,
-                session,
-                fetch_details=False,
-                with_descriptions=want_content,
+        # Manatal, CareerPlug, and Paylocity also expose descriptions in the
+        # same list response (zero extra requests).
+        if platform == "greenhouse":
+            want_content = bool(
+                location_pats or exclude_location or include_desc or exclude_desc
             )
+        elif platform in (
+            "manatal",
+            "careerplug",
+            "paylocity",
+            "zohorecruit",
+            "hiringthing",
+            "oracle",
+            "clearcompany",
+            "hrmos",
+            "paycom",
+            "successfactors",
+            "beisen",
+        ):
+            want_content = bool(
+                args.hydrate_details or include_desc or exclude_desc
+            )
+        else:
+            want_content = False
+        try:
+            if platform == "workday" and (args.workday_search or workday_countries):
+                applied_facets = None
+                if workday_countries:
+                    facets, facet_cnt = fetchers.workday_location_country_facets(
+                        target_slug, workday_countries, session
+                    )
+                    if facets:
+                        applied_facets = facets
+                        print(
+                            f"[info] workday:{target_slug}: facet filter {list(facets.keys())[0]} "
+                            f"({sum(len(v) for v in facets.values())} ids, est_total={facet_cnt})",
+                            file=sys.stderr,
+                            flush=True,
+                        )
+                jobs = fetcher(
+                    target_slug,
+                    session,
+                    fetch_details=False,
+                    with_descriptions=want_content,
+                    search_text=args.workday_search,
+                    applied_facets=applied_facets,
+                )
+                if jobs is None and applied_facets:
+                    # Fall back cleanly if the tenant rejects the applied facet.
+                    jobs = fetcher(
+                        target_slug,
+                        session,
+                        fetch_details=False,
+                        with_descriptions=want_content,
+                        search_text=args.workday_search,
+                    )
+            else:
+                jobs = fetcher(
+                    target_slug,
+                    session,
+                    fetch_details=False,
+                    with_descriptions=want_content,
+                )
         except Exception as exc:
             boards_failed += 1
             print(f"[error] {platform}:{target_slug}: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
@@ -521,9 +721,28 @@ def main() -> int:
 
         boards_ok += 1
         raw_fetched += len(jobs)
+        if platform == "workday" and len(jobs) >= 2000:
+            print(
+                f"[warn] {platform}:{target_slug}: fetched {len(jobs)} jobs (Workday 2,000-offset cap reached; results may be truncated)",
+                file=sys.stderr,
+                flush=True,
+            )
+        elif platform == "teamtailor" and len(jobs) == 100:
+            print(
+                f"[warn] {platform}:{target_slug}: fetched 100 jobs (Teamtailor RSS feed cap reached; results may be truncated)",
+                file=sys.stderr,
+                flush=True,
+            )
 
+        fallback_name = target_names.get((platform, target_slug), "")
         board_kept = 0
         for job in jobs:
+            if job.title and "\xa0" in job.title:
+                job.title = job.title.replace("\xa0", " ")
+            if not (job.company_name or "").strip() and fallback_name:
+                job.company_name = fallback_name
+            if job.locations:
+                job.locations = _dedupe_locations(job.locations)
             key = (job.platform, job.company_slug, job.job_id)
             if key in dedup_seen or key in seen_keys:
                 continue
@@ -559,7 +778,7 @@ def main() -> int:
                 board_kept += 1
 
         print(
-            f"[ok] {platform}:{target_slug}: fetched={len(jobs)}, kept={board_kept}",
+            f"[ok] {platform}:{target_slug}: fetched={len(jobs)}, pass1_kept={board_kept}",
             file=sys.stderr,
             flush=True,
         )
@@ -595,8 +814,11 @@ def main() -> int:
     dropped_stale = 0
     dropped_desc = 0
     dropped_location = 0
-    skipped_unhydrated = 0
+    skipped_unhydrated_budget = 0
+    skipped_no_desc_platform = 0
     for job, _ in surviving:
+        if job.locations:
+            job.locations = _dedupe_locations(job.locations)
         if (location_pats or exclude_location) and not _passes_location_filters(
             job, location_pats, exclude_location, args.include_remote
         ):
@@ -609,10 +831,13 @@ def main() -> int:
             job.description = _clean_description(job.description)
         if include_desc or exclude_desc:
             if include_desc and job.description is None:
-                # The --max-hydrate budget ran out before this posting could be
-                # screened. Report it instead of silently counting it as a
-                # description rejection.
-                skipped_unhydrated += 1
+                if args.keep_missing_desc:
+                    emitted_jobs.append(job)
+                    continue
+                if job.platform in DESCRIPTION_PLATFORMS:
+                    skipped_unhydrated_budget += 1
+                else:
+                    skipped_no_desc_platform += 1
                 continue
             haystack = f"{job.title or ''}\n{job.description or ''}"
             if include_desc and not any(p.search(haystack) for p in include_desc):
@@ -646,6 +871,8 @@ def main() -> int:
     if args.update_seen and seen_path is not None and emitted_jobs:
         _append_seen(seen_path, emitted_jobs)
 
+    unverifiable_no_desc = sum(1 for j in emitted_jobs if not j.description)
+    undated = sum(1 for j in emitted_jobs if not j.posted_at)
     extra = []
     if dropped_location:
         extra.append(f"dropped_location={dropped_location}")
@@ -653,10 +880,18 @@ def main() -> int:
         extra.append(f"dropped_stale={dropped_stale}")
     if dropped_desc:
         extra.append(f"dropped_desc={dropped_desc}")
-    if skipped_unhydrated:
+    if skipped_unhydrated_budget:
         extra.append(
-            f"skipped_unhydrated={skipped_unhydrated} (raise --max-hydrate to screen them)"
+            f"skipped_unhydrated_budget={skipped_unhydrated_budget} (raise --max-hydrate to screen them)"
         )
+    if skipped_no_desc_platform:
+        extra.append(
+            f"skipped_no_desc_platform={skipped_no_desc_platform} (platform exposes no description; use --keep-missing-desc to retain)"
+        )
+    if unverifiable_no_desc:
+        extra.append(f"no_desc={unverifiable_no_desc}")
+    if undated:
+        extra.append(f"undated={undated}")
     suffix = f", {', '.join(extra)}" if extra else ""
     print(
         f"[done] boards={boards_ok} ok, {boards_failed} failed/missing, "

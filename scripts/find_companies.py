@@ -27,7 +27,7 @@ PACK_ROOT = Path(__file__).resolve().parents[1]
 if str(PACK_ROOT) not in sys.path:
     sys.path.insert(0, str(PACK_ROOT))
 
-from source.signals import DESCRIPTION_PLATFORMS  # noqa: E402
+from source.signals import DESCRIPTION_PLATFORMS, is_ats_or_third_party_host  # noqa: E402
 
 ATS_DIR = PACK_ROOT / "ats"
 MASTER_CSV = PACK_ROOT / "data" / "all_comp.csv"
@@ -205,6 +205,13 @@ def _matches_domain_filter(domain: str, filters: list[str]) -> bool:
     return False
 
 
+_AGENCY_NAME_RE = re.compile(
+    r"\b(?:recruit(?:ing|ment|ers?)|staffing|manpower|headhunt\w*|placement\w*|"
+    r"hr\s+solutions|talent\s+solutions|consultancy|executive\s+search)\b",
+    re.I,
+)
+
+
 def _filter_rows(
     rows: list[dict[str, str]],
     signals: dict[tuple[str, str], dict[str, str]],
@@ -212,9 +219,11 @@ def _filter_rows(
     domain_filters: list[str] | None = None,
     country_filters: list[str] | None = None,
     min_jobs: int | None = None,
+    max_open_jobs: int | None = None,
     has_remote: bool = False,
     dept_filters: list[str] | None = None,
     max_countries: int | None = None,
+    exclude_agencies: bool = False,
 ) -> list[dict[str, str]]:
     want_countries = {c.upper() for c in (country_filters or []) if c.strip()}
     dept_pats: list[re.Pattern[str]] = []
@@ -243,6 +252,18 @@ def _filter_rows(
                 if int(open_jobs_raw) < min_jobs:
                     continue
             except (TypeError, ValueError):
+                continue
+
+        if max_open_jobs is not None and open_jobs_raw:
+            try:
+                if int(open_jobs_raw) > max_open_jobs:
+                    continue
+            except (TypeError, ValueError):
+                pass
+
+        if exclude_agencies:
+            label = f"{row.get('company_name', '')} {row.get('slug', '')}"
+            if _AGENCY_NAME_RE.search(label):
                 continue
 
         if want_countries or max_countries is not None:
@@ -278,6 +299,8 @@ def _search_rows(
         name = row["company_name"].lower()
         slug = row["slug"].lower()
         domain = (row.get("domain") or "").lower()
+        if domain and is_ats_or_third_party_host(domain):
+            domain = ""
         display = row["company_name"] or row["slug"]
         indexed.append(
             (row, name, slug, domain, _norm(name), _norm(slug), _norm(domain), display)
@@ -369,7 +392,10 @@ def _write_table(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Search or sample packaged ATS boards by company name, slug, domain, or hiring signals."
+        description=(
+            "Search or sample packaged ATS boards by company name, slug, domain, "
+            "or hiring signals. Exit code 0 when >=1 board matches, 1 when 0 match."
+        )
     )
     parser.add_argument(
         "--query",
@@ -413,6 +439,23 @@ def main() -> int:
         type=int,
         default=None,
         help="filter to boards with open_jobs >= N in board_signals.csv",
+    )
+    parser.add_argument(
+        "--max-open-jobs",
+        type=int,
+        default=None,
+        help="exclude boards with open_jobs > N in board_signals.csv (suppresses mega staffing boards)",
+    )
+    parser.add_argument(
+        "--exclude-agencies",
+        action="store_true",
+        help="opt-in heuristic to exclude obvious recruiting/staffing agency names & slugs",
+    )
+    parser.add_argument(
+        "--per-platform-cap",
+        type=int,
+        default=None,
+        help="cap emitted boards per ATS platform so large platforms do not crowd out smaller ones",
     )
     parser.add_argument(
         "--has-remote",
@@ -475,9 +518,11 @@ def main() -> int:
         or args.has_descriptions
         or country_filters
         or args.min_jobs is not None
+        or args.max_open_jobs is not None
         or args.has_remote
         or dept_filters
         or args.max_countries is not None
+        or args.exclude_agencies
     )
     if not has_any_filter:
         parser.error("provide at least one --query, --names-file, --sample, or filter flag")
@@ -486,6 +531,7 @@ def main() -> int:
     needs_signals = bool(
         country_filters
         or args.min_jobs is not None
+        or args.max_open_jobs is not None
         or args.has_remote
         or dept_filters
         or args.max_countries is not None
@@ -509,13 +555,16 @@ def main() -> int:
         domain_filters=domain_filters,
         country_filters=country_filters,
         min_jobs=args.min_jobs,
+        max_open_jobs=args.max_open_jobs,
         has_remote=args.has_remote,
         dept_filters=dept_filters,
         max_countries=args.max_countries,
+        exclude_agencies=args.exclude_agencies,
     )
 
     include_query = bool(queries)
     unmatched: list[str] = []
+    filtered_out: list[str] = []
 
     if queries:
         results, unmatched = _search_rows(
@@ -524,6 +573,16 @@ def main() -> int:
             exact=args.exact,
             max_per_query=max(0, effective_per_query),
         )
+        if unmatched and len(filtered_rows) < len(rows):
+            _unfiltered_hits, truly_unmatched = _search_rows(
+                rows,
+                unmatched,
+                exact=args.exact,
+                max_per_query=1,
+            )
+            truly_set = set(truly_unmatched)
+            filtered_out = [q for q in unmatched if q not in truly_set]
+            unmatched = truly_unmatched
     else:
         results = filtered_rows
         if args.sample is None and (needs_signals or args.with_signals):
@@ -542,6 +601,17 @@ def main() -> int:
         rng = random.Random(args.seed)
         if len(results) > args.sample:
             results = rng.sample(results, args.sample)
+
+    if args.per_platform_cap is not None and args.per_platform_cap > 0:
+        plat_counts: dict[str, int] = {}
+        capped: list[dict[str, str]] = []
+        for r in results:
+            p = r["platform"].lower()
+            if plat_counts.get(p, 0) >= args.per_platform_cap:
+                continue
+            plat_counts[p] = plat_counts.get(p, 0) + 1
+            capped.append(r)
+        results = capped
 
     effective_limit = args.limit
     if effective_limit is None and args.sample is None:
@@ -583,6 +653,11 @@ def main() -> int:
         if out is not sys.stdout:
             out.close()
 
+    if filtered_out:
+        print(
+            f"[find_companies] filtered out by active flags ({len(filtered_out)}): {', '.join(filtered_out)}",
+            file=sys.stderr,
+        )
     if unmatched:
         print(
             f"[find_companies] unmatched ({len(unmatched)}): {', '.join(unmatched)}",

@@ -90,9 +90,19 @@ def _rfc822_to_iso(text: str | None) -> str | None:
         m = re.search(r"(\d{4})", text)
         return m.group(1) if m else None
 
+def _teamtailor_rss_url(slug: str) -> str:
+    raw = (slug or "").strip().rstrip("/")
+    if raw.endswith("/jobs.rss"):
+        return raw if raw.startswith("http") else f"https://{raw}"
+    if raw.startswith("http://") or raw.startswith("https://"):
+        return f"{raw}/jobs.rss"
+    if "." in raw:
+        return f"https://{raw}/jobs.rss"
+    return f"https://{raw}.teamtailor.com/jobs.rss"
+
 def fetch_teamtailor(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
     r = session.get(
-        f"https://{slug}.teamtailor.com/jobs.rss",
+        _teamtailor_rss_url(slug),
         headers=UA,
         timeout=30,
     )

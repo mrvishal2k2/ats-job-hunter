@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Recruiterbox / Trakstar Hire and its board slug is in [`../ats/recruiterbox.csv`](../ats/recruiterbox.csv). The CSV has **700** boards for this ATS.
+Use this when a company is on Recruiterbox / Trakstar Hire and its board slug is in [`../ats/recruiterbox.csv`](../ats/recruiterbox.csv). The CSV has **805** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Recruiterbox / Trakstar Hire and its board slug is
 | Board URL | https://{slug}.hire.trakstar.com |
 | Slug format | client name used in `<slug>.hire.trakstar.com` (also the `client_name` query parameter) |
 | Example slug | `twonice` (#twiceasnice Recruiting) |
-| Boards in pack | 700 |
+| Boards in pack | 805 |
 
 ## Endpoint / request
 

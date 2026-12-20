@@ -76,9 +76,11 @@ def _platform_host(platform: str, slug: str) -> str:
         parts = slug.split(".")
         if len(parts) >= 2:
             return f"{parts[0]}.{parts[1]}.myworkdayjobs.com".lower()
+    if platform == "oracle" and "|" in slug:
+        return slug.split("|", 1)[0].lower()
     if platform in {
-        "bamboohr", "breezy", "cornerstone", "icims", "jazzhr", "keka",
-        "personio", "pinpoint", "recruitee", "recruiterbox", "softgarden", "teamtailor",
+        "applicantpro", "bamboohr", "beisen", "bizneo", "breezy", "careerplug", "catsone", "clearcompany", "cornerstone", "gupy", "hiringthing", "hrmos", "icims", "isolved", "jazzhr", "keka",
+        "onlyfy", "onapply", "personio", "pinpoint", "recruitee", "recruiterbox", "softgarden", "successfactors", "talentio", "teamtailor", "ukg", "zohorecruit",
     }:
         return f"{platform}:{slug.lower()}"
     return platform
@@ -538,7 +540,7 @@ def main() -> int:
     parser.add_argument(
         "--all",
         action="store_true",
-        help="enrich all 24 platforms (sequential per platform; use --refresh-days to resume)",
+        help="enrich all platforms (sequential per platform; use --refresh-days to resume)",
     )
     parser.add_argument("--max-boards", type=int, help="cap boards probed per platform")
     parser.add_argument("--seed", type=int, help="random seed when sampling with --max-boards")

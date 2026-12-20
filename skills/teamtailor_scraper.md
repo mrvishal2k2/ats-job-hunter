@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Teamtailor and its board slug is in [`../ats/teamtailor.csv`](../ats/teamtailor.csv). The CSV has **3,431** boards for this ATS.
+Use this when a company is on Teamtailor and its board slug is in [`../ats/teamtailor.csv`](../ats/teamtailor.csv). The CSV has **4,634** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Teamtailor and its board slug is in [`../ats/teamt
 | Board URL | https://{slug}.teamtailor.com |
 | Slug format | company subdomain used in `<slug>.teamtailor.com` |
 | Example slug | `nordddb` (NORD) |
-| Boards in pack | 3,431 |
+| Boards in pack | 4,634 |
 
 ## Endpoint / request
 
@@ -24,7 +24,7 @@ One unauthenticated GET against the public RSS feed.
 
 ## Pagination
 
-None observed; the RSS feed contains the published jobs.
+None; the public RSS feed caps output at 100 published jobs (`run_batch.py` warns when a board returns exactly 100).
 
 ## Response mapping
 

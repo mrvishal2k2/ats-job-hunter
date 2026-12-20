@@ -76,12 +76,47 @@ def _ms_to_iso(ms) -> str | None:
 def _detail_sleep():
     time.sleep(0.05)
 
+def _lever_description(j: dict) -> str | None:
+    parts: list[str] = []
+    desc = (j.get("description") or "").strip()
+    if desc:
+        parts.append(desc)
+    for item in j.get("lists") or []:
+        if not isinstance(item, dict):
+            continue
+        heading = (item.get("text") or "").strip()
+        content = (item.get("content") or "").strip()
+        if heading and content:
+            parts.append(f"<h3>{html.escape(heading)}</h3>\n{content}")
+        elif content:
+            parts.append(content)
+        elif heading:
+            parts.append(html.escape(heading))
+    additional = (j.get("additional") or "").strip()
+    if additional:
+        parts.append(additional)
+    return "\n".join(parts) or None
+
+def _lever_token(slug: str) -> str:
+    token = (slug or "").strip().rstrip("/")
+    if "lever.co/" in token:
+        token = token.split("lever.co/", 1)[1]
+        token = token.split("/", 1)[0]
+    return token
+
+def _lever_request(session: requests.Session, path: str) -> requests.Response:
+    last: requests.Response | None = None
+    for base in ("https://api.lever.co", "https://api.eu.lever.co"):
+        r = session.get(f"{base}{path}", headers=UA, timeout=30)
+        last = r
+        if r.status_code != 404:
+            return r
+    assert last is not None
+    return last
+
 def fetch_lever(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
-    r = session.get(
-        f"https://api.lever.co/v0/postings/{slug}?mode=json",
-        headers=UA,
-        timeout=30,
-    )
+    token = _lever_token(slug)
+    r = _lever_request(session, f"/v0/postings/{token}?mode=json")
     if r.status_code == 404:
         return None
     r.raise_for_status()
@@ -98,7 +133,7 @@ def fetch_lever(slug: str, session: requests.Session, fetch_details: bool = Fals
         jobs.append(
             Job(
                 platform="lever",
-                company_slug=slug,
+                company_slug=token,
                 company_name=None,
                 job_id=j.get("id") or "",
                 title=(j.get("text") or "").strip(),
@@ -107,33 +142,31 @@ def fetch_lever(slug: str, session: requests.Session, fetch_details: bool = Fals
                 is_remote=workplace == "remote"
                 or any("remote" in str(l).lower() for l in locs),
                 employment_type=cats.get("commitment"),
-                apply_url=j.get("applyUrl") or j.get("hostedUrl") or "",
+                apply_url=j.get("hostedUrl") or j.get("applyUrl") or "",
                 posted_at=_ms_to_iso(j.get("createdAt")),
-                description=j.get("description") or None,
+                description=_lever_description(j),
                 scraped_at=_now(),
             )
         )
     if with_descriptions:
         for job in jobs:
             if not job.description:
-                job.description = lever_job_detail(slug, job.job_id, session)
+                job.description = lever_job_detail(token, job.job_id, session)
                 _detail_sleep()
     return jobs
 
 def lever_job_detail(slug: str, posting_id: str, session: requests.Session) -> str | None:
     if not posting_id:
         return None
-    r = session.get(
-        f"https://api.lever.co/v0/postings/{slug}/{posting_id}?mode=json",
-        headers=UA,
-        timeout=30,
-    )
+    token = _lever_token(slug)
+    r = _lever_request(session, f"/v0/postings/{token}/{posting_id}?mode=json")
     if r.status_code != 200:
         return None
     try:
-        return (r.json() or {}).get("description")
+        data = r.json() or {}
     except ValueError:
         return None
+    return _lever_description(data) if isinstance(data, dict) else None
 
 
 def _make_session() -> requests.Session:

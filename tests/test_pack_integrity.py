@@ -17,14 +17,14 @@ class PackIntegrityTests(unittest.TestCase):
     def test_manifest_and_board_counts_match_csvs_and_jsonl(self) -> None:
         manifest = json.loads((PACK_ROOT / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "ats-job-hunter")
-        self.assertEqual(manifest["platform_count"], 24)
+        self.assertEqual(manifest["platform_count"], 46)
 
         csv_counts: dict[str, int] = {}
         for path in sorted((PACK_ROOT / "ats").glob("*.csv")):
             with path.open(newline="", encoding="utf-8") as handle:
                 csv_counts[path.stem] = sum(1 for _ in csv.DictReader(handle))
 
-        self.assertEqual(len(csv_counts), 24)
+        self.assertEqual(len(csv_counts), 46)
         for entry in manifest["platforms"]:
             plat = entry["platform"]
             self.assertEqual(entry["boards"], csv_counts[plat], f"Mismatch for {plat}")
@@ -48,7 +48,9 @@ class PackIntegrityTests(unittest.TestCase):
         readme = (PACK_ROOT / "README.md").read_text(encoding="utf-8")
 
         self.assertIn(f"**{total:,} indexed public employer career boards", readme)
-        self.assertIn("About **80,508** of those boards had at least one open job", readme)
+        with (PACK_ROOT / "data" / "board_signals.csv").open(newline="", encoding="utf-8-sig") as handle:
+            open_boards = sum(1 for r in csv.DictReader(handle) if int((r.get("open_jobs") or "0") or 0) >= 1)
+        self.assertIn(f"About **{open_boards:,}** of those boards had at least one open job", readme)
         self.assertIn("python3 -m venv .venv", readme)
         self.assertNotIn("117,137", readme)
 

@@ -220,6 +220,90 @@ class FindCompaniesTests(unittest.TestCase):
             self.assertEqual(out_rows[0]["slug"], "stripe")
             self.assertEqual(out_rows[0]["hiring_countries"], "US|IN")
 
+    def test_filtered_out_reported_separately_and_paas_domain_ignored(self) -> None:
+        rows = [
+            {"platform": "greenhouse", "slug": "voy", "company_name": "Voy", "domain": "voy-careers-cms.vercel.app"},
+        ]
+        res, unmatched = find_companies._search_rows(rows, ["vercel"])
+        self.assertEqual(res, [])
+        self.assertEqual(unmatched, ["vercel"])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            sig_csv = tmp / "signals.csv"
+            sig_csv.write_text(
+                "platform,slug,open_jobs,hiring_countries,has_remote,departments,last_checked\n"
+                "greenhouse,stripe,25,US|IN|GB|DE|FR,true,Engineering,2026-12-14\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--signals", str(sig_csv),
+                    "--query", "stripe",
+                    "--query", "NoSuchCompanyZZZ",
+                    "--country", "IN",
+                    "--max-countries", "2",
+                    "--exact",
+                ],
+                cwd="/tmp",
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("filtered out by active flags (1): stripe", proc.stderr)
+            self.assertIn("unmatched (1): NoSuchCompanyZZZ", proc.stderr)
+
+    def test_max_open_jobs_exclude_agencies_and_per_platform_cap(self) -> None:
+        rows = [
+            {"platform": "smartrecruiters", "slug": "adeeba", "company_name": "Adeeba Staffing", "domain": ""},
+            {"platform": "smartrecruiters", "slug": "sr1", "company_name": "Alpha Corp", "domain": ""},
+            {"platform": "smartrecruiters", "slug": "sr2", "company_name": "Beta Corp", "domain": ""},
+            {"platform": "greenhouse", "slug": "gh1", "company_name": "Gamma", "domain": ""},
+        ]
+        sigs = {
+            ("smartrecruiters", "adeeba"): {"open_jobs": "23736", "hiring_countries": "IN", "has_remote": "false", "departments": ""},
+            ("smartrecruiters", "sr1"): {"open_jobs": "50", "hiring_countries": "IN", "has_remote": "false", "departments": ""},
+            ("smartrecruiters", "sr2"): {"open_jobs": "40", "hiring_countries": "IN", "has_remote": "false", "departments": ""},
+            ("greenhouse", "gh1"): {"open_jobs": "30", "hiring_countries": "IN", "has_remote": "false", "departments": ""},
+        }
+        kept = find_companies._filter_rows(rows, sigs, max_open_jobs=1000, exclude_agencies=True)
+        self.assertEqual([r["slug"] for r in kept], ["sr1", "sr2", "gh1"])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            sig_csv = tmp / "signals.csv"
+            sig_csv.write_text(
+                "platform,slug,open_jobs,hiring_countries,has_remote,departments,last_checked\n"
+                "smartrecruiters,AdeebaEServicesPvtLtd,23736,IN,false,,2026-12-15\n"
+                "smartrecruiters,BoschGroup,500,IN,false,,2026-12-15\n"
+                "smartrecruiters,Sutherland,400,IN,false,,2026-12-15\n"
+                "greenhouse,razorpaysoftwareprivatelimited,25,IN,false,,2026-12-15\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--signals", str(sig_csv),
+                    "--country", "IN",
+                    "--max-open-jobs", "1000",
+                    "--per-platform-cap", "1",
+                    "--format", "csv",
+                ],
+                cwd="/tmp",
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            out_rows = list(csv.DictReader(proc.stdout.splitlines()))
+            self.assertEqual(len(out_rows), 2)
+            self.assertEqual({r["platform"] for r in out_rows}, {"smartrecruiters", "greenhouse"})
+            self.assertNotIn("AdeebaEServicesPvtLtd", {r["slug"] for r in out_rows})
+
 
 if __name__ == "__main__":
     unittest.main()

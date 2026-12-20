@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Recruitee and its board slug is in [`../ats/recruitee.csv`](../ats/recruitee.csv). The CSV has **2,763** boards for this ATS.
+Use this when a company is on Recruitee and its board slug is in [`../ats/recruitee.csv`](../ats/recruitee.csv). The CSV has **3,498** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Recruitee and its board slug is in [`../ats/recrui
 | Board URL | https://{slug}.recruitee.com |
 | Slug format | company subdomain used in `<slug>.recruitee.com` |
 | Example slug | `11bitstudios` (11 bit studios) |
-| Boards in pack | 2,763 |
+| Boards in pack | 3,498 |
 
 ## Endpoint / request
 

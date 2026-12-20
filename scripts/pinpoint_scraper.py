@@ -79,6 +79,56 @@ def _html_to_text(html_text: str | None) -> str | None:
     text = "\n".join(ln for ln in lines if ln)
     return text[:100_000] if text else None
 
+def _pinpoint_location(raw_loc: object) -> str | None:
+    if isinstance(raw_loc, str):
+        parts = [p.strip() for p in raw_loc.split(",") if p.strip()]
+    elif isinstance(raw_loc, dict):
+        parts = []
+        for k in ("city", "state", "province", "country", "name"):
+            val = raw_loc.get(k)
+            if not val:
+                continue
+            for piece in str(val).split(","):
+                piece = piece.strip()
+                if piece:
+                    parts.append(piece)
+    else:
+        return None
+    deduped: list[str] = []
+    seen_parts: set[str] = set()
+    for part in parts:
+        key = part.lower()
+        if key not in seen_parts:
+            seen_parts.add(key)
+            deduped.append(part)
+    return ", ".join(deduped) or None
+
+def _pinpoint_description(j: dict) -> str | None:
+    sections: list[str] = []
+    wt_label = (j.get("workplace_type_text") or j.get("workplace_type") or "").strip()
+    if wt_label:
+        sections.append(f"Work mode: {wt_label}")
+    if j.get("compensation_visible") and j.get("compensation"):
+        comp = _html_to_text(str(j.get("compensation")))
+        if comp:
+            sections.append(f"Compensation: {comp}")
+    for key, header_key, fallback_header in (
+        ("description", None, None),
+        ("key_responsibilities", "key_responsibilities_header", "Key Responsibilities"),
+        ("skills_knowledge_expertise", "skills_knowledge_expertise_header", "Skills, Knowledge and Expertise"),
+        ("benefits", "benefits_header", "Benefits"),
+    ):
+        raw = j.get(key)
+        text = _html_to_text(raw) if raw else None
+        if not text:
+            continue
+        header = ((j.get(header_key) or fallback_header) if header_key else None)
+        if header:
+            sections.append(f"{str(header).strip()}\n{text}")
+        else:
+            sections.append(text)
+    return "\n\n".join(sections) or None
+
 def fetch_pinpoint(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
     r = session.get(
         f"https://{slug}.pinpointhq.com/postings.json",
@@ -101,14 +151,7 @@ def fetch_pinpoint(slug: str, session: requests.Session, fetch_details: bool = F
         dept = job_meta.get("department")
         if isinstance(dept, dict):
             dept = dept.get("name")
-        raw_loc = j.get("location")
-        loc_str = None
-        if isinstance(raw_loc, dict):
-            loc_str = ", ".join(
-                str(raw_loc.get(k)) for k in ("city", "state", "country", "name") if raw_loc.get(k)
-            ) or None
-        elif isinstance(raw_loc, str):
-            loc_str = raw_loc
+        loc_str = _pinpoint_location(j.get("location"))
         ats_id = str(j.get("id") or "")
         if not ats_id or ats_id in seen:
             continue
@@ -126,8 +169,8 @@ def fetch_pinpoint(slug: str, session: requests.Session, fetch_details: bool = F
                 is_remote="remote" in wt or "remote" in str(j.get("employment_type") or "").lower(),
                 employment_type=j.get("employment_type"),
                 apply_url=j.get("url") or "",
-                posted_at=j.get("first_published_at"),
-                description=_html_to_text(j.get("description")),
+                posted_at=j.get("first_published_at") or j.get("published_at"),
+                description=_pinpoint_description(j),
                 scraped_at=_now(),
             )
         )

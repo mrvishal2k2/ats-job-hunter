@@ -229,6 +229,85 @@ class RunBatchTests(unittest.TestCase):
             self.assertEqual(rc2, 0)
             self.assertEqual(out_repeat.read_text(encoding="utf-8"), "")
 
+    def test_parse_patterns_preserves_commas_inside_regex_groups(self) -> None:
+        pats = run_batch._parse_patterns([r"senior[-–,]?engineer,staff\s*\d{1,2},(foo,bar)"])
+        self.assertEqual(len(pats), 3)
+        self.assertTrue(pats[0].search("Senior-Engineer"))
+        self.assertTrue(pats[0].search("Senior,Engineer"))
+        self.assertTrue(pats[1].search("Staff 2"))
+        self.assertTrue(pats[2].search("foo,bar"))
+
+    def test_manatal_inline_desc_company_backfill_loc_dedupe_and_keep_missing_desc(self) -> None:
+        recent = date.today().isoformat()
+        seen_with_desc: dict[str, bool] = {}
+
+        def fake_manatal(slug, session, fetch_details=False, with_descriptions=False):
+            seen_with_desc["manatal"] = with_descriptions
+            return [
+                Job(
+                    platform="manatal",
+                    company_slug=slug,
+                    company_name=None,
+                    job_id="m1",
+                    title="Junior\xa0Java Developer",
+                    locations=["Hyderabad", "Hyderabad"],
+                    is_remote=False,
+                    posted_at=recent,
+                    description="<p>Java Spring Boot role</p>" if with_descriptions else None,
+                    apply_url="https://www.careers-page.com/acme/job/m1",
+                )
+            ]
+
+        def fake_rippling(slug, session, fetch_details=False, with_descriptions=False):
+            return [
+                Job(
+                    platform="rippling",
+                    company_slug=slug,
+                    company_name=None,
+                    job_id="r1",
+                    title="Software Engineer",
+                    locations=["Bengaluru"],
+                    is_remote=False,
+                    posted_at=recent,
+                    description=None,
+                    apply_url="https://ats.rippling.com/acme/jobs/r1",
+                )
+            ]
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            targets = tmp / "targets.csv"
+            targets.write_text(
+                "platform,slug,company_name\nmanatal,acme,Acme Manatal\nrippling,acme,Acme Rippling\n",
+                encoding="utf-8",
+            )
+            out_path = tmp / "out.jsonl"
+            argv = [
+                "run_batch.py",
+                "--targets", str(targets),
+                "--include-desc", "java",
+                "--keep-missing-desc",
+                "--hydrate-details",
+                "--out", str(out_path),
+            ]
+            with (
+                mock.patch.dict(run_batch.FETCHERS, {**run_batch.FETCHERS, "manatal": fake_manatal, "rippling": fake_rippling}),
+                mock.patch.object(sys, "argv", argv),
+            ):
+                rc = run_batch.main()
+
+            self.assertEqual(rc, 0)
+            self.assertTrue(seen_with_desc.get("manatal"))
+            rows = [json.loads(ln) for ln in out_path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(rows), 2)
+            m_row = next(r for r in rows if r["platform"] == "manatal")
+            r_row = next(r for r in rows if r["platform"] == "rippling")
+            self.assertEqual(m_row["company_name"], "Acme Manatal")
+            self.assertEqual(m_row["title"], "Junior Java Developer")
+            self.assertEqual(m_row["locations"], ["Hyderabad"])
+            self.assertEqual(m_row["description"], "Java Spring Boot role")
+            self.assertEqual(r_row["company_name"], "Acme Rippling")
+
 
 if __name__ == "__main__":
     unittest.main()

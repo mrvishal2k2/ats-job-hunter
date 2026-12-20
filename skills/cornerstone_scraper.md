@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Cornerstone OnDemand and its board slug is in [`../ats/cornerstone.csv`](../ats/cornerstone.csv). The CSV has **571** boards for this ATS.
+Use this when a company is on Cornerstone OnDemand and its board slug is in [`../ats/cornerstone.csv`](../ats/cornerstone.csv). The CSV has **712** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Cornerstone OnDemand and its board slug is in [`..
 | Board URL | https://{slug}.csod.com |
 | Slug format | tenant subdomain used in `<slug>.csod.com`; a full career-site URL with `/careersite/<id>/` is also accepted |
 | Example slug | `a-talent` (A-Talent) |
-| Boards in pack | 571 |
+| Boards in pack | 712 |
 
 ## Endpoint / request
 

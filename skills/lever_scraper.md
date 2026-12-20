@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Lever and its board slug is in [`../ats/lever.csv`](../ats/lever.csv). The CSV has **2,267** boards for this ATS.
+Use this when a company is on Lever and its board slug is in [`../ats/lever.csv`](../ats/lever.csv). The CSV has **2,381** boards for this ATS.
 
 ## Board identity
 
@@ -14,12 +14,12 @@ Use this when a company is on Lever and its board slug is in [`../ats/lever.csv`
 | Board URL | https://jobs.lever.co/{slug} |
 | Slug format | Lever site name used in `jobs.lever.co/<slug>` |
 | Example slug | `paytm` (Paytm) |
-| Boards in pack | 2,267 |
+| Boards in pack | 2,381 |
 
 ## Endpoint / request
 
-- `GET https://api.lever.co/v0/postings/{slug}?mode=json`
-- `GET https://api.lever.co/v0/postings/{slug}/{posting_id}?mode=json` (detail fallback, only with `--details` when list `description` is absent)
+- `GET https://api.lever.co/v0/postings/{slug}?mode=json` (falls back to `api.eu.lever.co` on HTTP 404)
+- `GET https://api.lever.co/v0/postings/{slug}/{posting_id}?mode=json` (detail fallback, only with `--details` when list `description` is absent; also tries the EU API)
 
 List request returns JSON including `description` (HTML) on standard feeds. Pass `--details` to fall back to the per-posting detail endpoint only if `description` is absent.
 
@@ -37,13 +37,13 @@ None. The list endpoint returns all postings for the site.
 | `categories.department` | `department` |  |
 | `categories.commitment` | `employment_type` |  |
 | `workplaceType` / `locations` | `is_remote` | `remote`, or any location containing `remote` |
-| `applyUrl` / `hostedUrl` | `apply_url` |  |
+| `hostedUrl` / `applyUrl` | `apply_url` | prefers readable `hostedUrl` |
 | `createdAt` | `posted_at` | ms -> ISO-8601 UTC |
-| `[].description` / detail `description` | `description` | HTML from list feed; `--details` backfills via detail endpoint if missing |
+| `[].description` + `lists` + `additional` | `description` | HTML from list feed; `--details` backfills via detail endpoint if missing |
 
 ## Description availability
 
-Yes, `description` (HTML) is read directly from the list feed when present; `--details` backfills any missing descriptions from the per-posting detail endpoint.
+Yes, `description`, `lists` sections, and `additional` (HTML) are combined directly from the list feed when present; `--details` backfills any missing descriptions from the per-posting detail endpoint.
 
 `--details` behavior: `--details` performs detail requests (sleeping 50 ms between calls) only for postings missing `description` in the list response.
 
@@ -54,7 +54,9 @@ Yes, `description` (HTML) is read directly from the list feed when present; `--d
 ## Quirks / failure modes
 
 - HTTP `404` returns `None` (`[miss]`); a non-list JSON response or `[]` returns an empty list (`[ok]`).
-- The feed exposes `description` (HTML) and `descriptionPlain`; only HTML `description` is mapped.
+- EU boards on `jobs.eu.lever.co` 404 on `api.lever.co`; the fetcher retries `api.eu.lever.co`.
+- `description` combines `description`, `lists` (`text` + `content`), and `additional` so requirements/YOE sections are preserved.
+- `apply_url` prefers `hostedUrl` (the readable JD page) over `applyUrl` (the application form).
 - `company_name` is not exposed by the public feed, so it stays `null`.
 
 ## Run it
@@ -87,7 +89,7 @@ Default output is JSONL (one object per line). `--format csv` flattens `location
   ],
   "is_remote": false,
   "employment_type": "<employment type or null>",
-  "apply_url": "https://jobs.lever.co/paytm/<job_id>/apply",
+  "apply_url": "https://jobs.lever.co/paytm/<job_id>",
   "posted_at": "<ISO-8601 UTC timestamp or null>",
   "description": "<HTML or null>",
   "scraped_at": "<UTC ISO-8601 timestamp>"

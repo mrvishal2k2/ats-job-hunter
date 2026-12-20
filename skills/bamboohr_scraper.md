@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on BambooHR and its board slug is in [`../ats/bamboohr.csv`](../ats/bamboohr.csv). The CSV has **13,502** boards for this ATS.
+Use this when a company is on BambooHR and its board slug is in [`../ats/bamboohr.csv`](../ats/bamboohr.csv). The CSV has **13,581** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on BambooHR and its board slug is in [`../ats/bambooh
 | Board URL | https://{slug}.bamboohr.com |
 | Slug format | company subdomain used in `<slug>.bamboohr.com` |
 | Example slug | `1to1` (1to1 Rehab) |
-| Boards in pack | 13,502 |
+| Boards in pack | 13,581 |
 
 ## Endpoint / request
 

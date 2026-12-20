@@ -182,7 +182,14 @@ def workday_job_detail(slug: str, external_path: str, session: requests.Session)
     detail = _workday_detail(session, base, external_path)
     return (detail or {}).get("description")
 
-def fetch_workday(slug: str, session: requests.Session, fetch_details: bool = False, with_descriptions: bool = False) -> list[Job] | None:
+def fetch_workday(
+    slug: str,
+    session: requests.Session,
+    fetch_details: bool = False,
+    with_descriptions: bool = False,
+    search_text: str = "",
+    applied_facets: dict[str, list[str]] | None = None,
+) -> list[Job] | None:
     # slug format: tenant.shard.site, e.g. intel.wd1.External
     parts = slug.split(".")
     if len(parts) < 3:
@@ -194,9 +201,12 @@ def fetch_workday(slug: str, session: requests.Session, fetch_details: bool = Fa
     offset = 0
     limit = 20
     while True:
+        payload: dict = {"limit": limit, "offset": offset, "searchText": search_text or ""}
+        if applied_facets:
+            payload["appliedFacets"] = applied_facets
         r = session.post(
             f"{base}/jobs",
-            json={"limit": limit, "offset": offset, "searchText": ""},
+            json=payload,
             headers={**UA, "Content-Type": "application/json"},
             timeout=30,
         )
@@ -226,7 +236,7 @@ def fetch_workday(slug: str, session: requests.Session, fetch_details: bool = Fa
             jobs.append(
                 Job(
                     platform="workday",
-                    company_slug=tenant,
+                    company_slug=slug,
                     company_name=tenant,
                     job_id=external_path or jp.get("title", ""),
                     title=(jp.get("title") or "").strip(),

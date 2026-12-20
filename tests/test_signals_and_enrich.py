@@ -47,6 +47,21 @@ class SignalsTests(unittest.TestCase):
         self.assertEqual(signals.infer_countries(["London, ON, Canada"]), ["CA"])
         self.assertEqual(signals.infer_countries(["Paris, TX"]), ["US"])
         self.assertEqual(signals.infer_countries(["Berlin, Deutschland"]), ["DE"])
+        self.assertEqual(signals.infer_countries(["IND"]), ["IN"])
+        self.assertEqual(signals.infer_countries(["Delhi NCR, IND"]), ["IN"])
+        self.assertEqual(signals.infer_countries(["Brazil - Indiana, Brazil, IN, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["Peru - NY, Peru, NY, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["Delhi - NY, New Delhi, NY, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["Dublin - Ohio, Dublin, OH, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["Manchester - NH, Manchester, NH, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["Birmingham - AL, Birmingham, AL, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["Melbourne - FL, Melbourne, FL, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["Vancouver - WA, Vancouver, WA, US"]), ["US"])
+        self.assertEqual(signals.infer_countries(["San Francisco, CA / Bengaluru, India"]), ["IN", "US"])
+        self.assertEqual(signals.normalize_domain("https://voy-careers-cms.vercel.app/jobs"), "")
+        self.assertEqual(signals.normalize_domain("https://static.zohocdn.com/recruit/app.js"), "")
+        self.assertEqual(signals.normalize_domain("https://recruiting.ultipro.ca/ABC/JobBoard/1"), "")
+        self.assertEqual(signals.normalize_domain("https://widget-dot-refer-io.appspot.com/"), "")
 
 
 class EnrichBoardsTests(unittest.TestCase):

@@ -4,7 +4,7 @@
 
 ## When to use this
 
-Use this when a company is on Pinpoint and its board slug is in [`../ats/pinpoint.csv`](../ats/pinpoint.csv). The CSV has **1,642** boards for this ATS.
+Use this when a company is on Pinpoint and its board slug is in [`../ats/pinpoint.csv`](../ats/pinpoint.csv). The CSV has **1,650** boards for this ATS.
 
 ## Board identity
 
@@ -14,7 +14,7 @@ Use this when a company is on Pinpoint and its board slug is in [`../ats/pinpoin
 | Board URL | https://{slug}.pinpointhq.com |
 | Slug format | company subdomain used in `<slug>.pinpointhq.com` |
 | Example slug | `10kai` (10,000 Able Interns 23/24) |
-| Boards in pack | 1,642 |
+| Boards in pack | 1,650 |
 
 ## Endpoint / request
 
@@ -34,20 +34,20 @@ None observed.
 | `data[].title` | `title` |  |
 | slug | `company_name` | feed has no company display name |
 | `data[].job.department.name` | `department` |  |
-| `data[].location` (dict or string) | `locations` |  |
+| `data[].location` (dict or string) | `locations` | case-insensitively deduplicated |
 | `data[].workplace_type` / `employment_type` | `is_remote` | `true` if either contains `remote` |
 | `data[].employment_type` | `employment_type` |  |
 | `data[].url` | `apply_url` |  |
-| `data[].first_published_at` | `posted_at` | nullable |
-| `data[].description` | `description` | HTML -> text |
+| `data[].first_published_at` / `published_at` | `posted_at` | nullable |
+| `description` + `key_responsibilities` + `skills_knowledge_expertise` + `benefits` | `description` | HTML -> text |
 
 ## Description availability
 
-Yes, `description` (HTML converted to text).
+Yes, combines `description`, `key_responsibilities`, `skills_knowledge_expertise`, and `benefits` (plus `workplace_type_text` and visible `compensation`), converted from HTML to plain text.
 
 ## Posted date
 
-`first_published_at` (ISO-8601; `null` when omitted).
+`first_published_at` or `published_at` (ISO-8601; often `null`).
 
 ## Quirks / failure modes
 

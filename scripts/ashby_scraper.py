@@ -81,6 +81,8 @@ def fetch_ashby(slug: str, session: requests.Session, fetch_details: bool = Fals
     for j in data.get("jobs", []):
         locs = [j["location"]] if j.get("location") else []
         locs += [l.get("location") for l in (j.get("secondaryLocations") or []) if l.get("location")]
+        clean_locs = [l for l in locs if l]
+        title = (j.get("title") or "").strip()
         etype = j.get("employmentType") or ""
         jobs.append(
             Job(
@@ -88,10 +90,13 @@ def fetch_ashby(slug: str, session: requests.Session, fetch_details: bool = Fals
                 company_slug=slug,
                 company_name=None,
                 job_id=j.get("id") or "",
-                title=(j.get("title") or "").strip(),
+                title=title,
                 department=j.get("department"),
-                locations=[l for l in locs if l],
-                is_remote=bool(j.get("isRemote")) or (j.get("workplaceType") or "").lower() == "remote",
+                locations=clean_locs,
+                is_remote=bool(j.get("isRemote"))
+                or (j.get("workplaceType") or "").lower() == "remote"
+                or "remote" in title.lower()
+                or any("remote" in str(l).lower() for l in clean_locs),
                 employment_type=etype.replace("FullTime", "Full-time").replace("PartTime", "Part-time") or None,
                 apply_url=j.get("applyUrl") or j.get("jobUrl") or "",
                 posted_at=j.get("publishedAt"),
