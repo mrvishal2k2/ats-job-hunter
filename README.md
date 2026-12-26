@@ -1,5 +1,10 @@
 # ATS Job Hunter
 
+[![CI](https://github.com/mrvishal2k2/ats-job-hunter/actions/workflows/ci.yml/badge.svg)](https://github.com/mrvishal2k2/ats-job-hunter/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/mrvishal2k2/ats-job-hunter)](https://github.com/mrvishal2k2/ats-job-hunter/releases)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 An AI-native conversational job-hunting skill pack and standalone CLI toolkit covering **182,373 indexed public employer career boards across 46 Applicant Tracking Systems (ATS)**.
 
 About **152,489** of those boards had at least one open job when hiring signals were last checked. A listed board can be valid and still have zero openings.
@@ -73,20 +78,20 @@ Why a funnel? Scraping 182,373 boards sequentially would take many hours and flo
 
 ### 4. What the Output Looks Like
 
-At the end of a run the agent presents a ranked table — not a raw dump:
+At the end of a run the agent presents a ranked table — not a raw dump (real live snapshot captured `2026-12-26`; openings change daily):
 
 ```markdown
 | Tier | Company | Title | Location | Remote | Posted | Apply | Notes |
 |---|---|---|---|---|---|---|---|
-| Strong | Acme | Backend Engineer (Java) | Bengaluru, India | No | 2026-12-01 | [Apply](https://acme.example/jobs/123) | Java + Spring Boot, 1-3 YOE |
-| Good | Globex | Software Engineer II | Remote - India | Yes | 2026-11-28 | [Apply](https://globex.example/jobs/456) | Strong Python, light Java |
-| Stretch | Initech | Platform Engineer | Hyderabad, India | Hybrid | 2026-11-20 | [Apply](https://initech.example/jobs/789) | Adjacent stack, 4+ YOE |
+| Strong | Stripe | Backend Engineer, Datalake | Dublin | No | 2026-12-21 | [Apply](https://stripe.com/jobs/search?gh_jid=8318745) | Backend role, live Greenhouse feed |
+| Good | Linear | Solutions Engineer | North America | Yes | 2026-12-15 | [Apply](https://jobs.ashbyhq.com/linear/a8041e0e-350e-47d0-9190-454089216fb8/application) | Remote role, live Ashby feed |
+| Stretch | Stripe | Business Systems Engineer | Dublin | No | 2026-12-16 | [Apply](https://stripe.com/jobs/search?gh_jid=8468513) | Adjacent systems role, Greenhouse feed |
 ```
 
 Each row links straight to the employer's own application page. The underlying machine-readable records are available too:
 
 ```json
-{"platform": "greenhouse", "company_slug": "stripe", "company_name": "Stripe", "job_id": "8138044", "title": "Account Executive, AI Sales", "department": null, "locations": ["San Francisco, CA"], "is_remote": false, "employment_type": null, "apply_url": "https://stripe.com/jobs/search?gh_jid=8138044", "posted_at": "2026-09-18T13:27:51-04:00", "description": null, "scraped_at": "2026-12-10T16:38:20+00:00"}
+{"platform": "greenhouse", "company_slug": "stripe", "company_name": "Stripe", "job_id": "8318745", "title": "Backend Engineer, Datalake", "department": null, "locations": ["Dublin"], "is_remote": false, "employment_type": null, "apply_url": "https://stripe.com/jobs/search?gh_jid=8318745", "posted_at": "2026-12-21T09:31:58-05:00", "description": null, "scraped_at": "2026-12-26T17:44:49.298171+00:00"}
 ```
 
 ---
@@ -138,16 +143,32 @@ python3 scripts/workday_scraper.py wasatchproperty.wd1.summit --details --out wo
 python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 --max-jobs 20 --format csv --out workable.csv
 ```
 
-### Choosing Board List Formats (`ats/*.csv` vs `data/all_comp.*`)
+### Data files
 
-- `ats/<platform>.csv` — Best when targeting a specific ATS directly (`greenhouse.csv`, `ashby.csv`, `workday.csv`, etc.).
-- `data/all_comp.csv` — Master merged list across all ATS for spreadsheets, SQL, or Python filtering.
-- `data/all_comp.jsonl` — Identical master list in newline-delimited JSON for streaming pipelines and custom scripts.
-- `data/board_signals.csv` — Per-board live hiring signals (`open_jobs`, `hiring_countries`, `has_remote`, `departments`, `last_checked`) used by `find_companies.py`.
+Board lists live in `ats/<platform>.csv` (per-ATS) and `data/all_comp.{csv,jsonl}` (merged); live hiring signals used by `find_companies.py` live in `data/board_signals.csv`.
 
 ---
 
 ## Supported ATS Platforms (46 Platforms · 182,373 Boards)
+
+The catalog spans SMB/hourly employers, global enterprises, regional boards, and tech companies (`data/board_signals.csv`, Dec 15–20, 2026; **182,334 signaled boards**, 39 unprobed omitted):
+
+| Segment | Example ATS | Boards | Share | Active (`≥1` job) | Summed Open Roles* |
+|---|---|---:|---:|---:|---:|
+| SMB & hourly | Join, CareerPlug, BambooHR, Paylocity, JazzHR, Hireology, Paycom, iSolved, Breezy, ADP | 96,242 | 52.8% | 73,100 | 700,672 |
+| Regional & niche | Personio, Teamtailor, Zoho Recruit, Gupy, Beisen, HRMOS, softgarden, HERP, Keka | 32,488 | 17.8% | 32,086 | 881,079 |
+| Enterprise | Workday, SmartRecruiters, iCIMS, Oracle, SuccessFactors, Dayforce, UKG, Cornerstone, Jobvite | 30,796 | 16.9% | 27,120 | 2,799,885 |
+| Tech & startup | Greenhouse, Ashby, Lever, Rippling, Gem, Workable, Pinpoint | 22,808 | 12.5% | 20,183 | 543,838 |
+| **Total signaled** | **46 ATS platforms** | **182,334** | **100.0%** | **152,489** | **4,925,474** |
+
+> *\*Raw sum across boards (not deduplicated). `29,845` boards (`16.4%`) are live with zero open roles; `28,387` active boards (`18.6%`) list at least one remote role.*
+
+See also [`data/all_comp_summary.md`](data/all_comp_summary.md) for standalone counts, or expand the full reference table below:
+
+<details>
+<summary><strong>All 46 ATS platforms — keys, board counts, scrapers &amp; docs</strong></summary>
+
+Top hiring-country signals across active boards: US (`90,241`), DE (`13,076`), GB (`11,924`), CA (`7,571`), IN (`6,306`). Latest dead-board sweep (`data/board_sweep_report.md`): **16,132 removed**, **126 false positives restored** via replay verification.
 
 | ATS | Key | Boards | Scraper Script | Reference Doc |
 |---|---|---:|---|---|
@@ -198,6 +219,8 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 | CATS | `catsone` | 383 | `scripts/catsone_scraper.py` | `skills/catsone_scraper.md` |
 | OnApply | `onapply` | 276 | `scripts/onapply_scraper.py` | `skills/onapply_scraper.md` |
 
+</details>
+
 ---
 
 ## Polite Usage & Security Notes
@@ -218,25 +241,22 @@ python3 scripts/workable_scraper.py --input-csv ats/workable.csv --max-boards 5 
 
 ## Related Projects
 
+- **[`career-ops-hq/career-ops`](https://github.com/career-ops-hq/career-ops)** — Popular local AI job-search agent (runs in Claude Code, Codex, and other AI CLIs) focused on 1–5 CV scoring, tailored resumes/cover letters, interview prep, and application tracking.
 - **[freehire.me](https://freehire.me/) ([`strelov1/freehire`](https://github.com/strelov1/freehire))** — Hosted global index and full-stack app (Go, PostgreSQL, Meilisearch, Redis); hosted reads are rate-limited (300 req/min free, non-commercial), with paid Pro/API tiers ($9–$129/mo) and daily apply caps.
 - **[`speedyapply/JobSpy`](https://github.com/speedyapply/JobSpy)** — Scrapes job aggregators (LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs) rather than direct company ATS feeds.
 - **[`kalil0321/ats-scrapers`](https://github.com/kalil0321/ats-scrapers)** — Python scraper library covering 50+ ATSes (including SuccessFactors, Oracle, ADP) without a curated board index or agent workflow.
 - **[`elliottdehn/open-jobs`](https://github.com/elliottdehn/open-jobs) & [`storesignalhq/ats-job-boards`](https://huggingface.co/datasets/storesignalhq/ats-job-boards)** — Pre-indexed bulk datasets rather than live, on-demand board scraping.
-- **`ats-job-hunter` (this repo)** — Zero-infra, local-first `SKILL.md` + CLI (`requests` + `beautifulsoup4`) querying 182,373 indexed public employer ATS boards directly with no Docker stack, paywall, or central API rate limit.
+- **`ats-job-hunter` (this repo)** — Local-first `SKILL.md` + deterministic Python CLI querying 182,373 curated ATS boards directly (no Docker stack or hosted paywall like `freehire`; CLI-first with replay-verified pruning and [`NOT_A_NERD.md`](NOT_A_NERD.md) low-cost onboarding vs `career-ops`).
 
 ---
 
 ## Contributing, Testing & Security
 
-- Run the offline test suite (no network calls required):
-  ```bash
-  python3 -m unittest discover -s tests -v
-  ```
-- Package dependencies and metadata live in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt).
-- See [`CONTRIBUTING.md`](CONTRIBUTING.md) before modifying fetchers, board CSVs, or docs (everything regenerates from `tools/build_pack.py`).
-- Use `tools/validate_boards.py` to sample board liveness, `tools/enrich_boards.py` to populate employer domains/names and `data/board_signals.csv` (`open_jobs`, `hiring_countries`, `has_remote`, `departments`), and `tools/prune_boards.py` for a full-sweep dead-board cleanup (it rewrites `ats/<platform>.csv` and writes `data/board_sweep_report.md`) before publishing board-list changes.
-- Always follow a prune with `tools/verify_removals.py --base <git-ref>`: it replays every removed slug through the real scrapers and restores anything still readable. The current `data/board_sweep_report.md` lists 16,132 removed boards and 126 that were restored by this pass.
-- See [`SECURITY.md`](SECURITY.md) for responsible scraping rules and prompt-injection handling.
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Everything regenerates from `tools/build_pack.py`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for board validation/pruning workflow (`validate_boards.py`, `enrich_boards.py`, `prune_boards.py`, `verify_removals.py`), [`SECURITY.md`](SECURITY.md) for responsible scraping and prompt-injection rules, and [`pyproject.toml`](pyproject.toml) / [`requirements.txt`](requirements.txt) for packaging metadata.
 
 ## License
 
